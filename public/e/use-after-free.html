@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find a use after free - Snoogle</title>
+<meta name="description" content="Run the program with --check address: a read or write of freed memory, or past the end of an alloc block, stops it with a report naming the Snail line. Without the check this program prints a stale value as if nothing were wrong.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="use-after-free" tabindex="-1"><!--VIEW--><article class="entry" data-id="use-after-free">
+<div class="crumb"><a href="/t/testing" data-topic="testing">Testing &amp; safety</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Find a use after free</h1>
+<div class="entry-body"><p>Run the program with <code>--check address</code>: a read or write of freed memory, or past the end of an <code>alloc</code> block, stops it with a report naming the Snail line. Without the check this program prints a stale value as if nothing were wrong.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-check" title="Checked with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>compiles</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">shells</span> <span class="t-op">=</span> <span class="t-bi">alloc</span><span class="t-p">[</span><span class="t-ty">int</span><span class="t-p">]</span><span class="t-p">(</span><span class="t-num">4</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">shells</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-num">7</span>
+</span><span class="ln">    <span class="t-bi">free</span><span class="t-p">(</span><span class="t-id">shells</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;shell 0 holds </span><span class="t-interp">{</span><span class="t-id">shells</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-p">]</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre></figure>
+<figure class="code" data-lang="shell">
+<figcaption class="code-bar"><span class="code-file">terminal</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-call">snailc</span> run <span class="t-attr">--check</span> address main.snail
+</span></code></pre></figure>
+<figure class="code" data-lang="text">
+<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln">==27644==ERROR: AddressSanitizer: heap-use-after-free on address 0x11d820ca0480 ...
+</span><span class="ln">READ of size 4 at 0x11d820ca0480 thread T0
+</span><span class="ln">    #0 0x7ff618142b85 in sn_user_main C:\garden\main.snail:5
+</span><span class="ln">...
+</span><span class="ln">freed by thread T0 here:
+</span><span class="ln">    #5 0x7ff618142b21 in sn_user_main C:\garden\main.snail:4
+</span><span class="ln">...
+</span><span class="ln">previously allocated by thread T0 here:
+</span><span class="ln">    #5 0x7ff618142aa6 in sn_user_main C:\garden\main.snail:2
+</span></code></pre></figure>
+<p>The report names three lines: where the memory was read (5), freed (4) and allocated (2). Writing <code>shells[4]</code> past the 4 items is caught the same way, while the plain build writes over whatever lies there, and a second <code>free(shells)</code> is reported as <code>attempting double-free</code> with both lines. Index checks cover arrays, slices and lists, not pointers, which is why the sanitizer matters for <code>alloc</code> blocks.</p>
+<aside class="note note-tip"><span class="note-kind">Tip</span> Put the code in a <code>test</code> block and <code>snailc test</code> runs it with this check every time.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/check-sanitizers" data-entry="check-sanitizers">Find memory and overflow bugs</a><span>--check address,undefined builds clang&#39;s sanitizers in, which stop the program at the first bug they find and name its Snail line: memory read after it is freed or past the end of an alloc block, and signed integer overflow. snailc test turns both on by default, so this test fails on an overflow its assert would never see:</span></li><li><a href="/e/free-memory" data-entry="free-memory">Free memory</a><span>free(p) gives back memory from new or alloc, and list.free() releases a list&#39;s buffer. Snail has no garbage collector, so memory you allocate stays until you free it.</span></li><li><a href="/e/new-alloc" data-entry="new-alloc">Allocate memory</a><span>new T allocates one zeroed T on the heap and returns a *T; alloc[T](n) allocates n of them in a row. Both apply field defaults, and both are given back with free.</span></li><li><a href="/e/pointers" data-entry="pointers">Use pointers</a><span>*T is a pointer to a T: &amp;x makes one, and *p reads or writes the value it points to. . reaches through a pointer by itself, so p.field needs no -&gt;.</span></li></ul></section>
+<section class="entry-more"><h2>More in Testing &amp; safety</h2><ul class="link-list"><li><a href="/e/test-blocks" data-entry="test-blocks">Write a unit test</a><span>Write a top-level test &quot;what it checks&quot; block beside the code, with asserts in its body, and run snailc test. A test fails on a failed assert, a panic or a crash; passing tests print nothing but the summary.</span></li><li><a href="/e/test-failing" data-entry="test-failing">See what a failing test shows</a><span>A failed test shows its file, line and title, everything it printed, and how it ended; an assert of one comparison shows both values. The summary counts passes and failures, and snailc test exits with 1.</span></li><li><a href="/e/test-filter" data-entry="test-filter">Run only some tests</a><span>A word after the target runs only the tests whose titles contain it, ignoring case: snailc test main.snail empty. The summary says how many it left out.</span></li><li><a href="/e/test-library" data-entry="test-library">Test a library</a><span>Run snailc test with the library&#39;s folder as the target: snailc test garden. A program&#39;s own snailc test runs only the tests in its own files, so a library it mounts is not tested again by every program that uses it.</span></li><li><a href="/e/test-private-helpers" data-entry="test-private-helpers">Share helpers between tests</a><span>Tests share the program&#39;s one namespace, so a helper used by the tests of one file should be private: two files may then each have their own sample() without a clash. A test sees its own file&#39;s private names.</span></li><li><a href="/e/fuzz-test" data-entry="fuzz-test">Fuzz a parser with random input</a><span>A fuzz &quot;what it reads&quot; block is a test given data: []u8 that must survive any bytes. snailc fuzz runs it under libFuzzer on made-up inputs until one crashes it, panics or fails an assert, and saves that input; snailc test replays it from then on.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=use+after+free" data-search="use after free">use after free</a>, <a href="/?q=dangling+pointer" data-search="dangling pointer">dangling pointer</a>, <a href="/?q=read+freed+memory" data-search="read freed memory">read freed memory</a>, <a href="/?q=heap+buffer+overflow" data-search="heap buffer overflow">heap buffer overflow</a>, <a href="/?q=write+past+the+end+of+an+array" data-search="write past the end of an array">write past the end of an array</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

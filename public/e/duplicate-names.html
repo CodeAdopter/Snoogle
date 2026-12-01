@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find names declared twice - Snoogle</title>
+<meta name="description" content="Every public top-level name shares one namespace, so two files declaring the same name clash once a program loads both. snailc names &lt;library folder&gt; [programs...] finds such clashes before they happen: across every file of the library, and between each program and the library.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="duplicate-names" tabindex="-1"><!--VIEW--><article class="entry" data-id="duplicate-names">
+<div class="crumb"><a href="/t/tools" data-topic="tools">Tools &amp; editor</a><span class="crumb-level">advanced</span></div>
+<h1 class="entry-title">Find names declared twice</h1>
+<div class="entry-body"><p>Every public top-level name shares one namespace, so two files declaring the same name clash once a program loads both. <code>snailc names &lt;library folder&gt; [programs...]</code> finds such clashes before they happen: across every file of the library, and between each program and the library.</p>
+<figure class="code" data-lang="shell">
+<figcaption class="code-bar"><span class="code-file">terminal</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-call">snailc</span> names garden game       <span class="t-com"> # the library in garden/, the program in game/</span>
+</span></code></pre></figure>
+<figure class="code" data-lang="text">
+<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln">garden\tools.snail:2:1: function 'rake' is also the function at garden\beds.snail:4:1
+</span><span class="ln">game\main.snail:3:1: type 'Shed' is also the type at garden\tools.snail:5:1
+</span></code></pre></figure>
+<p>Here no program loads <code>beds.snail</code> and <code>tools.snail</code> together yet, so nothing fails to compile, but the first that does will. It exits 1 on a clash and prints <code>every global name is declared once</code> otherwise. Enum members may share names, and <code>private</code> declarations never clash; marking a file&#39;s helpers <code>private</code> is the usual fix.</p>
+<p><code>snailc uses</code> is its partner: it lists the <code>use</code> lines each file should add or remove (see <a href="/e/check-use-lines" data-entry="check-use-lines">Check use lines</a>).</p>
+<aside class="note note-gotcha"><span class="note-kind">Watch out</span> Give <code>names</code> the library&#39;s folder, not its name: for a folder that does not exist it checks nothing and still says <code>every global name is declared once</code>.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/check-use-lines" data-entry="check-use-lines">Find unneeded use lines</a><span>snailc uses lists the use lines each file should add or remove, judged by what the file refers to, and exits with 1 when one should change.</span></li><li><a href="/e/private-names" data-entry="private-names">Keep a name private to its file</a><span>private before a top-level fn, struct, enum, type, const or var keeps it to its own file: no other file sees it, so two files may each have a private helper of the same name.</span></li><li><a href="/e/namespaces" data-entry="namespaces">Names across files</a><span>All the files of a program share one namespace for their public names: a top-level name declared in any loaded file can be used in every other, and must be unique across the program.</span></li><li><a href="/e/make-library" data-entry="make-library">Make a library</a><span>A library is a folder of Snail files. A program mounts it with libs and uses its files by the folder&#39;s name; inside the library, use paths start at its own root folder.</span></li></ul></section>
+<section class="entry-more"><h2>More in Tools &amp; editor</h2><ul class="link-list"><li><a href="/e/snailc-commands" data-entry="snailc-commands">Every snailc command at a glance</a><span>snailc help prints every command and option. A command without a target uses the snail.toml in the current folder or the nearest one above; a target is a .snail file or a folder holding a snail.toml.</span></li><li><a href="/e/library-api" data-entry="library-api">Read a library&#39;s API from the terminal</a><span>snailc api &lt;library&gt; prints every public declaration of a library with its signature and the comment above it. A second word narrows it to the files and declarations whose names hold it, so snailc api math spring shows just the springs.</span></li><li><a href="/e/language-server" data-entry="language-server">Use the language server in an editor</a><span>snailc lsp is a language server: it speaks the Language Server Protocol on stdin and stdout, so any editor with an LSP client can use it. The VS Code extension starts it by itself; in another editor, make snailc lsp the server command for .snail files.</span></li><li><a href="/e/hot-reload" data-entry="hot-reload">Change a running program</a><span>snailc run --hot starts the program and keeps it running while you change its code: each time you save, the changed functions go into the running program at its next frame, about 0.1 s later, with its state and window as they were. It works on Windows and Linux, and a lib/game or lib/engine game needs nothing more.</span></li><li><a href="/e/hot-commands" data-entry="hot-commands">Drive a hot session from another terminal</a><span>snailc hot wait waits until the running snailc run --hot session has taken every change saved so far and prints what came of the last one; it exits 1 after an error or a crash. snailc hot reset starts the program over in the same window, and snailc hot save and snailc hot restore keep and bring back its whole state.</span></li><li><a href="/e/hot-point" data-entry="hot-point">Make your own loop hot</a><span>hot_point() is where a hot build takes the changes saved while it runs; call it once per pass of your own loop. In any other build it does nothing. lib/game&#39;s win.frame() and lib/engine&#39;s app.frame() call it for you.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=duplicate+names" data-search="duplicate names">duplicate names</a>, <a href="/?q=name+clash" data-search="name clash">name clash</a>, <a href="/?q=declared+twice" data-search="declared twice">declared twice</a>, <a href="/?q=namespace+collision" data-search="namespace collision">namespace collision</a>, <a href="/?q=check+a+library+for+clashes" data-search="check a library for clashes">check a library for clashes</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

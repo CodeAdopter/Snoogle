@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count and find set bits - Snoogle</title>
+<meta name="description" content="Unsigned integers have bit members: x.count counts the set bits, x.first and x.last give the lowest and highest set bit, and x.pop() clears the lowest one and returns its position, a fast way to visit every set bit.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="bit-tricks" tabindex="-1"><!--VIEW--><article class="entry" data-id="bit-tricks">
+<div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level">advanced</span></div>
+<h1 class="entry-title">Count and find set bits</h1>
+<div class="entry-body"><p>Unsigned integers have bit members: <code>x.count</code> counts the set bits, <code>x.first</code> and <code>x.last</code> give the lowest and highest set bit, and <code>x.pop()</code> clears the lowest one and returns its position, a fast way to visit every set bit.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">garden</span><span class="t-op">:</span> <span class="t-ty">u64</span> <span class="t-op">=</span> <span class="t-num">0b1011_0100</span>             <span class="t-com"># a snail on each 1 bit</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">garden</span><span class="t-p">.</span><span class="t-mem">count</span><span class="t-interp">}</span><span class="t-str"> snails, lowest at bit </span><span class="t-interp">{</span><span class="t-id">garden</span><span class="t-p">.</span><span class="t-mem">first</span><span class="t-interp">}</span><span class="t-str">, highest at bit </span><span class="t-interp">{</span><span class="t-id">garden</span><span class="t-p">.</span><span class="t-mem">last</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">while</span> <span class="t-id">garden</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">garden</span><span class="t-p">.</span><span class="t-call">pop</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-bi">pext</span><span class="t-p">(</span><span class="t-num">0b1101_0110</span><span class="t-p">,</span> <span class="t-num">0b1111_0000</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>  <span class="t-com"># the bits under the mask: 1101 = 13</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">bucket</span> <span class="t-op">=</span> <span class="t-bi">mul_high</span><span class="t-p">(</span><span class="t-num">0x9E3779B97F4A7C15</span><span class="t-p">,</span> <span class="t-num">10</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;this hash goes in bucket </span><span class="t-interp">{</span><span class="t-id">bucket</span><span class="t-interp">}</span><span class="t-str"> of 10&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>4 snails, lowest at bit 2, highest at bit 7
+2 4 5 7 
+13
+this hash goes in bucket 6 of 10</pre></div></figure>
+<ul><li><code>pext(x, mask)</code> gathers the bits of <code>x</code> where <code>mask</code> has ones into the low bits; <code>pdep</code> spreads them back. They use BMI2 instructions where the CPU has them (<code>has_pext()</code> says) and a correct loop otherwise.</li><li><code>mul_high(a, b)</code> is the top 64 bits of the 128-bit product, so <code>mul_high(hash, n)</code> maps a hash to <code>0..n</code> without a division.</li><li><code>x.many</code> is true for two or more set bits, <code>x.swap_bytes</code> reverses the byte order, and <code>x.rotl(n)</code> and <code>x.rotr(n)</code> rotate. <code>for bit in mask</code> also loops over the set bits.</li></ul>
+<aside class="note note-gotcha"><span class="note-kind">Watch out</span> These work on unsigned types only: on an <code>int</code>, <code>x.count</code> is an error (&quot;int has no field or method &#39;count&#39;&quot;). For 0, <code>x.first</code> is 64 and <code>x.last</code> is -1.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/bitwise-operators" data-entry="bitwise-operators">Bitwise operators</a><span>&amp; (and), | (or), ^ (xor), ~ (not), &lt;&lt; and &gt;&gt; work on integers. i in bits tests whether bit i is set.</span></li><li><a href="/e/bit-set" data-entry="bit-set">Make a set of flags</a><span>@bits(E) on an unsigned distinct type makes it a set of E members, one bit each. Build it with 1 &lt;&lt; A | 1 &lt;&lt; B, test with in, and loop over it to get members back.</span></li><li><a href="/e/simd-vectors" data-entry="simd-vectors">Use SIMD vectors</a><span>Vector types such as f32x8 (8 floats) and u16x16 (16 u16 values) hold a row of numbers that one instruction works on. T.splat(x) fills every lane, T.load(p) and v.store(p) move lanes to and from memory, and operators work lane by lane.</span></li></ul></section>
+<section class="entry-more"><h2>More in Threads, SIMD, C &amp; compile time</h2><ul class="link-list"><li><a href="/e/threads" data-entry="threads">Run code on several threads</a><span>spawn(work, &amp;data) runs fn work(data: *T) on a new thread and returns a handle at once; join(handle) waits for that thread to finish. Give each thread its own data through the pointer.</span></li><li><a href="/e/atomics" data-entry="atomics">Share a counter between threads</a><span>When several threads change one variable, use the atomic built-ins: atomic_add(&amp;x, n) adds as one unbreakable step, and atomic_cas(&amp;x, expected, desired) stores desired only if x still holds expected, returning whether it did.</span></li><li><a href="/e/release-acquire" data-entry="release-acquire">Hand data to another thread safely</a><span>Write the data first, then set a flag with atomic_store_release. A thread that reads the flag with atomic_load_acquire and sees it set is guaranteed to see the data as well.</span></li><li><a href="/e/spin-lock" data-entry="spin-lock">Lock shared data</a><span>lock(&amp;flag) and unlock(&amp;flag) turn any int into a spin lock: only one thread at a time gets past lock, and what it wrote before unlock is visible to the next thread that locks.</span></li><li><a href="/e/wait-and-wake" data-entry="wait-and-wake">Sleep until another thread signals</a><span>The base library&#39;s wait_change(&amp;x, seen, ms) puts a thread to sleep until x no longer holds seen, another thread calls wake_all(&amp;x), or ms milliseconds pass.</span></li><li><a href="/e/call-c-function" data-entry="call-c-function">Call a C function</a><span>Declare the function with extern fn and its types, then call it like a Snail function. Functions from stdio.h, stdlib.h and string.h need nothing more; for another header, add extern include &quot;ctype.h&quot;.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=count+set+bits" data-search="count set bits">count set bits</a>, <a href="/?q=popcount" data-search="popcount">popcount</a>, <a href="/?q=find+lowest+set+bit" data-search="find lowest set bit">find lowest set bit</a>, <a href="/?q=trailing+zeros" data-search="trailing zeros">trailing zeros</a>, <a href="/?q=ctz+clz" data-search="ctz clz">ctz clz</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>See what makes my program big - Snoogle</title>
+<meta name="description" content="snailc size file.snail compiles the program as a release build and charges every byte of machine code to the Snail function, compile-time copy, inlined call and source line it came from.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="size-report" tabindex="-1"><!--VIEW--><article class="entry" data-id="size-report">
+<div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level">advanced</span></div>
+<h1 class="entry-title">See what makes my program big</h1>
+<div class="entry-body"><p><code>snailc size file.snail</code> compiles the program as a release build and charges every byte of machine code to the Snail function, compile-time copy, inlined call and source line it came from.</p>
+<figure class="code" data-lang="shell">
+<figcaption class="code-bar"><span class="code-file">terminal</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-call">snailc</span> size garden.snail                    <span class="t-com"> # the largest rows of each table</span>
+</span><span class="ln"><span class="t-call">snailc</span> size garden.snail <span class="t-attr">--top</span> 20           <span class="t-com"> # 20 rows per table; --all shows every row</span>
+</span><span class="ln"><span class="t-call">snailc</span> size garden.snail <span class="t-attr">--opt</span> s            <span class="t-com"> # measure size-optimized code</span>
+</span><span class="ln"><span class="t-call">snailc</span> size garden.snail <span class="t-attr">--save</span> before.txt  <span class="t-com"> # then change something, and:</span>
+</span><span class="ln"><span class="t-call">snailc</span> size garden.snail <span class="t-attr">--diff</span> before.txt
+</span></code></pre></figure>
+<p>The report opens like this, for the program in <a href="/e/cpu-count" data-entry="cpu-count">Find the number of CPU cores</a>:</p>
+<figure class="code" data-lang="text">
+<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln">snailc size: garden.snail, compiled with clang -O2 -march=native (no PGO, before linking)
+</span><span class="ln">
+</span><span class="ln">  code        3,408 B   Snail 519 + runtime helpers 2,624 + C library 265
+</span><span class="ln">  data          635 B   constant tables and strings
+</span><span class="ln">
+</span><span class="ln">Functions: every byte of each function, out of line and inlined, including what it inlines
+</span><span class="ln">  bytes  function                      built         copies
+</span><span class="ln">  1,696  sn_crash_report               out of line
+</span><span class="ln">    706  sn_crash_base                 inlined once
+</span><span class="ln">    688  startup (C main)              out of line
+</span><span class="ln">    602  sn_crash_name                 inlined once
+</span><span class="ln">    499  main                          inlined once
+</span><span class="ln">    192  thread start of count_threes  out of line
+</span><span class="ln">    190  count_threes                  inlined once
+</span></code></pre></figure>
+<p>Most of the runtime helpers here are the crash reporter every program carries, which costs nothing until a crash. Tables of inlined calls and of source lines follow, so you can see which <code>@inline</code> or compile-time copy costs the most.</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/release-tuning" data-entry="release-tuning">Tune a release build</a><span>A release build uses clang -O2 for the CPU it is built on. --opt 3 raises the level, --march picks another target CPU, --pgo &quot;args&quot; makes a profile-guided build, and --universal packs copies for several CPU generations into one executable.</span></li><li><a href="/e/function-attributes" data-entry="function-attributes">Control inlining and hot paths</a><span>Put an attribute before a function: @inline always inlines it, @noinline never does, @hot and @cold say it runs often or rarely, @flatten inlines every call inside it, and @nosave makes deep recursion cheaper.</span></li><li><a href="/e/see-generated-c" data-entry="see-generated-c">See the generated C</a><span>snailc emit file.snail -o out.c writes the C that Snail generates, so you can see exactly what your code becomes. --keep-c keeps it next to an executable you build.</span></li></ul></section>
+<section class="entry-more"><h2>More in Threads, SIMD, C &amp; compile time</h2><ul class="link-list"><li><a href="/e/threads" data-entry="threads">Run code on several threads</a><span>spawn(work, &amp;data) runs fn work(data: *T) on a new thread and returns a handle at once; join(handle) waits for that thread to finish. Give each thread its own data through the pointer.</span></li><li><a href="/e/atomics" data-entry="atomics">Share a counter between threads</a><span>When several threads change one variable, use the atomic built-ins: atomic_add(&amp;x, n) adds as one unbreakable step, and atomic_cas(&amp;x, expected, desired) stores desired only if x still holds expected, returning whether it did.</span></li><li><a href="/e/release-acquire" data-entry="release-acquire">Hand data to another thread safely</a><span>Write the data first, then set a flag with atomic_store_release. A thread that reads the flag with atomic_load_acquire and sees it set is guaranteed to see the data as well.</span></li><li><a href="/e/spin-lock" data-entry="spin-lock">Lock shared data</a><span>lock(&amp;flag) and unlock(&amp;flag) turn any int into a spin lock: only one thread at a time gets past lock, and what it wrote before unlock is visible to the next thread that locks.</span></li><li><a href="/e/wait-and-wake" data-entry="wait-and-wake">Sleep until another thread signals</a><span>The base library&#39;s wait_change(&amp;x, seen, ms) puts a thread to sleep until x no longer holds seen, another thread calls wake_all(&amp;x), or ms milliseconds pass.</span></li><li><a href="/e/simd-vectors" data-entry="simd-vectors">Use SIMD vectors</a><span>Vector types such as f32x8 (8 floats) and u16x16 (16 u16 values) hold a row of numbers that one instruction works on. T.splat(x) fills every lane, T.load(p) and v.store(p) move lanes to and from memory, and operators work lane by lane.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=executable+size" data-search="executable size">executable size</a>, <a href="/?q=code+size+per+function" data-search="code size per function">code size per function</a>, <a href="/?q=binary+size" data-search="binary size">binary size</a>, <a href="/?q=why+is+my+exe+so+big" data-search="why is my exe so big">why is my exe so big</a>, <a href="/?q=bloaty" data-search="bloaty">bloaty</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split a long line - Snoogle</title>
+<meta name="description" content="Inside parentheses or brackets an expression may simply continue on the next line. Elsewhere, end the line with \.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="line-continuation" tabindex="-1"><!--VIEW--><article class="entry" data-id="line-continuation">
+<div class="crumb"><a href="/t/start" data-topic="start">Getting started</a></div>
+<h1 class="entry-title">Split a long line</h1>
+<div class="entry-body"><p>Inside parentheses or brackets an expression may simply continue on the next line. Elsewhere, end the line with <code>\</code>.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">total</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">c</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">a</span> <span class="t-op">+</span> <span class="t-id">b</span> <span class="t-op">+</span> <span class="t-id">c</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">sum</span> <span class="t-op">=</span> <span class="t-call">total</span><span class="t-p">(</span><span class="t-num">100</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-num">200</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-num">300</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">colors</span> <span class="t-op">=</span> <span class="t-p">[</span>
+</span><span class="ln">        <span class="t-str">&quot;moss&quot;</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-str">&quot;fern&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">long</span> <span class="t-op">=</span> <span class="t-num">1</span> <span class="t-op">+</span> <span class="t-num">2</span> <span class="t-op">+</span> <span class="t-p">\</span>
+</span><span class="ln">        <span class="t-num">3</span> <span class="t-op">+</span> <span class="t-num">4</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">sum</span><span class="t-interp">}</span><span class="t-str"> </span><span class="t-interp">{</span><span class="t-id">colors</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-interp">}</span><span class="t-str"> </span><span class="t-interp">{</span><span class="t-id">long</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>600 2 10</pre></div></figure></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/indentation" data-entry="indentation">Blocks and indentation</a><span>Blocks are made by indenting with spaces; there are no braces and no semicolons. A block of one simple statement may follow its header after a colon.</span></li><li><a href="/e/multiline-text" data-entry="multiline-text">Text over several lines</a><span>A string literal must end on the line it starts. Put \n inside one string for several lines, or keep the lines in a constant array and print each one.</span></li></ul></section>
+<section class="entry-more"><h2>More in Getting started</h2><ul class="link-list"><li><a href="/e/hello-world" data-entry="hello-world">Hello, world</a><span>A Snail program starts in fn main(). print writes a line of text to the console.</span></li><li><a href="/e/new-project" data-entry="new-project">Start a new project</a><span>snailc init hello makes a folder hello with a snail.toml and a main.snail that runs at once. snailc init --game garden starts a game with a window instead, and snailc init --example survivors copies a whole example game.</span></li><li><a href="/e/install-snail" data-entry="install-snail">Install Snail</a><span>Download the archive for Windows or Linux from the releases page, extract it into a folder of its own, and run its snailc once with setup. Snail also needs LLVM&#39;s clang, version 19 or later.</span></li><li><a href="/e/snailc-setup" data-entry="snailc-setup">Set up snailc after unpacking</a><span>snailc setup readies the snailc it is run from: it adds its folder to your user PATH, reports the clang it will build with and the libraries that came with it, installs the VS Code extension, and installs the guides for AI agents as Claude Code skills. Open a new terminal afterward.</span></li><li><a href="/e/run-program" data-entry="run-program">Run a program</a><span>snailc run file.snail compiles the file and runs it straight away. Anything after the file name is passed to your program; inside a folder with a snail.toml, plain snailc run runs the project.</span></li><li><a href="/e/build-executable" data-entry="build-executable">Build an executable</a><span>snailc build file.snail writes a native executable. Add -c release for an optimized build and -o to choose where it goes.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=split+a+long+line" data-search="split a long line">split a long line</a>, <a href="/?q=continue+on+next+line" data-search="continue on next line">continue on next line</a>, <a href="/?q=line+continuation" data-search="line continuation">line continuation</a>, <a href="/?q=multi+line+expression" data-search="multi line expression">multi line expression</a>, <a href="/?q=wrap+a+long+line" data-search="wrap a long line">wrap a long line</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

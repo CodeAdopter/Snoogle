@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stop the program with an error - Snoogle</title>
+<meta name="description" content="panic(message) stops the program at once: it flushes standard output, prints panic:, the file, line and column of the call, and the message to standard error, and exits with code 1. The message may hold values, like any interpolated string.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="panic" tabindex="-1"><!--VIEW--><article class="entry" data-id="panic">
+<div class="crumb"><a href="/t/errors" data-topic="errors">Errors &amp; debugging</a></div>
+<h1 class="entry-title">Stop the program with an error</h1>
+<div class="entry-body"><p><code>panic(message)</code> stops the program at once: it flushes standard output, prints <code>panic:</code>, the file, line and column of the call, and the message to standard error, and exits with code 1. The message may hold values, like any interpolated string.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-panic" title="Run with snailc 0.1.3+9585264; it stops as shown"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>panics on purpose</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">feed</span><span class="t-p">(</span><span class="t-id">lettuces</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-id">lettuces</span> <span class="t-op">&lt;</span> <span class="t-num">0</span><span class="t-op">:</span> <span class="t-bi">panic</span><span class="t-p">(</span><span class="t-str">&quot;cannot feed </span><span class="t-interp">{</span><span class="t-id">lettuces</span><span class="t-interp">}</span><span class="t-str"> lettuces&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;fed </span><span class="t-interp">{</span><span class="t-id">lettuces</span><span class="t-interp">}</span><span class="t-str"> lettuces&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">feed</span><span class="t-p">(</span><span class="t-num">3</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">feed</span><span class="t-p">(</span><span class="t-op">-</span><span class="t-num">2</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-panic"><div class="out-bar">Stops with<span class="exit">exit code 1</span></div><pre>fed 3 lettuces
+<b class="out-alert">panic:</b> main.snail:2:27: cannot feed -2 lettuces</pre></div></figure>
+<p>A panic cannot be caught. Use it for mistakes in the program; for failures that can happen, such as bad input or a missing file, return a <code>T?</code> or an error (<a href="/e/error-handling" data-entry="error-handling">Handle errors</a>). A block that ends in <code>panic</code> needs no <code>return</code> after it, and <code>x or panic(&quot;...&quot;)</code> stops when an optional has no value (<a href="/e/optional-or" data-entry="optional-or">Use an optional value</a>).</p>
+<ul><li>The place is relative to the main file&#39;s folder, or starts with a library&#39;s name, such as <code>base/text.snail:40:9</code>.</li><li>To name the line that <em>called</em> your function instead, take a <code>caller()</code> default (<a href="/e/caller-location" data-entry="caller-location">Where a call came from</a>).</li><li>One function marked <code>@on_panic</code> runs after the message, to save or flush before the end (<a href="/e/on-panic" data-entry="on-panic">Run code when the program panics</a>).</li></ul></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/assert" data-entry="assert">Assert a condition</a><span>assert(condition) stops the program with a panic when the condition is false, naming the file, line and column. When the condition is one comparison, the message also shows the two values it compared. It is checked in every build, release included.</span></li><li><a href="/e/error-handling" data-entry="error-handling">Handle errors</a><span>Snail has no exceptions, try or catch. A function that can fail says so in its return type: T? when &quot;no result&quot; is all the caller needs, and the caller decides on the spot with or. or return null passes the failure up, as ? does in Rust.</span></li><li><a href="/e/on-panic" data-entry="on-panic">Run code when the program panics</a><span>Mark one free function, taking and giving nothing, @on_panic: it runs once when the program panics, fails an assert, fails a bounds check or crashes, after the message and before the program ends.</span></li><li><a href="/e/caller-location" data-entry="caller-location">Where a call came from</a><span>caller() is the &quot;file:line:col&quot; where it is written. As a parameter&#39;s default, at: str = caller(), it is where each call is, so a function&#39;s panic can name the line that called it with bad arguments.</span></li><li><a href="/e/exit-code" data-entry="exit-code">Exit with a status code</a><span>exit(code) flushes the output and ends the program with that status code. A plain fn main() ends with status 0; fn main() -&gt; int returns its own (see The main function).</span></li><li><a href="/e/print-to-stderr" data-entry="print-to-stderr">Print to standard error</a><span>write_stderr(text) from base/sys writes to standard error; print and write always go to standard output. It adds no line break, so end the text with \n. Values go straight into the text, as in print.</span></li></ul></section>
+<section class="entry-more"><h2>More in Errors &amp; debugging</h2><ul class="link-list"><li><a href="/e/static-assert" data-entry="static-assert">Check something at compile time</a><span>static_assert(condition, &quot;message&quot;) checks a condition while compiling: when it is false, the program does not build and the error shows your message.</span></li><li><a href="/e/optional-values" data-entry="optional-values">Return &quot;no value&quot;</a><span>Give the function a T? return type, such as int?, and return null when there is nothing; a plain value becomes a T? where one is wanted. The caller cannot use the result without saying what happens when it is missing.</span></li><li><a href="/e/optional-or" data-entry="optional-or">Use an optional value</a><span>x or fallback gives an optional&#39;s value, or the fallback when there is none; x ?? fallback reads the same. After or may also come return, break, continue or panic(...), which run only when there is no value.</span></li><li><a href="/e/optional-null-check" data-entry="optional-null-check">Check whether an optional has a value</a><span>Compare it with null: x == null is true when there is no value, x != null when there is one. let (value, ok) = x takes both parts, the value (zeroed when missing) and whether it is real.</span></li><li><a href="/e/optional-must-use" data-entry="optional-must-use">Use or drop an optional result</a><span>A call that gives a T? cannot stand alone as a statement, so a failure is never dropped by accident. Use the value, or drop it on purpose with let _ = call().</span></li><li><a href="/e/optional-unpack-error" data-entry="optional-unpack-error">Why let (value, _) = f() is an error</a><span>Unpacking a T? and dropping its flag is an error, since the value may not be real: let (port, _) = port_of(text) would quietly go on with 0. Take the value with or instead.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=panic" data-search="panic">panic</a>, <a href="/?q=stop+with+an+error" data-search="stop with an error">stop with an error</a>, <a href="/?q=crash+on+purpose" data-search="crash on purpose">crash on purpose</a>, <a href="/?q=throw+an+error" data-search="throw an error">throw an error</a>, <a href="/?q=raise+an+exception" data-search="raise an exception">raise an exception</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

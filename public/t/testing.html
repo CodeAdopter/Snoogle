@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing &amp; safety - Snoogle</title>
+<meta name="description" content="Test blocks and snailc test, fuzzing, memory and overflow checks, crash reports and where a call came from.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="topic" data-id="testing" tabindex="-1"><!--VIEW--><article class="topic">
+<h1 class="topic-title">Testing &amp; safety</h1>
+<p class="topic-blurb">Test blocks and snailc test, fuzzing, memory and overflow checks, crash reports and where a call came from. 11 answers.</p>
+<ol class="topic-list"><li><a href="/e/test-blocks" data-entry="test-blocks">Write a unit test</a><p>Write a top-level <code>test &quot;what it checks&quot;</code> block beside the code, with <code>assert</code>s in its body, and run <code>snailc test</code>. A test fails on a failed <code>assert</code>, a <code>panic</code> or a crash; passing tests print nothing but the summary.</p></li><li><a href="/e/test-failing" data-entry="test-failing">See what a failing test shows</a><p>A failed test shows its file, line and title, everything it printed, and how it ended; an <code>assert</code> of one comparison shows both values. The summary counts passes and failures, and <code>snailc test</code> exits with 1.</p></li><li><a href="/e/test-filter" data-entry="test-filter">Run only some tests</a><p>A word after the target runs only the tests whose titles contain it, ignoring case: <code>snailc test main.snail empty</code>. The summary says how many it left out.</p></li><li><a href="/e/test-library" data-entry="test-library">Test a library</a><p>Run <code>snailc test</code> with the library&#39;s folder as the target: <code>snailc test garden</code>. A program&#39;s own <code>snailc test</code> runs only the tests in its own files, so a library it mounts is not tested again by every program that uses it.</p></li><li><a href="/e/test-private-helpers" data-entry="test-private-helpers">Share helpers between tests</a><p>Tests share the program&#39;s one namespace, so a helper used by the tests of one file should be <code>private</code>: two files may then each have their own <code>sample()</code> without a clash. A test sees its own file&#39;s private names.</p></li><li><a href="/e/fuzz-test" data-entry="fuzz-test">Fuzz a parser with random input</a><p>A <code>fuzz &quot;what it reads&quot;</code> block is a test given <code>data: []u8</code> that must survive any bytes. <code>snailc fuzz</code> runs it under libFuzzer on made-up inputs until one crashes it, panics or fails an <code>assert</code>, and saves that input; <code>snailc test</code> replays it from then on.</p></li><li><a href="/e/check-sanitizers" data-entry="check-sanitizers">Find memory and overflow bugs</a><p><code>--check address,undefined</code> builds clang&#39;s sanitizers in, which stop the program at the first bug they find and name its Snail line: memory read after it is freed or past the end of an <code>alloc</code> block, and signed integer overflow. <code>snailc test</code> turns both on by default, so this test fails on an overflow its <code>assert</code> would never see:</p></li><li><a href="/e/use-after-free" data-entry="use-after-free">Find a use after free</a><p>Run the program with <code>--check address</code>: a read or write of freed memory, or past the end of an <code>alloc</code> block, stops it with a report naming the Snail line. Without the check this program prints a stale value as if nothing were wrong.</p></li><li><a href="/e/caller-location" data-entry="caller-location">Where a call came from</a><p><code>caller()</code> is the <code>&quot;file:line:col&quot;</code> where it is written. As a parameter&#39;s default, <code>at: str = caller()</code>, it is where each call is, so a function&#39;s panic can name the line that called it with bad arguments.</p></li><li><a href="/e/on-panic" data-entry="on-panic">Run code when the program panics</a><p>Mark one free function, taking and giving nothing, <code>@on_panic</code>: it runs once when the program panics, fails an <code>assert</code>, fails a bounds check or crashes, after the message and before the program ends.</p></li><li><a href="/e/crash-report" data-entry="crash-report">Read a crash report</a><p>A Snail program that crashes (a null pointer, a stack overflow, an integer division by zero) prints what happened and its stack to standard error, and <code>snailc run</code> and <code>snailc test</code> place each frame at its Snail line. This program follows a null pointer in its list:</p></li></ol>
+<nav class="topic-others" aria-label="Other topics"><h2>Other topics</h2><a href="/t/start" data-topic="start">Getting started</a><a href="/t/basics" data-topic="basics">Variables &amp; numbers</a><a href="/t/text" data-topic="text">Strings &amp; printing</a><a href="/t/collections" data-topic="collections">Arrays &amp; lists</a><a href="/t/flow" data-topic="flow">Control flow</a><a href="/t/functions" data-topic="functions">Functions</a><a href="/t/types" data-topic="types">Custom types &amp; data structures</a><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a><a href="/t/memory" data-topic="memory">Pointers &amp; memory</a><a href="/t/io" data-topic="io">Input, output &amp; the system</a><a href="/t/modules" data-topic="modules">Files, modules &amp; libraries</a><a href="/t/library" data-topic="library">The base library</a><a href="/t/errors" data-topic="errors">Errors &amp; debugging</a><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><a href="/t/games" data-topic="games">Games &amp; graphics</a><a href="/t/tools" data-topic="tools">Tools &amp; editor</a><a href="/t/builtins" data-topic="builtins">Builtins &amp; keywords</a></nav>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

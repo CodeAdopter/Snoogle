@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Define operators for a struct - Snoogle</title>
+<meta name="description" content="A top-level function named after an operator, such as fn +(a: Vec2, b: Vec2) -&gt; Vec2, defines that operator for a struct. Either operand may be the struct, and += follows from +.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="operator-overloading" tabindex="-1"><!--VIEW--><article class="entry" data-id="operator-overloading">
+<div class="crumb"><a href="/t/functions" data-topic="functions">Functions</a></div>
+<h1 class="entry-title">Define operators for a struct</h1>
+<div class="entry-body"><p>A top-level function named after an operator, such as <code>fn +(a: Vec2, b: Vec2) -&gt; Vec2</code>, defines that operator for a struct. Either operand may be the struct, and <code>+=</code> follows from <code>+</code>.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Vec2</span>
+</span><span class="ln">    <span class="t-id">x</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">y</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-op">+</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-Ty">Vec2</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">+</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-p">,</span> <span class="t-id">a</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">+</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">y</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-op">*</span><span class="t-p">(</span><span class="t-id">k</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">v</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-Ty">Vec2</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-id">k</span> <span class="t-op">*</span> <span class="t-id">v</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-p">,</span> <span class="t-id">k</span> <span class="t-op">*</span> <span class="t-id">v</span><span class="t-p">.</span><span class="t-mem">y</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-op">&lt;</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">a</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">*</span> <span class="t-id">a</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">+</span> <span class="t-id">a</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">*</span> <span class="t-id">a</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">&lt;</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">*</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">+</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">*</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">y</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">pos</span> <span class="t-op">=</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">1</span><span class="t-p">,</span> <span class="t-num">2</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">pos</span> <span class="t-op">+=</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">3</span><span class="t-p">,</span> <span class="t-num">4</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">far</span> <span class="t-op">=</span> <span class="t-num">2</span> <span class="t-op">*</span> <span class="t-id">pos</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">pos</span><span class="t-p">,</span> <span class="t-id">far</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">pos</span> <span class="t-op">==</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">4</span><span class="t-p">,</span> <span class="t-num">6</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-id">pos</span> <span class="t-op">!=</span> <span class="t-id">far</span><span class="t-p">,</span> <span class="t-id">pos</span> <span class="t-op">&lt;</span> <span class="t-id">far</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>Vec2(x: 4, y: 6) Vec2(x: 8, y: 12)
+true true true</pre></div></figure>
+<p><code>==</code> works without a function: a struct compares field by field until you write <code>fn ==</code> (see <a href="/e/compare-structs" data-entry="compare-structs">compare-structs</a>), and <code>!=</code> follows from <code>==</code>. A function with one parameter, <code>fn -(v: Vec2) -&gt; Vec2</code>, is unary minus.</p>
+<aside class="note note-gotcha"><span class="note-kind">Watch out</span> <code>&gt;</code> does not follow from <code>&lt;</code>: <code>pos &gt; far</code> here is an error that names <code>fn &gt;</code> to write. At least one operand must be a struct, so numbers keep their operators.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/compare-structs" data-entry="compare-structs">Compare two structs</a><span>a == b compares two structs field by field, text by its bytes and nested structs the same way, and != is its opposite. Write fn ==(a: T, b: T) -&gt; bool when equal should mean something else.</span></li><li><a href="/e/define-struct" data-entry="define-struct">Define a struct</a><span>struct Name followed by indented field: type lines declares your own type. Build a value with Name(...) and read or change its fields with ..</span></li><li><a href="/e/methods" data-entry="methods">Methods: functions on a struct</a><span>A fn written inside a struct is a method, called as value.method(). Inside it, fields and other methods are used by bare name, without self., and a method without arguments can be read like a field.</span></li><li><a href="/e/generic-operators" data-entry="generic-operators">Operators on generic structs</a><span>An operator function cannot take type parameters, so write one per instance you use: fn +(a: Vec2[int], b: Vec2[int]) -&gt; Vec2[int]. Put the shared code in a method of the generic struct, and each operator is one line.</span></li></ul></section>
+<section class="entry-more"><h2>More in Functions</h2><ul class="link-list"><li><a href="/e/define-function" data-entry="define-function">Define a function</a><span>fn name(param: type, ...) declares a function and its indented block is the body. Call it by name with the arguments in parentheses.</span></li><li><a href="/e/return-value" data-entry="return-value">Return a value</a><span>Write the result type after -&gt; and give the value with return. Every path through the function must return a value.</span></li><li><a href="/e/multiple-return" data-entry="multiple-return">Return several values</a><span>Return a tuple: write the types in parentheses after -&gt; and the values after return, separated by commas. let (a, b) = f() unpacks it, and _ skips a value.</span></li><li><a href="/e/default-parameters" data-entry="default-parameters">Default parameter values</a><span>Give a parameter a default with = value. A call may then leave it out.</span></li><li><a href="/e/named-arguments" data-entry="named-arguments">Named arguments</a><span>Write name: value in a call to set a parameter by name. Named arguments may come in any order and skip defaults in between.</span></li><li><a href="/e/ref-parameters" data-entry="ref-parameters">Pass by reference</a><span>Mark the parameter ref and write ref again at the call. The function then changes the caller&#39;s variable, which must be a var.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=operator+overloading" data-search="operator overloading">operator overloading</a>, <a href="/?q=overload+plus" data-search="overload plus">overload plus</a>, <a href="/?q=define+%2B+for+a+struct" data-search="define + for a struct">define + for a struct</a>, <a href="/?q=custom+operators" data-search="custom operators">custom operators</a>, <a href="/?q=overload+%3D%3D" data-search="overload ==">overload ==</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

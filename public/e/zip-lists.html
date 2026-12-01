@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop over two lists at once (zip) - Snoogle</title>
+<meta name="description" content="Loop over one with its index and read the other at the same position: for i, name in names with laps[i]. With base mounted, base/seq&#39;s names.zip(laps) gives the pairs as tuples.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="zip-lists" tabindex="-1"><!--VIEW--><article class="entry" data-id="zip-lists">
+<div class="crumb"><a href="/t/collections" data-topic="collections">Arrays &amp; lists</a></div>
+<h1 class="entry-title">Loop over two lists at once (zip)</h1>
+<div class="entry-body"><p>Loop over one with its index and read the other at the same position: <code>for i, name in names</code> with <code>laps[i]</code>. With base mounted, <code>base/seq</code>&#39;s <code>names.zip(laps)</code> gives the pairs as tuples.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">names</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-str">&quot;Gus&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;Shelly&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;Turbo&quot;</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">laps</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-num">12</span><span class="t-p">,</span> <span class="t-num">9</span><span class="t-p">,</span> <span class="t-num">15</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span><span class="t-p">,</span> <span class="t-id">name</span> <span class="t-kw">in</span> <span class="t-id">names</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">name</span><span class="t-spec">:-7</span><span class="t-interp">}</span><span class="t-str"> </span><span class="t-interp">{</span><span class="t-id">laps</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>Gus     12
+Shelly  9
+Turbo   15</pre></div></figure>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">seq</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">names</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-str">&quot;Gus&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;Shelly&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;Turbo&quot;</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">laps</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-num">12</span><span class="t-p">,</span> <span class="t-num">9</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-p">(</span><span class="t-id">name</span><span class="t-p">,</span> <span class="t-id">lap</span><span class="t-p">)</span> <span class="t-kw">in</span> <span class="t-id">names</span><span class="t-p">.</span><span class="t-call">zip</span><span class="t-p">(</span><span class="t-id">laps</span><span class="t-p">)</span>      <span class="t-com"># stops at the shorter one</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">name</span><span class="t-spec">:-7</span><span class="t-interp">}</span><span class="t-str"> </span><span class="t-interp">{</span><span class="t-id">lap</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc run main.snail --lib base</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>Gus     12
+Shelly  9</pre></div></figure>
+<aside class="note note-gotcha"><span class="note-kind">Watch out</span> With the index form, a shorter second list is read past its end at <code>laps[i]</code>, which a debug build stops with a panic; check the lengths first. <code>zip</code> stops at the end of the shorter one.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/loop-array" data-entry="loop-array">Loop through an array</a><span>for x in xs visits every item of an array, list or slice in order; for i, x in xs also gives each item&#39;s position.</span></li><li><a href="/e/array-of-tuples" data-entry="array-of-tuples">Array of tuples</a><span>Tuples go in arrays and lists like any item. for (name, count) in pairs unpacks each one, and t.0 and t.1 read the parts.</span></li><li><a href="/e/loop-tuples" data-entry="loop-tuples">Unpack tuples in a for loop</a><span>for (name, count) in pairs unpacks each tuple into names; for i, (name, count) in pairs adds the position. It works on arrays, lists and constants of tuples, and on seqs that give tuples, such as a map&#39;s items().</span></li><li><a href="/e/seq-more-queries" data-entry="seq-more-queries">More queries: sort, running totals, zip, fold</a><span>base/seq also shapes sequences (skip, take_while, scan, zip, pairs, dedup, concat), answers questions (fold, contains, index_of, first_or, find_or, min, max) and collects (sorted, sorted_by, into(&amp;list)).</span></li></ul></section>
+<section class="entry-more"><h2>More in Arrays &amp; lists</h2><ul class="link-list"><li><a href="/e/make-array" data-entry="make-array">Make an array</a><span>Write the items in brackets, [2, 3, 5], or declare the type [N]T to get N zeroed items. An array&#39;s size is fixed when it is made.</span></li><li><a href="/e/array-length" data-entry="array-length">Get the length of an array</a><span>.len gives the number of items in an array, list, slice or text, as an i64. Lists also have .cap, the room they have before they must grow.</span></li><li><a href="/e/array-access" data-entry="array-access">Get or set an element</a><span>xs[i] reads item i, counting from 0, and xs[i] = v replaces it. Indexing works the same on arrays, lists, slices and text.</span></li><li><a href="/e/multi-dim-array" data-entry="multi-dim-array">Make a 2D array (grid)</a><span>[H][W]T is H rows of W items each; index it grid[row][col]. Literals nest too: [[1, 2], [3, 4]].</span></li><li><a href="/e/make-list" data-entry="make-list">Make a list that grows</a><span>[..]T is a list that grows as you push items. A new list is empty and needs no setup.</span></li><li><a href="/e/list-push-pop" data-entry="list-push-pop">Push and pop</a><span>xs.push(v) adds v at the end of a list; xs.pop() removes the last item and returns it.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=zip+two+lists" data-search="zip two lists">zip two lists</a>, <a href="/?q=loop+over+two+arrays+together" data-search="loop over two arrays together">loop over two arrays together</a>, <a href="/?q=iterate+two+lists+in+parallel" data-search="iterate two lists in parallel">iterate two lists in parallel</a>, <a href="/?q=zip()" data-search="zip()">zip()</a>, <a href="/?q=pair+up+two+lists" data-search="pair up two lists">pair up two lists</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

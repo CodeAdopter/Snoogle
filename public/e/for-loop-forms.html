@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every kind of for loop - Snoogle</title>
+<meta name="description" content="for walks a range, an array, list or slice, the bytes of a str, the pieces of text.split(...), an enum&#39;s members, an integer&#39;s set bits, or a seq. reverse, step k and where cond may follow the sequence, in any order.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="for-loop-forms" tabindex="-1"><!--VIEW--><article class="entry" data-id="for-loop-forms">
+<div class="crumb"><a href="/t/flow" data-topic="flow">Control flow</a></div>
+<h1 class="entry-title">Every kind of for loop</h1>
+<div class="entry-body"><p><code>for</code> walks a range, an array, list or slice, the bytes of a <code>str</code>, the pieces of <code>text.split(...)</code>, an enum&#39;s members, an integer&#39;s set bits, or a seq. <code>reverse</code>, <code>step k</code> and <code>where cond</code> may follow the sequence, in any order.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">enum</span> <span class="t-Ty">Dir</span><span class="t-op">:</span> <span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-Ty">North</span>
+</span><span class="ln">    <span class="t-Ty">East</span>
+</span><span class="ln">    <span class="t-Ty">South</span>
+</span><span class="ln">    <span class="t-Ty">West</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">laps</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-num">12</span><span class="t-p">,</span> <span class="t-num">9</span><span class="t-p">,</span> <span class="t-num">15</span><span class="t-p">,</span> <span class="t-num">7</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-num">4</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">i</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>                       <span class="t-com"># a range, end left out</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span><span class="t-p">,</span> <span class="t-id">lap</span> <span class="t-kw">in</span> <span class="t-id">laps</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">i</span><span class="t-interp">}</span><span class="t-str">=</span><span class="t-interp">{</span><span class="t-id">lap</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>             <span class="t-com"># items, with positions</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">lap</span> <span class="t-kw">in</span> <span class="t-id">laps</span> <span class="t-kw">reverse</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">lap</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>            <span class="t-com"># last first</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-num">10</span> <span class="t-kw">step</span> <span class="t-num">3</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">i</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>               <span class="t-com"># every 3rd</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">lap</span> <span class="t-kw">in</span> <span class="t-id">laps</span> <span class="t-kw">where</span> <span class="t-id">lap</span> <span class="t-op">&gt;</span> <span class="t-num">10</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">lap</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>     <span class="t-com"># only some passes</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-kw">ref</span> <span class="t-id">lap</span> <span class="t-kw">in</span> <span class="t-id">laps</span><span class="t-op">:</span> <span class="t-id">lap</span> <span class="t-op">-=</span> <span class="t-num">1</span>                       <span class="t-com"># change the items</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">laps</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">c</span> <span class="t-kw">in</span> <span class="t-str">&quot;moss&quot;</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">c</span><span class="t-spec">:c</span><span class="t-interp">}</span><span class="t-str">.&quot;</span><span class="t-p">)</span>                    <span class="t-com"># the bytes of text</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">word</span> <span class="t-kw">in</span> <span class="t-str">&quot;lettuce,kale&quot;</span><span class="t-p">.</span><span class="t-call">split</span><span class="t-p">(</span><span class="t-chr">','</span><span class="t-p">)</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;[</span><span class="t-interp">{</span><span class="t-id">word</span><span class="t-interp">}</span><span class="t-str">] &quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">d</span> <span class="t-kw">in</span> <span class="t-Ty">Dir</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">d</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>                         <span class="t-com"># every enum member</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">mask</span><span class="t-op">:</span> <span class="t-ty">u8</span> <span class="t-op">=</span> <span class="t-num">0b1010</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">bit</span> <span class="t-kw">in</span> <span class="t-id">mask</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">bit</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>                    <span class="t-com"># the set bits</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-p">(</span><span class="t-id">name</span><span class="t-p">,</span> <span class="t-id">n</span><span class="t-p">)</span> <span class="t-kw">in</span> <span class="t-p">[</span><span class="t-p">(</span><span class="t-str">&quot;moss&quot;</span><span class="t-p">,</span> <span class="t-num">3</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-p">(</span><span class="t-str">&quot;fern&quot;</span><span class="t-p">,</span> <span class="t-num">1</span><span class="t-p">)</span><span class="t-p">]</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">name</span><span class="t-interp">}</span><span class="t-str">:</span><span class="t-interp">{</span><span class="t-id">n</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>0 1 2 3 
+0=12 1=9 2=15 3=7 
+7 15 9 12 
+0 3 6 9 
+12 15 
+11
+m.o.s.s.
+[lettuce] [kale] 
+North East South West 
+1 3 
+moss:3 fern:1</pre></div></figure>
+<p>A body of one statement may follow the colon, as here. Each form has its own entry: <a href="/e/for-range" data-entry="for-range">ranges</a>, <a href="/e/loop-array" data-entry="loop-array">arrays and lists</a>, <a href="/e/for-ref" data-entry="for-ref"><code>for ref</code></a>, <a href="/e/loop-where" data-entry="loop-where"><code>where</code></a>, <a href="/e/loop-step" data-entry="loop-step"><code>step</code></a>, <a href="/e/loop-backwards" data-entry="loop-backwards"><code>reverse</code></a>, <a href="/e/loop-characters" data-entry="loop-characters">text</a>, <a href="/e/split-lazy" data-entry="split-lazy">split</a>, <a href="/e/loop-enum" data-entry="loop-enum">enums</a>, <a href="/e/loop-bits" data-entry="loop-bits">bits</a>, <a href="/e/loop-tuples" data-entry="loop-tuples">tuples</a> and <a href="/e/generators" data-entry="generators">generators</a>.</p>
+<aside class="note note-note"><span class="note-kind">Note</span> A loop over a seq (a generator or a <code>base/seq</code> query) makes its items one at a time, so <code>reverse</code>, <code>step</code> and <code>ref</code> do not apply there; <code>where</code> and an index do.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/for-range" data-entry="for-range">Loop over a range of numbers</a><span>for i in a..b counts from a up to, but not including, b. To include the last number, write b + 1.</span></li><li><a href="/e/loop-array" data-entry="loop-array">Loop through an array</a><span>for x in xs visits every item of an array, list or slice in order; for i, x in xs also gives each item&#39;s position.</span></li><li><a href="/e/for-ref" data-entry="for-ref">Change items while looping: for ref</a><span>for ref x in xs names each item where it is stored, so assigning x or its fields changes the list itself. A plain for x in xs gives a copy, and changing that is an error.</span></li><li><a href="/e/loop-where" data-entry="loop-where">Skip items in a for loop: where</a><span>for x in xs where cond runs the body only for the passes where cond holds. The condition sees the loop&#39;s variables, the index too, and mixes with reverse, step and ref.</span></li><li><a href="/e/loop-step" data-entry="loop-step">Loop with a step</a><span>Write step k after a range: for i in 0..10 step 2 visits 0, 2, 4, 6 and 8. It works after an array, list, slice or str too, visiting every k-th item from the first.</span></li><li><a href="/e/loop-backwards" data-entry="loop-backwards">Count down: loop backwards</a><span>Write reverse after the sequence: for i in 0..5 reverse counts 4, 3, 2, 1, 0, and for x in xs reverse walks a list from its end. Nothing is copied or reversed in memory.</span></li><li><a href="/e/loop-bits" data-entry="loop-bits">Loop over the set bits of a number</a><span>for bit in mask visits the positions of the set bits of an unsigned integer, lowest first, as int; with reverse, highest first. On a @bits set it gives the members themselves (Make a set).</span></li><li><a href="/e/loop-tuples" data-entry="loop-tuples">Unpack tuples in a for loop</a><span>for (name, count) in pairs unpacks each tuple into names; for i, (name, count) in pairs adds the position. It works on arrays, lists and constants of tuples, and on seqs that give tuples, such as a map&#39;s items().</span></li></ul></section>
+<section class="entry-more"><h2>More in Control flow</h2><ul class="link-list"><li><a href="/e/if-else" data-entry="if-else">If, elif and else</a><span>if, elif and else take a condition without parentheses and run the indented block under the first one that is true. A single simple statement may follow the colon on the same line.</span></li><li><a href="/e/ternary" data-entry="ternary">Ternary: choose between two values</a><span>c ? a : b gives a when c is true and b otherwise. Only the chosen side is evaluated.</span></li><li><a href="/e/logical-operators" data-entry="logical-operators">And, or and not</a><span>Snail spells the logical operators and, or and not. and and or stop as soon as the answer is known, so the right side may never run. Conditions also accept integers (non-zero is true) and pointers (non-null is true).</span></li><li><a href="/e/while-loop" data-entry="while-loop">While loop</a><span>while condition runs its block again and again as long as the condition is true. The condition is checked before each round.</span></li><li><a href="/e/do-while" data-entry="do-while">Do-while: check at the end</a><span>There is no do ... while. Write loop and end the body with if not condition: break, so the body always runs at least once.</span></li><li><a href="/e/repeat-n-times" data-entry="repeat-n-times">Repeat something n times</a><span>Loop over 0..n and name the counter _ when you do not need it.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=for+loop+syntax" data-search="for loop syntax">for loop syntax</a>, <a href="/?q=kinds+of+for+loops" data-search="kinds of for loops">kinds of for loops</a>, <a href="/?q=for+loop+cheat+sheet" data-search="for loop cheat sheet">for loop cheat sheet</a>, <a href="/?q=foreach+syntax" data-search="foreach syntax">foreach syntax</a>, <a href="/?q=loop+over+anything" data-search="loop over anything">loop over anything</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

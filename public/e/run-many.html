@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run several programs at once - Snoogle</title>
+<meta name="description" content="run_all(commands) from base/process runs command lines at the same time, up to one per CPU core, waits for them all, and gives a RunResult for each in the order of the commands: its exit code and what it printed, out and err. command_line(program, args) makes a command line, quoting each argument as needed.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="run-many" tabindex="-1"><!--VIEW--><article class="entry" data-id="run-many">
+<div class="crumb"><a href="/t/library" data-topic="library">The base library</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Run several programs at once</h1>
+<div class="entry-body"><p><code>run_all(commands)</code> from <code>base/process</code> runs command lines at the same time, up to one per CPU core, waits for them all, and gives a <code>RunResult</code> for each in the order of the commands: its exit <code>code</code> and what it printed, <code>out</code> and <code>err</code>. <code>command_line(program, args)</code> makes a command line, quoting each argument as needed.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">process</span>
+</span><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">sys</span>
+</span><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">text</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">count_primes</span><span class="t-p">(</span><span class="t-id">limit</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">count</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">n</span> <span class="t-kw">in</span> <span class="t-num">2</span><span class="t-op">..</span><span class="t-id">limit</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">d</span> <span class="t-op">=</span> <span class="t-num">2</span>
+</span><span class="ln">        <span class="t-kw">while</span> <span class="t-id">d</span> <span class="t-op">*</span> <span class="t-id">d</span> <span class="t-op">&lt;=</span> <span class="t-id">n</span> <span class="t-kw">and</span> <span class="t-id">n</span> <span class="t-op">%</span> <span class="t-id">d</span> <span class="t-op">!=</span> <span class="t-num">0</span>
+</span><span class="ln">            <span class="t-id">d</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">d</span> <span class="t-op">*</span> <span class="t-id">d</span> <span class="t-op">&gt;</span> <span class="t-id">n</span><span class="t-op">:</span> <span class="t-id">count</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">count</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-bi">arg_count</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">&gt;</span> <span class="t-num">2</span> <span class="t-kw">and</span> <span class="t-bi">arg</span><span class="t-p">(</span><span class="t-num">1</span><span class="t-p">)</span> <span class="t-op">==</span> <span class="t-str">&quot;primes&quot;</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-call">count_primes</span><span class="t-p">(</span><span class="t-bi">parse_int</span><span class="t-p">(</span><span class="t-bi">arg</span><span class="t-p">(</span><span class="t-num">2</span><span class="t-p">)</span><span class="t-p">)</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">return</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">commands</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-kw">defer</span> <span class="t-id">commands</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">limit</span> <span class="t-kw">in</span> <span class="t-p">[</span><span class="t-str">&quot;1000&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;10000&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;100000&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;300000&quot;</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-id">commands</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-call">command_line</span><span class="t-p">(</span><span class="t-bi">arg</span><span class="t-p">(</span><span class="t-num">0</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-p">[</span><span class="t-str">&quot;primes&quot;</span><span class="t-p">,</span> <span class="t-id">limit</span><span class="t-p">]</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">results</span> <span class="t-op">=</span> <span class="t-call">run_all</span><span class="t-p">(</span><span class="t-id">commands</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">defer</span> <span class="t-id">results</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span><span class="t-p">,</span> <span class="t-id">r</span> <span class="t-kw">in</span> <span class="t-id">results</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;job </span><span class="t-interp">{</span><span class="t-id">i</span><span class="t-interp">}</span><span class="t-str">: exit </span><span class="t-interp">{</span><span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">code</span><span class="t-interp">}</span><span class="t-str">, </span><span class="t-interp">{</span><span class="t-call">trim</span><span class="t-p">(</span><span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">out</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str"> primes&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc run main.snail --lib base</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>job 0: exit 0, 168 primes
+job 1: exit 0, 1229 primes
+job 2: exit 0, 9592 primes
+job 3: exit 0, 25997 primes</pre></div></figure>
+<p>The program runs copies of itself here, <code>arg(0)</code> with other arguments, so the example needs no other tool. The results come back in order however the jobs finish. For a few jobs inside one program, <a href="/e/threads" data-entry="threads">threads</a> cost less than processes.</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/talk-to-program" data-entry="talk-to-program">Run a program alongside and talk to it</a><span>start_piped(program, args) from base/stream starts a program and returns at once with a Process: what you write to p.input reaches its standard input, and its output comes back through p.output. Here the program starts a copy of itself, arg(0), as the helper.</span></li><li><a href="/e/run-command" data-entry="run-command">Run another program</a><span>capture(program, args) from base/process runs a program, waits for it, and returns whether it exited with code 0 and everything it printed. run_program lets it print straight to the console and returns its exit code.</span></li><li><a href="/e/threads" data-entry="threads">Run code on several threads</a><span>spawn(work, &amp;data) runs fn work(data: *T) on a new thread and returns a handle at once; join(handle) waits for that thread to finish. Give each thread its own data through the pointer.</span></li><li><a href="/e/cpu-count" data-entry="cpu-count">Find the number of CPU cores</a><span>cpu_count() returns the number of logical processors, which is a good number of threads to start for work that keeps every core busy.</span></li></ul></section>
+<section class="entry-more"><h2>More in The base library</h2><ul class="link-list"><li><a href="/e/json-write" data-entry="json-write">Write a struct as JSON</a><span>to_json(x) from base/json turns a struct, list, number or text into JSON text, a new [..]u8 you free. to_json(x, true) writes it in indented lines.</span></li><li><a href="/e/json-read" data-entry="json-read">Read JSON into a struct</a><span>from_json[T](text) from base/json reads JSON into a T and gives a T?, which is none when the text is not JSON of that shape. Keys the struct has no field for are passed over, and fields the text leaves out keep their defaults.</span></li><li><a href="/e/json-field-names" data-entry="json-field-names">Rename or skip JSON fields</a><span>Tag a field @json(&quot;name&quot;) to give it another key in JSON, and @skip to leave it out both ways: it is never written, and a read never sets it.</span></li><li><a href="/e/json-errors" data-entry="json-errors">Say what is wrong with JSON</a><span>A JsonReader reads like from_json, and after a read that gives none it says why in json.error and at which byte in json.error_at. json.free() frees the text it decoded, which suits a server reading request after request.</span></li><li><a href="/e/json-array" data-entry="json-array">Read a JSON array into a list</a><span>For JSON whose top level is an array, declare the list and let a JsonReader fill it with read_into(&amp;list), which gives false when the text does not fit.</span></li><li><a href="/e/json-object-map" data-entry="json-object-map">Write a dictionary as a JSON object</a><span>to_json writes structs, whose keys are known when the program compiles. For keys known only at run time, such as a Map&#39;s, write the braces yourself: write_json_string(&amp;out, key) writes a key quoted and escaped, and write_json(&amp;out, value) writes any value after it.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=run+commands+in+parallel" data-search="run commands in parallel">run commands in parallel</a>, <a href="/?q=run+several+programs+at+once" data-search="run several programs at once">run several programs at once</a>, <a href="/?q=parallel+processes" data-search="parallel processes">parallel processes</a>, <a href="/?q=run+jobs+concurrently" data-search="run jobs concurrently">run jobs concurrently</a>, <a href="/?q=xargs+-P" data-search="xargs -P">xargs -P</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

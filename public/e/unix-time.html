@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convert Unix timestamps - Snoogle</title>
+<meta name="description" content="time_of_unix(seconds) from base/time turns Unix time into a Time, and t.unix() and t.unix_ms() turn one back. A Time holds microseconds since 1970 in its us field.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="unix-time" tabindex="-1"><!--VIEW--><article class="entry" data-id="unix-time">
+<div class="crumb"><a href="/t/library" data-topic="library">The base library</a><span class="crumb-since" title="Needs snailc 0.1.4 or newer">new in 0.1.4</span></div>
+<h1 class="entry-title">Convert Unix timestamps</h1>
+<div class="entry-body"><p><code>time_of_unix(seconds)</code> from <code>base/time</code> turns Unix time into a <code>Time</code>, and <code>t.unix()</code> and <code>t.unix_ms()</code> turn one back. A <code>Time</code> holds microseconds since 1970 in its <code>us</code> field.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">time</span>
+</span><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">sys</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">t</span> <span class="t-op">=</span> <span class="t-call">time_of_unix</span><span class="t-p">(</span><span class="t-num">1796120130</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">t</span><span class="t-p">,</span> <span class="t-id">t</span><span class="t-p">.</span><span class="t-call">unix</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-id">t</span><span class="t-p">.</span><span class="t-call">unix_ms</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-Ty">Time</span><span class="t-p">(</span><span class="t-id">us</span><span class="t-op">:</span> <span class="t-num">0</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">write_text</span><span class="t-p">(</span><span class="t-str">&quot;seed.txt&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;lettuce&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">stamp</span> <span class="t-op">=</span> <span class="t-call">file_stat</span><span class="t-p">(</span><span class="t-str">&quot;seed.txt&quot;</span><span class="t-p">)</span> <span class="t-kw">or</span> <span class="t-bi">panic</span><span class="t-p">(</span><span class="t-str">&quot;no seed.txt&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">written</span> <span class="t-op">=</span> <span class="t-call">time_of_ticks</span><span class="t-p">(</span><span class="t-id">stamp</span><span class="t-p">.</span><span class="t-mem">ticks</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;written in the last minute: </span><span class="t-interp">{</span><span class="t-call">now</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-</span> <span class="t-id">written</span> <span class="t-op">&lt;</span> <span class="t-Ty">Minute</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc run main.snail --lib base</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>2026-12-01T10:15:30Z 1796120130 1796120130000
+1970-01-01T00:00:00Z
+written in the last minute: true</pre></div></figure>
+<p>File times from <code>base/sys</code> (<code>FileStamp.ticks</code> and <code>DirEntry.ticks</code>) count 100-nanosecond ticks since the year 1; <code>time_of_ticks</code> turns them into a <code>Time</code>. Unix seconds round down, so a moment half a second before 1970 is <code>-1</code>.</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/date-time" data-entry="date-time">Work with dates and times</a><span>now() from base/time gives the current moment as a Time, in UTC. t.date() splits a Time into year, month, day, hour, minute, second, micro and weekday (0 is Sunday), and Date(...).time() makes a Time from a date.</span></li><li><a href="/e/parse-date" data-entry="parse-date">Parse a date from text</a><span>parse_time(text) from base/time reads ISO 8601 text, as JSON, logs and RFC 3339 write it, into a Time?. A date alone is midnight, and a time of day may end in Z, an offset such as +02:00, or nothing, which means UTC.</span></li><li><a href="/e/file-exists" data-entry="file-exists">Check if a file exists</a><span>file_exists(path) is true for a file and dir_exists(path) for a folder, both from base/sys.</span></li></ul></section>
+<section class="entry-more"><h2>More in The base library</h2><ul class="link-list"><li><a href="/e/json-write" data-entry="json-write">Write a struct as JSON</a><span>to_json(x) from base/json turns a struct, list, number or text into JSON text, a new [..]u8 you free. to_json(x, true) writes it in indented lines.</span></li><li><a href="/e/json-read" data-entry="json-read">Read JSON into a struct</a><span>from_json[T](text) from base/json reads JSON into a T and gives a T?, which is none when the text is not JSON of that shape. Keys the struct has no field for are passed over, and fields the text leaves out keep their defaults.</span></li><li><a href="/e/json-field-names" data-entry="json-field-names">Rename or skip JSON fields</a><span>Tag a field @json(&quot;name&quot;) to give it another key in JSON, and @skip to leave it out both ways: it is never written, and a read never sets it.</span></li><li><a href="/e/json-errors" data-entry="json-errors">Say what is wrong with JSON</a><span>A JsonReader reads like from_json, and after a read that gives none it says why in json.error and at which byte in json.error_at. json.free() frees the text it decoded, which suits a server reading request after request.</span></li><li><a href="/e/json-array" data-entry="json-array">Read a JSON array into a list</a><span>For JSON whose top level is an array, declare the list and let a JsonReader fill it with read_into(&amp;list), which gives false when the text does not fit.</span></li><li><a href="/e/json-object-map" data-entry="json-object-map">Write a dictionary as a JSON object</a><span>to_json writes structs, whose keys are known when the program compiles. For keys known only at run time, such as a Map&#39;s, write the braces yourself: write_json_string(&amp;out, key) writes a key quoted and escaped, and write_json(&amp;out, value) writes any value after it.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=unix+timestamp" data-search="unix timestamp">unix timestamp</a>, <a href="/?q=epoch+time" data-search="epoch time">epoch time</a>, <a href="/?q=seconds+since+1970" data-search="seconds since 1970">seconds since 1970</a>, <a href="/?q=timestamp+to+date" data-search="timestamp to date">timestamp to date</a>, <a href="/?q=date+to+timestamp" data-search="date to timestamp">date to timestamp</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

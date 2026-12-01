@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use pointers - Snoogle</title>
+<meta name="description" content="*T is a pointer to a T: &amp;x makes one, and *p reads or writes the value it points to. . reaches through a pointer by itself, so p.field needs no -&gt;.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="pointers" tabindex="-1"><!--VIEW--><article class="entry" data-id="pointers">
+<div class="crumb"><a href="/t/memory" data-topic="memory">Pointers &amp; memory</a></div>
+<h1 class="entry-title">Use pointers</h1>
+<div class="entry-body"><p><code>*T</code> is a pointer to a <code>T</code>: <code>&amp;x</code> makes one, and <code>*p</code> reads or writes the value it points to. <code>.</code> reaches through a pointer by itself, so <code>p.field</code> needs no <code>-&gt;</code>.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Snail</span>
+</span><span class="ln">    <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">shells</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">give_shell</span><span class="t-p">(</span><span class="t-id">s</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-Ty">Snail</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">shells</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">count</span> <span class="t-op">=</span> <span class="t-num">5</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">p</span> <span class="t-op">=</span> <span class="t-op">&amp;</span><span class="t-id">count</span>
+</span><span class="ln">    <span class="t-op">*</span><span class="t-id">p</span> <span class="t-op">=</span> <span class="t-num">7</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;count is </span><span class="t-interp">{</span><span class="t-id">count</span><span class="t-interp">}</span><span class="t-str">, *p is </span><span class="t-interp">{</span><span class="t-op">*</span><span class="t-id">p</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">gus</span> <span class="t-op">=</span> <span class="t-Ty">Snail</span><span class="t-p">(</span><span class="t-str">&quot;Gus&quot;</span><span class="t-p">,</span> <span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">give_shell</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">gus</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">give_shell</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">gus</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">gus</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-interp">}</span><span class="t-str"> has </span><span class="t-interp">{</span><span class="t-id">gus</span><span class="t-p">.</span><span class="t-mem">shells</span><span class="t-interp">}</span><span class="t-str"> shells&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>count is 7, *p is 7
+Gus has 3 shells</pre></div></figure>
+<p>Methods work through pointers the same way: <code>p.crawl()</code>, and a method that changes fields changes the value pointed to. A pointer may be <code>null</code>; see <a href="/e/null-pointer" data-entry="null-pointer">null-pointer</a> for <code>p ?? q</code> and <code>p or return</code>.</p>
+<aside class="note note-tip"><span class="note-kind">Tip</span> To let a function change one argument, a <code>ref</code> parameter is often simpler than a pointer. See <a href="/e/ref-parameters" data-entry="ref-parameters">ref-parameters</a>.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/address-of" data-entry="address-of">Get the address of a variable</a><span>&amp;x gives a pointer to a variable, and works on fields and items too: &amp;shell.rings, &amp;heights[2]. Changing the value through the pointer changes the original.</span></li><li><a href="/e/null-pointer" data-entry="null-pointer">Check for a null pointer</a><span>null is the pointer to nothing, and a pointer that is not set starts as null. Compare with p == null, or use the pointer as a condition: if p is true when it points somewhere. p or return leaves the function when p is null, and p ?? q gives p unless it is null, else q.</span></li><li><a href="/e/new-alloc" data-entry="new-alloc">Allocate memory</a><span>new T allocates one zeroed T on the heap and returns a *T; alloc[T](n) allocates n of them in a row. Both apply field defaults, and both are given back with free.</span></li><li><a href="/e/struct-copy" data-entry="struct-copy">Copying structs and pointers</a><span>Assigning or passing a struct or a fixed array copies it, so changing the copy leaves the original alone. Pointers and lists are handles: a copy shares what they point to.</span></li><li><a href="/e/ref-parameters" data-entry="ref-parameters">Pass by reference</a><span>Mark the parameter ref and write ref again at the call. The function then changes the caller&#39;s variable, which must be a var.</span></li></ul></section>
+<section class="entry-more"><h2>More in Pointers &amp; memory</h2><ul class="link-list"><li><a href="/e/free-memory" data-entry="free-memory">Free memory</a><span>free(p) gives back memory from new or alloc, and list.free() releases a list&#39;s buffer. Snail has no garbage collector, so memory you allocate stays until you free it.</span></li><li><a href="/e/sizeof" data-entry="sizeof">Size of a type</a><span>sizeof(T) is a type&#39;s size in bytes, alignof(T) its alignment and offsetof(T, field) where a field starts. They follow C&#39;s layout, padding included, and are worked out at compile time.</span></li><li><a href="/e/copy-memory" data-entry="copy-memory">Copy or clear memory</a><span>copy(dst, src, count) copies count items between two pointers of the same type, even when the ranges overlap. zero(p) clears one item and zero(p, count) clears count of them.</span></li><li><a href="/e/defer-free" data-entry="defer-free">Free memory automatically with defer</a><span>Write defer free(p) right after allocating. The deferred call runs however the block is left, early returns included, so the memory is always given back.</span></li><li><a href="/e/struct-free-method" data-entry="struct-free-method">Free a struct that owns lists</a><span>Give the struct a free() method that frees each list it owns, and call it with defer right after making the value. Hold the value in a var: freeing changes its lists, so free() on a let is an error.</span></li><li><a href="/e/pointer-indexing" data-entry="pointer-indexing">Index a pointer</a><span>p[i] is the item i places after p, and p + i points at it; one pointer minus another is the distance in items. p[0..n] turns a pointer into a slice of n items.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=pointers" data-search="pointers">pointers</a>, <a href="/?q=pointer+to+a+struct" data-search="pointer to a struct">pointer to a struct</a>, <a href="/?q=dereference+a+pointer" data-search="dereference a pointer">dereference a pointer</a>, <a href="/?q=*T" data-search="*T">*T</a>, <a href="/?q=pointer+syntax" data-search="pointer syntax">pointer syntax</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

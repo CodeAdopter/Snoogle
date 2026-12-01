@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add your own query method - Snoogle</title>
+<meta name="description" content="extend seq[T] adds methods to every array, slice, list, str and seq: self is the receiver as a seq[T], and T its items&#39; type. A method that yields gives a new seq, so it chains with others, and base/seq is written exactly this way.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="extend-seq" tabindex="-1"><!--VIEW--><article class="entry" data-id="extend-seq">
+<div class="crumb"><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a></div>
+<h1 class="entry-title">Add your own query method</h1>
+<div class="entry-body"><p><code>extend seq[T]</code> adds methods to every array, slice, list, <code>str</code> and seq: <code>self</code> is the receiver as a <code>seq[T]</code>, and <code>T</code> its items&#39; type. A method that yields gives a new seq, so it chains with others, and base/seq is written exactly this way.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">extend</span> <span class="t-ty">seq</span><span class="t-p">[</span><span class="t-Ty">T</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">every_other</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">seq</span><span class="t-p">[</span><span class="t-Ty">T</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">i</span><span class="t-p">,</span> <span class="t-id">x</span> <span class="t-kw">in</span> <span class="t-const">self</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">i</span> <span class="t-op">%</span> <span class="t-num">2</span> <span class="t-op">==</span> <span class="t-num">0</span><span class="t-op">:</span> <span class="t-kw">yield</span> <span class="t-id">x</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">tally</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">n</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">x</span> <span class="t-kw">in</span> <span class="t-const">self</span>
+</span><span class="ln">            <span class="t-id">n</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-id">n</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">total_by</span><span class="t-p">(</span><span class="t-id">f</span><span class="t-op">:</span> <span class="t-kw">fn</span><span class="t-p">(</span><span class="t-Ty">T</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">t</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">x</span> <span class="t-kw">in</span> <span class="t-const">self</span>
+</span><span class="ln">            <span class="t-id">t</span> <span class="t-op">+=</span> <span class="t-call">f</span><span class="t-p">(</span><span class="t-id">x</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-id">t</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">samples</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-num">1</span><span class="t-p">,</span> <span class="t-num">2</span><span class="t-p">,</span> <span class="t-num">3</span><span class="t-p">,</span> <span class="t-num">4</span><span class="t-p">,</span> <span class="t-num">5</span><span class="t-p">,</span> <span class="t-num">6</span><span class="t-p">,</span> <span class="t-num">7</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">x</span> <span class="t-kw">in</span> <span class="t-id">samples</span><span class="t-p">.</span><span class="t-call">every_other</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-op">:</span> <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">x</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">samples</span><span class="t-p">.</span><span class="t-call">every_other</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-call">tally</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-str">&quot;moss&quot;</span><span class="t-p">.</span><span class="t-call">tally</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-p">[</span><span class="t-str">&quot;lettuce&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;fern&quot;</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-call">total_by</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">w</span><span class="t-op">|</span> <span class="t-id">w</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-p">)</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>1 3 5 7 
+4 4
+11</pre></div></figure>
+<p>A type&#39;s own methods and the built-in ones, such as <code>push</code> and <code>sort</code>, come first. Inside a seq method other seq methods are called through <code>self</code>, as <code>self.every_other().tally()</code>, so a bare name keeps its usual meaning: <code>min(a, b)</code> is still the built-in.</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/generators" data-entry="generators">Write a generator with yield</a><span>A function returning seq[T] is a generator: each yield hands the next item to the for loop over it, and the end of the body or a plain return ends the sequence. Nothing is allocated: the generator&#39;s body is written out in place where it is looped over.</span></li><li><a href="/e/seq-queries" data-entry="seq-queries">Query a list, LINQ style</a><span>use base/seq gives every array, slice, list, str and seq query methods that chain: where, select, take, count_where, any, sum, min_by, join, to_list and more. A chain compiles to one plain loop with the lambdas in place, and only the collecting methods, to_list, join and sorted, allocate.</span></li><li><a href="/e/extend-items" data-entry="extend-items">Add methods to every array and list</a><span>extend []T adds methods to every array, slice and list, with self their items as a []T, so a method can index them, slice them and point into them. One that yields is written out where it is called; any other is compiled once per item type, like a generic function.</span></li><li><a href="/e/extend-type" data-entry="extend-type">Add methods to an existing type</a><span>extend Type adds methods to a type declared elsewhere, often in another file, so a big type can be split by topic. The methods are identical to ones written in the type&#39;s body.</span></li></ul></section>
+<section class="entry-more"><h2>More in Generics &amp; sequences</h2><ul class="link-list"><li><a href="/e/generic-struct" data-entry="generic-struct">Generic structs</a><span>Give a struct type parameters in brackets, struct Pair[A, B], and use them as types in its fields and methods. Pair[int, str] names one instance, and a literal works the type arguments out from its values.</span></li><li><a href="/e/explicit-type-arguments" data-entry="explicit-type-arguments">Give type arguments yourself</a><span>Write the types in brackets at the call, parse[int](&quot;42&quot;), when the arguments do not tell what T is, as for a type used only in the result. A variable with a type works too: let n: int = parse(&quot;7&quot;).</span></li><li><a href="/e/generic-constraints" data-entry="generic-constraints">What a type parameter needs</a><span>Nothing is declared: a type argument must simply support what the body does with it, as with C++ templates. Give the type the operator or method the body uses, and an instance for a type that lacks one is an error naming the instance and the call.</span></li><li><a href="/e/type-tests" data-entry="type-tests">Branch on the type: T is int</a><span>if T is int tests a type parameter at compile time. Each instance keeps only the branch that applies, and the other branches are not even checked, so one generic function can hold code for numbers, text and structs side by side. T is struct matches any struct.</span></li><li><a href="/e/kind-tests" data-entry="kind-tests">Test what kind of type T is</a><span>T is enum, integer, float, list, slice, array, optional, pointer and tuple test the kind of a type, as T is struct does. With fields(T) they let one function treat every field by its kind, such as freeing each list a struct holds.</span></li><li><a href="/e/fields-loop" data-entry="fields-loop">Loop over a struct&#39;s fields</a><span>for f in fields(T) writes its body out once per field of the struct T, at compile time. In each copy f.name is the field&#39;s name, f.index its place, x.(f) the field itself with its own type, and f.has(&quot;skip&quot;) and f.tag(&quot;json&quot;) read tags written after the field.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=extension+method+for+all+lists" data-search="extension method for all lists">extension method for all lists</a>, <a href="/?q=add+a+method+to+every+list" data-search="add a method to every list">add a method to every list</a>, <a href="/?q=custom+linq+operator" data-search="custom linq operator">custom linq operator</a>, <a href="/?q=extend+IEnumerable" data-search="extend IEnumerable">extend IEnumerable</a>, <a href="/?q=extend+seq" data-search="extend seq">extend seq</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop over the set bits of a number - Snoogle</title>
+<meta name="description" content="for bit in mask visits the positions of the set bits of an unsigned integer, lowest first, as int; with reverse, highest first. On a @bits set it gives the members themselves (Make a set).">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="loop-bits" tabindex="-1"><!--VIEW--><article class="entry" data-id="loop-bits">
+<div class="crumb"><a href="/t/flow" data-topic="flow">Control flow</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Loop over the set bits of a number</h1>
+<div class="entry-body"><p><code>for bit in mask</code> visits the positions of the set bits of an unsigned integer, lowest first, as <code>int</code>; with <code>reverse</code>, highest first. On a <code>@bits</code> set it gives the members themselves (<a href="/e/set-of-items" data-entry="set-of-items">Make a set</a>).</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">seats</span><span class="t-op">:</span> <span class="t-ty">u16</span> <span class="t-op">=</span> <span class="t-num">0b1001_0110</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">bit</span> <span class="t-kw">in</span> <span class="t-id">seats</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">bit</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">bit</span> <span class="t-kw">in</span> <span class="t-id">seats</span> <span class="t-kw">reverse</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">bit</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">seats</span><span class="t-p">.</span><span class="t-mem">count</span><span class="t-interp">}</span><span class="t-str"> set, lowest </span><span class="t-interp">{</span><span class="t-id">seats</span><span class="t-p">.</span><span class="t-mem">first</span><span class="t-interp">}</span><span class="t-str">, highest </span><span class="t-interp">{</span><span class="t-id">seats</span><span class="t-p">.</span><span class="t-mem">last</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">left</span> <span class="t-op">=</span> <span class="t-id">seats</span>
+</span><span class="ln">    <span class="t-kw">while</span> <span class="t-id">left</span> <span class="t-op">!=</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">b</span> <span class="t-op">=</span> <span class="t-id">left</span><span class="t-p">.</span><span class="t-call">pop</span><span class="t-p">(</span><span class="t-p">)</span>                  <span class="t-com"># takes the lowest set bit out</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">b</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>1 2 4 7 
+7 4 2 1 
+4 set, lowest 1, highest 7
+1 2 4 7</pre></div></figure>
+<p>The loop needs an unsigned type. A plain <code>int</code> is an error that lists what a <code>for</code> can walk:</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-error" title="snailc 0.1.3+9585264 rejects this, as shown"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>fails on purpose</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">mask</span> <span class="t-op">=</span> <span class="t-num">0b1010</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">bit</span> <span class="t-kw">in</span> <span class="t-id">mask</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">bit</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-error"><div class="out-bar">Compiler says</div><pre>main.snail:3:16: <b class="out-alert">error:</b> cannot loop over int; loop over a range (0..n), the set bits of an unsigned integer, an array, a slice, a list or a str
+   |
+ 3 |     for bit in mask
+   |                ^^^^</pre></div></figure></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/bit-set" data-entry="bit-set">Make a set of flags</a><span>@bits(E) on an unsigned distinct type makes it a set of E members, one bit each. Build it with 1 &lt;&lt; A | 1 &lt;&lt; B, test with in, and loop over it to get members back.</span></li><li><a href="/e/set-of-items" data-entry="set-of-items">Make a set</a><span>Set[T] from base/maps holds each item once: s.add(x) (false when x was already there), s.has(x), s.remove(x), s.len, and for x in s.items() in the order they were added.</span></li><li><a href="/e/bitwise-operators" data-entry="bitwise-operators">Bitwise operators</a><span>&amp; (and), | (or), ^ (xor), ~ (not), &lt;&lt; and &gt;&gt; work on integers. i in bits tests whether bit i is set.</span></li><li><a href="/e/bit-tricks" data-entry="bit-tricks">Count and find set bits</a><span>Unsigned integers have bit members: x.count counts the set bits, x.first and x.last give the lowest and highest set bit, and x.pop() clears the lowest one and returns its position, a fast way to visit every set bit.</span></li></ul></section>
+<section class="entry-more"><h2>More in Control flow</h2><ul class="link-list"><li><a href="/e/if-else" data-entry="if-else">If, elif and else</a><span>if, elif and else take a condition without parentheses and run the indented block under the first one that is true. A single simple statement may follow the colon on the same line.</span></li><li><a href="/e/ternary" data-entry="ternary">Ternary: choose between two values</a><span>c ? a : b gives a when c is true and b otherwise. Only the chosen side is evaluated.</span></li><li><a href="/e/logical-operators" data-entry="logical-operators">And, or and not</a><span>Snail spells the logical operators and, or and not. and and or stop as soon as the answer is known, so the right side may never run. Conditions also accept integers (non-zero is true) and pointers (non-null is true).</span></li><li><a href="/e/while-loop" data-entry="while-loop">While loop</a><span>while condition runs its block again and again as long as the condition is true. The condition is checked before each round.</span></li><li><a href="/e/do-while" data-entry="do-while">Do-while: check at the end</a><span>There is no do ... while. Write loop and end the body with if not condition: break, so the body always runs at least once.</span></li><li><a href="/e/for-range" data-entry="for-range">Loop over a range of numbers</a><span>for i in a..b counts from a up to, but not including, b. To include the last number, write b + 1.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=loop+over+set+bits" data-search="loop over set bits">loop over set bits</a>, <a href="/?q=iterate+bits" data-search="iterate bits">iterate bits</a>, <a href="/?q=for+each+bit+set" data-search="for each bit set">for each bit set</a>, <a href="/?q=bitmask+loop" data-search="bitmask loop">bitmask loop</a>, <a href="/?q=bitboard+loop" data-search="bitboard loop">bitboard loop</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

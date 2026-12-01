@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move smoothly with damping, springs and easing - Snoogle</title>
+<meta name="description" content="damp(x, target, halflife, dt) moves a value toward a target, halving the distance every halflife seconds at any frame rate. spring(ref x, ref v, target, halflife, dt) does the same with a velocity, so it carries momentum, and ease_out(t) and its friends shape an animation as t goes from 0 to 1.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="smooth-motion" tabindex="-1"><!--VIEW--><article class="entry" data-id="smooth-motion">
+<div class="crumb"><a href="/t/games" data-topic="games">Games &amp; graphics</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Move smoothly with damping, springs and easing</h1>
+<div class="entry-body"><p><code>damp(x, target, halflife, dt)</code> moves a value toward a target, halving the distance every <code>halflife</code> seconds at any frame rate. <code>spring(ref x, ref v, target, halflife, dt)</code> does the same with a velocity, so it carries momentum, and <code>ease_out(t)</code> and its friends shape an animation as <code>t</code> goes from 0 to 1.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">math</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">dt</span><span class="t-op">:</span> <span class="t-ty">f32</span> <span class="t-op">=</span> <span class="t-num">1.0</span> <span class="t-op">/</span> <span class="t-num">60.0</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">camera</span><span class="t-op">:</span> <span class="t-ty">f32</span> <span class="t-op">=</span> <span class="t-num">0.0</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">x</span><span class="t-op">:</span> <span class="t-ty">f32</span> <span class="t-op">=</span> <span class="t-num">0.0</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">v</span><span class="t-op">:</span> <span class="t-ty">f32</span> <span class="t-op">=</span> <span class="t-num">0.0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">frame</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-num">31</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">frame</span> <span class="t-op">%</span> <span class="t-num">10</span> <span class="t-op">==</span> <span class="t-num">0</span>
+</span><span class="ln">            <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;frame </span><span class="t-interp">{</span><span class="t-id">frame</span><span class="t-spec">:2</span><span class="t-interp">}</span><span class="t-str">: damp </span><span class="t-interp">{</span><span class="t-id">camera</span><span class="t-spec">:6.2</span><span class="t-interp">}</span><span class="t-str">  spring </span><span class="t-interp">{</span><span class="t-id">x</span><span class="t-spec">:6.2</span><span class="t-interp">}</span><span class="t-str"> (speed </span><span class="t-interp">{</span><span class="t-id">v</span><span class="t-spec">:6.1</span><span class="t-interp">}</span><span class="t-str">)&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">camera</span> <span class="t-op">=</span> <span class="t-call">damp</span><span class="t-p">(</span><span class="t-id">camera</span><span class="t-p">,</span> <span class="t-num">100.0</span><span class="t-p">,</span> <span class="t-num">0.1</span><span class="t-p">,</span> <span class="t-id">dt</span><span class="t-p">)</span>       <span class="t-com"># half the gap closes every 0.1 s</span>
+</span><span class="ln">        <span class="t-call">spring</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">x</span><span class="t-p">,</span> <span class="t-kw">ref</span> <span class="t-id">v</span><span class="t-p">,</span> <span class="t-num">100.0</span><span class="t-p">,</span> <span class="t-num">0.1</span><span class="t-p">,</span> <span class="t-id">dt</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">t</span> <span class="t-kw">in</span> <span class="t-p">[</span><span class="t-num">0.0</span><span class="t-p">,</span> <span class="t-num">0.25</span><span class="t-p">,</span> <span class="t-num">0.5</span><span class="t-p">,</span> <span class="t-num">1.0</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;t </span><span class="t-interp">{</span><span class="t-id">t</span><span class="t-spec">:.2</span><span class="t-interp">}</span><span class="t-str">: ease_out </span><span class="t-interp">{</span><span class="t-call">ease_out</span><span class="t-p">(</span><span class="t-id">t</span><span class="t-p">)</span><span class="t-spec">:.3</span><span class="t-interp">}</span><span class="t-str">  ease_in_out </span><span class="t-interp">{</span><span class="t-call">ease_in_out</span><span class="t-p">(</span><span class="t-id">t</span><span class="t-p">)</span><span class="t-spec">:.3</span><span class="t-interp">}</span><span class="t-str">  back </span><span class="t-interp">{</span><span class="t-call">ease_out_back</span><span class="t-p">(</span><span class="t-id">t</span><span class="t-p">)</span><span class="t-spec">:.3</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc run main.snail --lib math</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>frame  0: damp   0.00  spring   0.00 (speed    0.0)
+frame 10: damp  68.45  spring  67.15 (speed  317.8)
+frame 20: damp  90.05  spring  94.47 (speed   63.1)
+frame 30: damp  96.86  spring  99.22 (speed    9.4)
+t 0.00: ease_out 0.000  ease_in_out 0.000  back 0.000
+t 0.25: ease_out 0.578  ease_in_out 0.062  back 0.817
+t 0.50: ease_out 0.875  ease_in_out 0.500  back 1.088
+t 1.00: ease_out 1.000  ease_in_out 1.000  back 1.000</pre></div></figure>
+<p><code>damp2</code> and <code>spring2</code> do the same for a <code>Vec2</code>, as in <code>cam = damp2(cam, player, 0.15, win.dt)</code> for a camera that follows. <code>ease_out_back</code> overshoots a little, <code>ease_out_bounce</code> bounces and <code>ease_out_elastic</code> wobbles. <code>lerp</code>, <code>remap</code> and <code>smoothstep</code> work on single numbers.</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/vec2-math" data-entry="vec2-math">Work with 2D vectors</a><span>lib/math&#39;s Vec2 is a position, direction or size in f32, with + - * / by another vector or a number. Methods without arguments read like fields: v.length, v.normalized.</span></li><li><a href="/e/game-camera" data-entry="game-camera">Follow the player with a camera</a><span>win.camera is the world position shown at the top-left corner and win.zoom the scale; win.look_at(p) centers the view on p. Shapes and sprites are drawn in the world and move with the camera, while text stays on the screen.</span></li><li><a href="/e/game-timer" data-entry="game-timer">Do something every few seconds</a><span>Timer.every(seconds) makes a timer, and t.tick(win.dt), called once a frame, is true once each interval. It keeps the same average rate at any frame rate, so never count frames for timing.</span></li></ul></section>
+<section class="entry-more"><h2>More in Games &amp; graphics</h2><ul class="link-list"><li><a href="/e/game-window" data-entry="game-window">Open a window and draw every frame</a><span>Mount lib/game (libs = [&quot;game&quot;]), then use game: window(title, width, height) opens a window and while win.frame() runs once a frame. Each pass shows what the one before drew, clears the window and reads the input; it returns false once the window closes.</span></li><li><a href="/e/game-input" data-entry="game-input">Read the keyboard, mouse and gamepad</a><span>win.move is the direction the player steers, from W A S D, the arrow keys, the d-pad and the left stick, no longer than 1. For single keys, win.down(k) is held, win.pressed(k) went down this frame and win.released(k) came up this frame.</span></li><li><a href="/e/draw-shapes" data-entry="draw-shapes">Draw shapes</a><span>Call the window&#39;s drawing methods inside the frame loop: win.square and win.box are centered, win.rect starts at its top-left corner, and win.circle takes a center and a radius. Each takes a color last.</span></li><li><a href="/e/draw-text" data-entry="draw-text">Draw text on the screen</a><span>win.text(x, y, text) draws text with its top-left corner at (x, y) in an 8 by 8 pixel font, twice as large unless you pass a size. win.text_centered(y, text) centers it across the screen, and win.text_at(pos, text) centers it on a point in the world.</span></li><li><a href="/e/draw-polygons" data-entry="draw-polygons">Draw triangles, polygons and thick lines</a><span>win.triangle(a, b, c, color) fills a triangle, win.polygon(points, color) fills a convex polygon whose points go around it in order, and win.thick_line(a, b, width, color) draws a line width units wide.</span></li><li><a href="/e/draw-sprites" data-entry="draw-sprites">Draw images and sprite sheet frames</a><span>win.image(&quot;snail.png&quot;) loads a PNG or BMP once, before the loop, and win.sprite(img, center) draws it, with optional scale, angle, flip and tint. img.cell(n, w, h) is frame n of a sprite sheet cut into w by h cells, counted left to right and then down.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=smooth+movement" data-search="smooth movement">smooth movement</a>, <a href="/?q=lerp+camera" data-search="lerp camera">lerp camera</a>, <a href="/?q=ease+in+out" data-search="ease in out">ease in out</a>, <a href="/?q=easing+functions" data-search="easing functions">easing functions</a>, <a href="/?q=spring+animation" data-search="spring animation">spring animation</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

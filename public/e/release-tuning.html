@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tune a release build - Snoogle</title>
+<meta name="description" content="A release build uses clang -O2 for the CPU it is built on. --opt 3 raises the level, --march picks another target CPU, --pgo &quot;args&quot; makes a profile-guided build, and --universal packs copies for several CPU generations into one executable.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="release-tuning" tabindex="-1"><!--VIEW--><article class="entry" data-id="release-tuning">
+<div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level">advanced</span></div>
+<h1 class="entry-title">Tune a release build</h1>
+<div class="entry-body"><p>A release build uses clang <code>-O2</code> for the CPU it is built on. <code>--opt 3</code> raises the level, <code>--march</code> picks another target CPU, <code>--pgo &quot;args&quot;</code> makes a profile-guided build, and <code>--universal</code> packs copies for several CPU generations into one executable.</p>
+<figure class="code" data-lang="shell">
+<figcaption class="code-bar"><span class="code-file">terminal</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-call">snailc</span> build <span class="t-attr">--opt</span> 3 game.snail                        <span class="t-com"> # release, with -O3 instead of -O2</span>
+</span><span class="ln"><span class="t-call">snailc</span> build <span class="t-attr">-c</span> release <span class="t-attr">--march</span> x86-64-v3 game.snail   <span class="t-com"> # any AVX2 CPU, not just this one</span>
+</span><span class="ln"><span class="t-call">snailc</span> build <span class="t-attr">--pgo</span> <span class="t-str">&quot;bench 1&quot;</span> game.snail                 <span class="t-com"> # train on `game bench 1`, then rebuild</span>
+</span><span class="ln"><span class="t-call">snailc</span> build <span class="t-attr">--universal</span> game.snail                     <span class="t-com"> # SSE4.2 to AVX-512 copies, picked at startup</span>
+</span></code></pre></figure>
+<p>The same settings can live in the project file, where <code>--no-pgo</code> skips a <code>pgo</code> it asks for:</p>
+<figure class="code" data-lang="toml">
+<figcaption class="code-bar"><span class="code-file">snail.toml</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-def">main</span><span class="t-op"> = </span><span class="t-str">&quot;main.snail&quot;</span>
+</span><span class="ln"><span class="t-def">opt</span><span class="t-op"> = </span><span class="t-num">3</span>
+</span><span class="ln"><span class="t-def">march</span><span class="t-op"> = </span><span class="t-str">&quot;native&quot;</span>
+</span><span class="ln"><span class="t-def">pgo</span><span class="t-op"> = </span><span class="t-str">&quot;bench 1&quot;</span>                   <span class="t-com"># arguments for the training run</span>
+</span><span class="ln"><span class="t-def">pgo_input</span><span class="t-op"> = </span>[<span class="t-str">&quot;bench&quot;</span>, <span class="t-str">&quot;quit&quot;</span>]     <span class="t-com"># and/or lines typed into its stdin</span>
+</span></code></pre></figure>
+<ul><li><code>--pgo</code>, <code>--universal</code> and <code>--opt</code> select a release build by themselves.</li><li>The default <code>--opt 2</code> measured 4 to 5% faster than 3 on branch-heavy code; 3 can win on tight loops, so measure.</li><li>In a universal build, <code>cpu_variant()</code> names the running copy, such as <code>&quot;v3&quot;</code>, and the <code>SNAIL_CPU</code> environment variable forces one.</li></ul>
+<p>A program that crashes saves a report beside its executable, <code>crash-&lt;date&gt;-&lt;time&gt;-&lt;process&gt;.txt</code>, and <code>snailc crash</code> turns its stack into Snail lines (see <a href="/e/crash-report" data-entry="crash-report">Read a crash report</a>). A debug build keeps the line tables for that; a release build keeps them with <code>--debug-info</code>, or <code>debug_info = true</code> in <code>snail.toml</code>:</p>
+<figure class="code" data-lang="shell">
+<figcaption class="code-bar"><span class="code-file">terminal</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-call">snailc</span> build <span class="t-attr">-c</span> release <span class="t-attr">--debug-info</span> game.snail   <span class="t-com"> # optimized, with Snail lines for debuggers and crash reports</span>
+</span><span class="ln"><span class="t-call">snailc</span> build <span class="t-attr">--symbols</span> game.snail                 <span class="t-com"> # optimized, with a PDB and the C kept, for a profiler</span>
+</span></code></pre></figure>
+<p>The code matches the plain build, apart from unwind tables that can pad a few calls, so leave <code>--debug-info</code> off when you measure speed. Without it, a release build&#39;s crash report shows only offsets.</p>
+<aside class="note note-gotcha"><span class="note-kind">Watch out</span> <code>march = &quot;native&quot;</code>, the default, builds for your own CPU, so the program may not run on an older one. For a program you give to others, use <code>--universal</code> or a <code>--march</code> all their CPUs have.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/debug-vs-release" data-entry="debug-vs-release">Debug and release builds</a><span>snailc run and snailc build make debug builds: no optimizer, and every index is checked. -c release turns on clang&#39;s optimizer and drops the checks.</span></li><li><a href="/e/build-executable" data-entry="build-executable">Build an executable</a><span>snailc build file.snail writes a native executable. Add -c release for an optimized build and -o to choose where it goes.</span></li><li><a href="/e/size-report" data-entry="size-report">See what makes my program big</a><span>snailc size file.snail compiles the program as a release build and charges every byte of machine code to the Snail function, compile-time copy, inlined call and source line it came from.</span></li><li><a href="/e/simd-vectors" data-entry="simd-vectors">Use SIMD vectors</a><span>Vector types such as f32x8 (8 floats) and u16x16 (16 u16 values) hold a row of numbers that one instruction works on. T.splat(x) fills every lane, T.load(p) and v.store(p) move lanes to and from memory, and operators work lane by lane.</span></li><li><a href="/e/tune-build" data-entry="tune-build">Tune constants while the program runs</a><span>Mark number constants and globals @tune. An ordinary build treats them as usual, but a tune build (--tune) gives every thread its own copy that tune_set can change, so a tuner can play two settings against each other in one process.</span></li><li><a href="/e/crash-report" data-entry="crash-report">Read a crash report</a><span>A Snail program that crashes (a null pointer, a stack overflow, an integer division by zero) prints what happened and its stack to standard error, and snailc run and snailc test place each frame at its Snail line. This program follows a null pointer in its list:</span></li></ul></section>
+<section class="entry-more"><h2>More in Threads, SIMD, C &amp; compile time</h2><ul class="link-list"><li><a href="/e/threads" data-entry="threads">Run code on several threads</a><span>spawn(work, &amp;data) runs fn work(data: *T) on a new thread and returns a handle at once; join(handle) waits for that thread to finish. Give each thread its own data through the pointer.</span></li><li><a href="/e/atomics" data-entry="atomics">Share a counter between threads</a><span>When several threads change one variable, use the atomic built-ins: atomic_add(&amp;x, n) adds as one unbreakable step, and atomic_cas(&amp;x, expected, desired) stores desired only if x still holds expected, returning whether it did.</span></li><li><a href="/e/release-acquire" data-entry="release-acquire">Hand data to another thread safely</a><span>Write the data first, then set a flag with atomic_store_release. A thread that reads the flag with atomic_load_acquire and sees it set is guaranteed to see the data as well.</span></li><li><a href="/e/spin-lock" data-entry="spin-lock">Lock shared data</a><span>lock(&amp;flag) and unlock(&amp;flag) turn any int into a spin lock: only one thread at a time gets past lock, and what it wrote before unlock is visible to the next thread that locks.</span></li><li><a href="/e/wait-and-wake" data-entry="wait-and-wake">Sleep until another thread signals</a><span>The base library&#39;s wait_change(&amp;x, seen, ms) puts a thread to sleep until x no longer holds seen, another thread calls wake_all(&amp;x), or ms milliseconds pass.</span></li><li><a href="/e/call-c-function" data-entry="call-c-function">Call a C function</a><span>Declare the function with extern fn and its types, then call it like a Snail function. Functions from stdio.h, stdlib.h and string.h need nothing more; for another header, add extern include &quot;ctype.h&quot;.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=make+my+program+faster" data-search="make my program faster">make my program faster</a>, <a href="/?q=optimization+level" data-search="optimization level">optimization level</a>, <a href="/?q=o3" data-search="o3">o3</a>, <a href="/?q=march+native" data-search="march native">march native</a>, <a href="/?q=profile+guided+optimization" data-search="profile guided optimization">profile guided optimization</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

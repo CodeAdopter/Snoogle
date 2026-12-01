@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>With: close a resource automatically - Snoogle</title>
+<meta name="description" content="with value opens a block and calls value.end() when the block ends, however it is left. with name = value also names the value inside the block.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="with-block" tabindex="-1"><!--VIEW--><article class="entry" data-id="with-block">
+<div class="crumb"><a href="/t/flow" data-topic="flow">Control flow</a></div>
+<h1 class="entry-title">With: close a resource automatically</h1>
+<div class="entry-body"><p><code>with value</code> opens a block and calls <code>value.end()</code> when the block ends, however it is left. <code>with name = value</code> also names the value inside the block.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Tap</span>
+</span><span class="ln">    <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">end</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;close the </span><span class="t-interp">{</span><span class="t-id">name</span><span class="t-interp">}</span><span class="t-str"> tap&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">open_tap</span><span class="t-p">(</span><span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-Ty">Tap</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;open the </span><span class="t-interp">{</span><span class="t-id">name</span><span class="t-interp">}</span><span class="t-str"> tap&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-Ty">Tap</span><span class="t-p">(</span><span class="t-id">name</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">fill</span><span class="t-p">(</span><span class="t-id">buckets</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">with</span> <span class="t-id">t</span> <span class="t-op">=</span> <span class="t-call">open_tap</span><span class="t-p">(</span><span class="t-str">&quot;well&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">buckets</span> <span class="t-op">==</span> <span class="t-num">0</span><span class="t-op">:</span> <span class="t-kw">return</span>     <span class="t-com"># the tap still closes</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;fill </span><span class="t-interp">{</span><span class="t-id">buckets</span><span class="t-interp">}</span><span class="t-str"> buckets at the </span><span class="t-interp">{</span><span class="t-id">t</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">with</span> <span class="t-call">open_tap</span><span class="t-p">(</span><span class="t-str">&quot;garden&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;water the lettuce&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">fill</span><span class="t-p">(</span><span class="t-num">2</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">fill</span><span class="t-p">(</span><span class="t-num">0</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>open the garden tap
+water the lettuce
+close the garden tap
+open the well tap
+fill 2 buckets at the well
+close the well tap
+open the well tap
+close the well tap</pre></div></figure>
+<p>Any type with an <code>end()</code> method works: files, UI rows, timers or tags that must be closed. Like <code>defer</code>, it costs nothing at run time: the call to <code>end()</code> is written out at each exit.</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/defer" data-entry="defer">Defer: run code on the way out</a><span>defer stmt runs stmt when the current block ends, however it ends: falling off the end, return, break or continue. Several defers run last-first.</span></li><li><a href="/e/methods" data-entry="methods">Methods: functions on a struct</a><span>A fn written inside a struct is a method, called as value.method(). Inside it, fields and other methods are used by bare name, without self., and a method without arguments can be read like a field.</span></li><li><a href="/e/defer-free" data-entry="defer-free">Free memory automatically with defer</a><span>Write defer free(p) right after allocating. The deferred call runs however the block is left, early returns included, so the memory is always given back.</span></li></ul></section>
+<section class="entry-more"><h2>More in Control flow</h2><ul class="link-list"><li><a href="/e/if-else" data-entry="if-else">If, elif and else</a><span>if, elif and else take a condition without parentheses and run the indented block under the first one that is true. A single simple statement may follow the colon on the same line.</span></li><li><a href="/e/ternary" data-entry="ternary">Ternary: choose between two values</a><span>c ? a : b gives a when c is true and b otherwise. Only the chosen side is evaluated.</span></li><li><a href="/e/logical-operators" data-entry="logical-operators">And, or and not</a><span>Snail spells the logical operators and, or and not. and and or stop as soon as the answer is known, so the right side may never run. Conditions also accept integers (non-zero is true) and pointers (non-null is true).</span></li><li><a href="/e/while-loop" data-entry="while-loop">While loop</a><span>while condition runs its block again and again as long as the condition is true. The condition is checked before each round.</span></li><li><a href="/e/do-while" data-entry="do-while">Do-while: check at the end</a><span>There is no do ... while. Write loop and end the body with if not condition: break, so the body always runs at least once.</span></li><li><a href="/e/for-range" data-entry="for-range">Loop over a range of numbers</a><span>for i in a..b counts from a up to, but not including, b. To include the last number, write b + 1.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=with+statement" data-search="with statement">with statement</a>, <a href="/?q=using+statement" data-search="using statement">using statement</a>, <a href="/?q=try+with+resources" data-search="try with resources">try with resources</a>, <a href="/?q=context+manager" data-search="context manager">context manager</a>, <a href="/?q=auto+close" data-search="auto close">auto close</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

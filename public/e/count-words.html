@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Count the words in a string - Snoogle</title>
+<meta name="description" content="text.split() gives the words between runs of whitespace, so counting the passes of the loop counts the words.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="count-words" tabindex="-1"><!--VIEW--><article class="entry" data-id="count-words">
+<div class="crumb"><a href="/t/text" data-topic="text">Strings &amp; printing</a></div>
+<h1 class="entry-title">Count the words in a string</h1>
+<div class="entry-body"><p><code>text.split()</code> gives the words between runs of whitespace, so counting the passes of the loop counts the words.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">count_words</span><span class="t-p">(</span><span class="t-id">s</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">count</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">word</span> <span class="t-kw">in</span> <span class="t-id">s</span><span class="t-p">.</span><span class="t-call">split</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-op">:</span> <span class="t-id">count</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">count</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-call">count_words</span><span class="t-p">(</span><span class="t-str">&quot;slow and steady wins the race&quot;</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-call">count_words</span><span class="t-p">(</span><span class="t-str">&quot;   lots   of    space  &quot;</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-call">count_words</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>6
+3
+0</pre></div></figure>
+<p>To count how often each word appears, see <a href="/e/hash-map" data-entry="hash-map">hash map</a>.</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/split-whitespace" data-entry="split-whitespace">Split on spaces and whitespace</a><span>text.split() with no separator splits at runs of spaces, tabs and line breaks, and never gives an empty piece, like Python&#39;s str.split().</span></li><li><a href="/e/hash-map" data-entry="hash-map">Use a hash map (dictionary)</a><span>Map[K, V] from base/maps maps keys to values: m.set(k, v) stores, m.get(k) reads, m.get_or(k, fallback) reads with a default. A zeroed map is empty and ready.</span></li><li><a href="/e/char-classify" data-entry="char-classify">Check what kind of character it is</a><span>Characters are numbers, so test their range: &#39;0&#39; &lt;= c &lt;= &#39;9&#39; is a digit, and &#39;a&#39; &lt;= c &lt;= &#39;z&#39; a lower-case letter. A match with ranges sorts many bytes at once.</span></li></ul></section>
+<section class="entry-more"><h2>More in Strings &amp; printing</h2><ul class="link-list"><li><a href="/e/print-text" data-entry="print-text">Print to the console</a><span>print writes one line to standard output: a string, with {value} slots filled in, or one or more values with a space between them.</span></li><li><a href="/e/print-values" data-entry="print-values">Print several values at once</a><span>print(a, b, c) prints its values with a space between them and ends the line, like Python&#39;s print. Numbers, text, bools, enums, structs and tuples all print; a struct shows its name and its fields.</span></li><li><a href="/e/print-no-newline" data-entry="print-no-newline">Print without a newline: write</a><span>write prints exactly like print but does not end the line, so several calls build up one line. print(&quot;&quot;) ends it.</span></li><li><a href="/e/string-interpolation" data-entry="string-interpolation">Put values in a string</a><span>Write {expression} inside any string literal: variables, fields, calls, arithmetic, even ?:. The result is text you can print, pass to a function or keep in a let.</span></li><li><a href="/e/format-numbers" data-entry="format-numbers">Format numbers: width, decimals, zero padding, hex</a><span>A spec after a colon controls how a value prints: {x:.2} sets decimals, {x:8} a width, {x:08} zero padding, {x:x} hexadecimal and {x:+} always shows the sign.</span></li><li><a href="/e/align-columns" data-entry="align-columns">Pad and line up text in columns</a><span>Give each slot a width: {x:10} right-aligns in 10 characters, {x:-10} left-aligns. Numbers, text and enums all take widths, and the same widths on every row make columns.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=count+words" data-search="count words">count words</a>, <a href="/?q=word+count" data-search="word count">word count</a>, <a href="/?q=number+of+words+in+a+string" data-search="number of words in a string">number of words in a string</a>, <a href="/?q=count+words+in+a+sentence" data-search="count words in a sentence">count words in a sentence</a>, <a href="/?q=wc" data-search="wc">wc</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change a running program - Snoogle</title>
+<meta name="description" content="snailc run --hot starts the program and keeps it running while you change its code: each time you save, the changed functions go into the running program at its next frame, about 0.1 s later, with its state and window as they were. It works on Windows and Linux, and a lib/game or lib/engine game needs nothing more.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="hot-reload" tabindex="-1"><!--VIEW--><article class="entry" data-id="hot-reload">
+<div class="crumb"><a href="/t/tools" data-topic="tools">Tools &amp; editor</a><span class="crumb-level">advanced</span></div>
+<h1 class="entry-title">Change a running program</h1>
+<div class="entry-body"><p><code>snailc run --hot</code> starts the program and keeps it running while you change its code: each time you save, the changed functions go into the running program at its next frame, about 0.1 s later, with its state and window as they were. It works on Windows and Linux, and a <code>lib/game</code> or <code>lib/engine</code> game needs nothing more.</p>
+<figure class="code" data-lang="shell">
+<figcaption class="code-bar"><span class="code-file">terminal</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-call">snailc</span> init <span class="t-attr">--game</span> sketch
+</span><span class="ln"><span class="t-call">cd</span> sketch
+</span><span class="ln"><span class="t-call">snailc</span> run <span class="t-attr">--hot</span>
+</span></code></pre></figure>
+<p>A program without a game loop takes changes where it calls <code>hot_point()</code> (see <a href="/e/hot-point" data-entry="hot-point">Make your own loop hot</a>), as this one does:</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-check" title="Checked with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>compiles</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Snail</span>
+</span><span class="ln">    <span class="t-id">x</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">speed</span><span class="t-p">(</span><span class="t-id">turn</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-num">1</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">shelly</span> <span class="t-op">=</span> <span class="t-Ty">Snail</span><span class="t-p">(</span><span class="t-num">0</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">turn</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">while</span> <span class="t-id">turn</span> <span class="t-op">&lt;</span> <span class="t-num">4000</span>
+</span><span class="ln">        <span class="t-bi">hot_point</span><span class="t-p">(</span><span class="t-p">)</span>                 <span class="t-com"># a hot build takes saved changes here</span>
+</span><span class="ln">        <span class="t-id">shelly</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">+=</span> <span class="t-call">speed</span><span class="t-p">(</span><span class="t-id">turn</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">turn</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">turn</span> <span class="t-op">%</span> <span class="t-num">500</span> <span class="t-op">==</span> <span class="t-num">0</span><span class="t-op">:</span> <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;turn </span><span class="t-interp">{</span><span class="t-id">turn</span><span class="t-interp">}</span><span class="t-str">: x </span><span class="t-interp">{</span><span class="t-id">shelly</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">sleep_ms</span><span class="t-p">(</span><span class="t-num">10</span><span class="t-p">)</span>
+</span></code></pre></figure>
+<p>While it ran, <code>speed</code> was changed to return 3, then a field <code>shells: int = 5</code> was added to <code>Snail</code> and printed, then <code>speed</code> returned <code>&quot;fast&quot;</code> by mistake, was fixed to return 2, and finally panicked. The session printed this (times removed):</p>
+<figure class="code" data-lang="text">
+<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln">   Checking  main: 1 files
+</span><span class="ln">  Compiling  debug: runtime header, 3 of 3 parts, linked
+</span><span class="ln">        Hot  main: save a change to its code and the running program takes it
+</span><span class="ln">    Patched  speed (main.snail:4)
+</span><span class="ln">    Patched  speed (main.snail:5), main (main.snail:8)
+</span><span class="ln">       Kept  shelly; Snail: new shells
+</span><span class="ln">main.snail:6:12: error: expected int, found str
+</span><span class="ln">   |
+</span><span class="ln"> 6 |     return &quot;fast&quot;
+</span><span class="ln">   |            ^
+</span><span class="ln">      Error  the program goes on with its last good code
+</span><span class="ln">turn 500: x 672, shells 5
+</span><span class="ln">    Patched  speed (main.snail:5)
+</span><span class="ln">turn 1000: x 1698, shells 5
+</span><span class="ln">panic: main.snail:6:25: the snail slipped
+</span><span class="ln">     Paused  a panic; save a fix, or run snailc hot resume or snailc hot reset
+</span></code></pre></figure>
+<ul><li><strong>Patched</strong>: any function&#39;s body, <code>main</code>&#39;s loop included, a function&#39;s parameters, and new functions, types, globals and constants. <code>main</code> goes on at the same loop with its variables.</li><li><strong>Kept</strong>: a struct&#39;s fields or an enum&#39;s members changed, and every value moved to the new layout, in globals, <code>main</code>&#39;s variables, lists and objects made with <code>new</code>.</li><li><strong>Error</strong>: the change does not compile, and the program goes on with its last good code. <strong>Paused</strong>: the new code crashed; save a fix and it goes on (<code>Resumed</code>), with its window and state.</li><li><strong>Note</strong>: part of a change waits for a reset, such as code before <code>main</code>&#39;s loop, which already ran, or a <code>var</code>&#39;s new starting value.</li><li>Only a crash outside the frame loop, or a change the program cannot take, starts a new process (<code>Restarting</code>).</li></ul></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/hot-commands" data-entry="hot-commands">Drive a hot session from another terminal</a><span>snailc hot wait waits until the running snailc run --hot session has taken every change saved so far and prints what came of the last one; it exits 1 after an error or a crash. snailc hot reset starts the program over in the same window, and snailc hot save and snailc hot restore keep and bring back its whole state.</span></li><li><a href="/e/hot-point" data-entry="hot-point">Make your own loop hot</a><span>hot_point() is where a hot build takes the changes saved while it runs; call it once per pass of your own loop. In any other build it does nothing. lib/game&#39;s win.frame() and lib/engine&#39;s app.frame() call it for you.</span></li><li><a href="/e/game-window" data-entry="game-window">Open a window and draw every frame</a><span>Mount lib/game (libs = [&quot;game&quot;]), then use game: window(title, width, height) opens a window and while win.frame() runs once a frame. Each pass shows what the one before drew, clears the window and reads the input; it returns false once the window closes.</span></li><li><a href="/e/new-project" data-entry="new-project">Start a new project</a><span>snailc init hello makes a folder hello with a snail.toml and a main.snail that runs at once. snailc init --game garden starts a game with a window instead, and snailc init --example survivors copies a whole example game.</span></li></ul></section>
+<section class="entry-more"><h2>More in Tools &amp; editor</h2><ul class="link-list"><li><a href="/e/snailc-commands" data-entry="snailc-commands">Every snailc command at a glance</a><span>snailc help prints every command and option. A command without a target uses the snail.toml in the current folder or the nearest one above; a target is a .snail file or a folder holding a snail.toml.</span></li><li><a href="/e/library-api" data-entry="library-api">Read a library&#39;s API from the terminal</a><span>snailc api &lt;library&gt; prints every public declaration of a library with its signature and the comment above it. A second word narrows it to the files and declarations whose names hold it, so snailc api math spring shows just the springs.</span></li><li><a href="/e/language-server" data-entry="language-server">Use the language server in an editor</a><span>snailc lsp is a language server: it speaks the Language Server Protocol on stdin and stdout, so any editor with an LSP client can use it. The VS Code extension starts it by itself; in another editor, make snailc lsp the server command for .snail files.</span></li><li><a href="/e/snailc-guide" data-entry="snailc-guide">Print the guides for AI agents</a><span>snailc guide prints a guide to writing Snail made for AI agents: one program with most of the syntax, then the traps where a guess costs a compile. snailc guide game covers games with lib/game, and snailc guide hot changing a running program.</span></li><li><a href="/e/duplicate-names" data-entry="duplicate-names">Find names declared twice</a><span>Every public top-level name shares one namespace, so two files declaring the same name clash once a program loads both. snailc names &lt;library folder&gt; [programs...] finds such clashes before they happen: across every file of the library, and between each program and the library.</span></li><li><a href="/e/build-output" data-entry="build-output">Understand the build lines and quiet them</a><span>snailc build, run and serve report each step and its time on standard error, so the lines never mix with the program&#39;s own output. -q (or --quiet) turns them off; errors are still reported.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=hot+reload" data-search="hot reload">hot reload</a>, <a href="/?q=live+reload" data-search="live reload">live reload</a>, <a href="/?q=change+code+while+running" data-search="change code while running">change code while running</a>, <a href="/?q=hot+swap+code" data-search="hot swap code">hot swap code</a>, <a href="/?q=edit+and+continue" data-search="edit and continue">edit and continue</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

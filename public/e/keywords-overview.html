@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What keywords are there - Snoogle</title>
+<meta name="description" content="Snail reserves a small set of words, which nothing else may be called; a few more mean something only in their place and can still name your variables. Type one, like defer or where, to see what it does.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="keywords-overview" tabindex="-1"><!--VIEW--><article class="entry" data-id="keywords-overview">
+<div class="crumb"><a href="/t/builtins" data-topic="builtins">Builtins &amp; keywords</a></div>
+<h1 class="entry-title">What keywords are there</h1>
+<div class="entry-body"><p>Snail reserves a small set of words, which nothing else may be called; a few more mean something only in their place and can still name your variables. Type one, like <code>defer</code> or <code>where</code>, to see what it does.</p>
+<div class="table-wrap"><table><thead><tr><th>Area</th><th>Words</th></tr></thead><tbody><tr><td>Names (reserved)</td><td><code>let var const fn type struct enum packed extend static extern use init</code></td></tr><tr><td>Control flow (reserved)</td><td><code>if elif else match for in while loop break continue return defer with</code></td></tr><tr><td>Logic and values (reserved)</td><td><code>and or not true false null ref as new</code></td></tr><tr><td>Meaningful in their place only</td><td><code>self undefined union private is yield seq step reverse where test fuzz</code></td></tr><tr><td>Operators</td><td><code>??</code> (the first value that is not null), <code>?:</code>, <code>..</code> (a range)</td></tr></tbody></table></div>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">enum</span> <span class="t-Ty">Mood</span><span class="t-op">:</span> <span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-Ty">Sleepy</span>
+</span><span class="ln">    <span class="t-Ty">Hungry</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Snail</span>
+</span><span class="ln">    <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">mood</span><span class="t-op">:</span> <span class="t-Ty">Mood</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">private</span> <span class="t-kw">fn</span> <span class="t-def">evens</span><span class="t-p">(</span><span class="t-id">limit</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">seq</span><span class="t-p">[</span><span class="t-ty">int</span><span class="t-p">]</span>       <span class="t-com"># a generator, seen only in this file</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">limit</span> <span class="t-kw">step</span> <span class="t-num">2</span>
+</span><span class="ln">        <span class="t-kw">yield</span> <span class="t-id">i</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">describe</span><span class="t-p">[</span><span class="t-Ty">T</span><span class="t-p">]</span><span class="t-p">(</span><span class="t-id">x</span><span class="t-op">:</span> <span class="t-Ty">T</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-Ty">T</span> <span class="t-kw">is</span> <span class="t-ty">int</span><span class="t-op">:</span> <span class="t-kw">return</span> <span class="t-str">&quot;a number&quot;</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-str">&quot;something else&quot;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">find</span><span class="t-p">(</span><span class="t-id">snails</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-Ty">Snail</span><span class="t-p">,</span> <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-Ty">Snail</span><span class="t-op">?</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">s</span> <span class="t-kw">in</span> <span class="t-id">snails</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">name</span> <span class="t-op">==</span> <span class="t-id">name</span><span class="t-op">:</span> <span class="t-kw">return</span> <span class="t-id">s</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-const">null</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">snails</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-Ty">Snail</span><span class="t-p">(</span><span class="t-str">&quot;Gus&quot;</span><span class="t-p">,</span> <span class="t-Ty">Hungry</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-Ty">Snail</span><span class="t-p">(</span><span class="t-str">&quot;Shelly&quot;</span><span class="t-p">,</span> <span class="t-Ty">Sleepy</span><span class="t-p">)</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-kw">ref</span> <span class="t-id">s</span> <span class="t-kw">in</span> <span class="t-id">snails</span> <span class="t-kw">where</span> <span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">mood</span> <span class="t-op">==</span> <span class="t-Ty">Hungry</span>      <span class="t-com"># ref: change the item itself</span>
+</span><span class="ln">        <span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">mood</span> <span class="t-op">=</span> <span class="t-Ty">Sleepy</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">n</span> <span class="t-kw">in</span> <span class="t-call">evens</span><span class="t-p">(</span><span class="t-num">10</span><span class="t-p">)</span> <span class="t-kw">where</span> <span class="t-id">n</span> <span class="t-op">&gt;</span> <span class="t-num">2</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">n</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">m</span> <span class="t-kw">in</span> <span class="t-Ty">Mood</span> <span class="t-kw">reverse</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">m</span><span class="t-interp">}</span><span class="t-str"> &quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">gus</span> <span class="t-op">=</span> <span class="t-call">find</span><span class="t-p">(</span><span class="t-id">snails</span><span class="t-p">,</span> <span class="t-str">&quot;Gus&quot;</span><span class="t-p">)</span> <span class="t-kw">or</span> <span class="t-kw">return</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">who</span> <span class="t-op">=</span> <span class="t-call">find</span><span class="t-p">(</span><span class="t-id">snails</span><span class="t-p">,</span> <span class="t-str">&quot;Bob&quot;</span><span class="t-p">)</span> <span class="t-op">?</span><span class="t-op">?</span> <span class="t-Ty">Snail</span><span class="t-p">(</span><span class="t-str">&quot;nobody&quot;</span><span class="t-p">,</span> <span class="t-Ty">Hungry</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">gus</span><span class="t-p">.</span><span class="t-mem">mood</span><span class="t-p">,</span> <span class="t-id">who</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-p">,</span> <span class="t-call">describe</span><span class="t-p">(</span><span class="t-num">3</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-call">describe</span><span class="t-p">(</span><span class="t-str">&quot;x&quot;</span><span class="t-p">)</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>4 6 8 Hungry Sleepy 
+Sleepy nobody a number something else</pre></div></figure>
+<p><code>or</code> joins conditions, and after a value that may be missing (a <code>T?</code>) it gives the fallback: <code>find(...) or return</code>. Because <code>step</code>, <code>where</code>, <code>test</code> and the rest of the last group are not reserved, <code>let step = 2</code> is fine.</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/builtins-overview" data-entry="builtins-overview">What builtins are there</a><span>Built-ins are part of the language: they need no use line and work everywhere. Type any name, like parse_int or retain, to see its card. Everything else, such as maps, files and JSON, is in the base library, which you mount and use.</span></li><li><a href="/e/define-variable" data-entry="define-variable">Define a variable</a><span>let makes a name that never changes; var makes a variable you can assign again. The type comes from the value unless you write one.</span></li><li><a href="/e/if-else" data-entry="if-else">If, elif and else</a><span>if, elif and else take a condition without parentheses and run the indented block under the first one that is true. A single simple statement may follow the colon on the same line.</span></li><li><a href="/e/for-range" data-entry="for-range">Loop over a range of numbers</a><span>for i in a..b counts from a up to, but not including, b. To include the last number, write b + 1.</span></li><li><a href="/e/define-struct" data-entry="define-struct">Define a struct</a><span>struct Name followed by indented field: type lines declares your own type. Build a value with Name(...) and read or change its fields with ..</span></li><li><a href="/e/optional-values" data-entry="optional-values">Return &quot;no value&quot;</a><span>Give the function a T? return type, such as int?, and return null when there is nothing; a plain value becomes a T? where one is wanted. The caller cannot use the result without saying what happens when it is missing.</span></li><li><a href="/e/generators" data-entry="generators">Write a generator with yield</a><span>A function returning seq[T] is a generator: each yield hands the next item to the for loop over it, and the end of the body or a plain return ends the sequence. Nothing is allocated: the generator&#39;s body is written out in place where it is looped over.</span></li></ul></section>
+<section class="entry-more"><h2>More in Builtins &amp; keywords</h2><ul class="link-list"><li><a href="/e/use-builtin" data-entry="use-builtin">Use a builtin function</a><span>Call a built-in like any function, with no import. Some are methods on values instead: list.push(x), bits.count, v.sum.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=keywords" data-search="keywords">keywords</a>, <a href="/?q=reserved+words" data-search="reserved words">reserved words</a>, <a href="/?q=list+of+keywords" data-search="list of keywords">list of keywords</a>, <a href="/?q=what+keywords+does+snail+have" data-search="what keywords does snail have">what keywords does snail have</a>, <a href="/?q=syntax+overview" data-search="syntax overview">syntax overview</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

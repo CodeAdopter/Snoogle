@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a 3D game - Snoogle</title>
+<meta name="description" content="lib/engine (libs = [&quot;engine&quot;]) is the layer for 3D games and rich interfaces: meshes and materials drawn on the GPU, sun shadows and fog, a UI canvas with TrueType text, and a mixer. Its loop is var app: App, app.open(title, w, h), then while app.frame().">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="engine-3d" tabindex="-1"><!--VIEW--><article class="entry" data-id="engine-3d">
+<div class="crumb"><a href="/t/games" data-topic="games">Games &amp; graphics</a><span class="crumb-level">advanced</span></div>
+<h1 class="entry-title">Make a 3D game</h1>
+<div class="entry-body"><p><code>lib/engine</code> (<code>libs = [&quot;engine&quot;]</code>) is the layer for 3D games and rich interfaces: meshes and materials drawn on the GPU, sun shadows and fog, a UI canvas with TrueType text, and a mixer. Its loop is <code>var app: App</code>, <code>app.open(title, w, h)</code>, then <code>while app.frame()</code>.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-check" title="Checked with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>compiles</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">engine</span>
+</span><span class="ln"><span class="t-kw">use</span> <span class="t-id">engine</span><span class="t-op">/</span><span class="t-id">mesh</span><span class="t-op">/</span><span class="t-id">shapes</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">app</span><span class="t-op">:</span> <span class="t-Ty">App</span>
+</span><span class="ln">    <span class="t-id">app</span><span class="t-p">.</span><span class="t-call">open</span><span class="t-p">(</span><span class="t-str">&quot;A turning box&quot;</span><span class="t-p">,</span> <span class="t-num">1280</span><span class="t-p">,</span> <span class="t-num">720</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">renderer</span><span class="t-op">:</span> <span class="t-Ty">Renderer</span>
+</span><span class="ln">    <span class="t-id">renderer</span><span class="t-p">.</span><span class="t-call">init</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">app</span><span class="t-p">.</span><span class="t-mem">gpu</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># A box built on the CPU, sent to the GPU once, and drawn by its number every frame.</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">box</span><span class="t-op">:</span> <span class="t-Ty">Mesh</span>
+</span><span class="ln">    <span class="t-id">box</span><span class="t-p">.</span><span class="t-call">init</span><span class="t-p">(</span><span class="t-num">24</span><span class="t-p">,</span> <span class="t-num">36</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">add_box</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">box</span><span class="t-p">,</span> <span class="t-Ty">Vec3</span><span class="t-p">.</span><span class="t-call">splat</span><span class="t-p">(</span><span class="t-num">1.0</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">box_gpu</span> <span class="t-op">=</span> <span class="t-id">app</span><span class="t-p">.</span><span class="t-mem">gpu</span><span class="t-p">.</span><span class="t-call">upload_mesh</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">box</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">cube</span> <span class="t-op">=</span> <span class="t-id">renderer</span><span class="t-p">.</span><span class="t-call">add_mesh</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">box_gpu</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">camera</span><span class="t-op">:</span> <span class="t-Ty">Camera</span>
+</span><span class="ln">    <span class="t-id">camera</span><span class="t-p">.</span><span class="t-call">init</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">camera</span><span class="t-p">.</span><span class="t-mem">position</span> <span class="t-op">=</span> <span class="t-Ty">Vec3</span><span class="t-p">(</span><span class="t-num">0.0</span><span class="t-p">,</span> <span class="t-num">1.5</span><span class="t-p">,</span> <span class="t-num">4.0</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">camera</span><span class="t-p">.</span><span class="t-call">look_at</span><span class="t-p">(</span><span class="t-Ty">Vec3</span><span class="t-p">(</span><span class="t-num">0.0</span><span class="t-p">,</span> <span class="t-num">0.0</span><span class="t-p">,</span> <span class="t-num">0.0</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">while</span> <span class="t-id">app</span><span class="t-p">.</span><span class="t-call">frame</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">t</span> <span class="t-op">=</span> <span class="t-id">app</span><span class="t-p">.</span><span class="t-mem">clock</span><span class="t-p">.</span><span class="t-mem">time</span> <span class="t-kw">as</span> <span class="t-ty">f32</span>
+</span><span class="ln">        <span class="t-id">renderer</span><span class="t-p">.</span><span class="t-call">draw</span><span class="t-p">(</span><span class="t-id">cube</span><span class="t-p">,</span> <span class="t-Ty">Mat4</span><span class="t-p">.</span><span class="t-call">rotation</span><span class="t-p">(</span><span class="t-Ty">Quat</span><span class="t-p">.</span><span class="t-call">axis_angle</span><span class="t-p">(</span><span class="t-Ty">Vec3</span><span class="t-p">.</span><span class="t-call">up</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-id">t</span><span class="t-p">)</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-call">rgb</span><span class="t-p">(</span><span class="t-num">230</span><span class="t-p">,</span> <span class="t-num">160</span><span class="t-p">,</span> <span class="t-num">60</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">frame</span> <span class="t-op">=</span> <span class="t-id">app</span><span class="t-p">.</span><span class="t-mem">gpu</span><span class="t-p">.</span><span class="t-call">begin_frame</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">renderer</span><span class="t-p">.</span><span class="t-call">finish</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">frame</span><span class="t-p">,</span> <span class="t-op">&amp;</span><span class="t-id">camera</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">app</span><span class="t-p">.</span><span class="t-mem">gpu</span><span class="t-p">.</span><span class="t-call">wait</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">renderer</span><span class="t-p">.</span><span class="t-call">release</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">app</span><span class="t-p">.</span><span class="t-call">close</span><span class="t-p">(</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc run main.snail --lib engine</code></div></figure>
+<ul><li><strong>Why <code>App</code> and not <code>window()</code>:</strong> <code>lib/game</code> and <code>lib/engine</code> are two libraries over SDL. <code>lib/game</code>&#39;s <code>window()</code> gives a window that draws shapes, text and sprites by itself. <code>lib/engine</code> asks more of a game, so its <code>App</code> holds the parts a renderer is built from: the window, the GPU device (<code>app.gpu</code>), input live and recorded, a fixed-step clock and the audio mixer. You open it, then hand <code>&amp;app.gpu</code> to a <code>Renderer</code>.</li><li>It runs on Windows only for now: its shaders are compiled for DirectX. This program is checked rather than run, since it needs a GPU and a screen.</li><li>F11 switches to the full screen and F12 saves a screenshot. Every <code>App</code> program reads <code>--frames N</code>, <code>--screenshot file.png</code> and <code>--hidden</code> from its command line, for tests.</li><li>Its guide is <code>docs/engine.md</code> in the Snail repository (and in <code>share/snail/docs</code> beside an installed <code>snailc</code>). The library is not yet stable.</li></ul>
+<aside class="note note-gotcha"><span class="note-kind">Watch out</span> A program uses one of the two. Both declare a public <code>Window</code>, so <code>use game</code> with <code>use engine</code> fails: <code>type &#39;Window&#39; is declared twice</code>.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/game-window" data-entry="game-window">Open a window and draw every frame</a><span>Mount lib/game (libs = [&quot;game&quot;]), then use game: window(title, width, height) opens a window and while win.frame() runs once a frame. Each pass shows what the one before drew, clears the window and reads the input; it returns false once the window closes.</span></li><li><a href="/e/vec2-math" data-entry="vec2-math">Work with 2D vectors</a><span>lib/math&#39;s Vec2 is a position, direction or size in f32, with + - * / by another vector or a number. Methods without arguments read like fields: v.length, v.normalized.</span></li><li><a href="/e/gpu-kernel" data-entry="gpu-kernel">Run code on the GPU</a><span>Mark a function @kernel and it runs on NVIDIA GPUs: every GPU thread runs it once and finds its item with block_index(), block_size() and thread_index(). The cuda library that comes with Snail loads the compiled code with load_module(gpu_code()) and launches it.</span></li><li><a href="/e/play-sound" data-entry="play-sound">Play a sound</a><span>win.sound(&quot;hit.wav&quot;) loads a WAV file, before the loop, and win.play(sound) plays it from the start; win.play(sound, 0.5) plays it at half the volume.</span></li></ul></section>
+<section class="entry-more"><h2>More in Games &amp; graphics</h2><ul class="link-list"><li><a href="/e/game-input" data-entry="game-input">Read the keyboard, mouse and gamepad</a><span>win.move is the direction the player steers, from W A S D, the arrow keys, the d-pad and the left stick, no longer than 1. For single keys, win.down(k) is held, win.pressed(k) went down this frame and win.released(k) came up this frame.</span></li><li><a href="/e/draw-shapes" data-entry="draw-shapes">Draw shapes</a><span>Call the window&#39;s drawing methods inside the frame loop: win.square and win.box are centered, win.rect starts at its top-left corner, and win.circle takes a center and a radius. Each takes a color last.</span></li><li><a href="/e/draw-text" data-entry="draw-text">Draw text on the screen</a><span>win.text(x, y, text) draws text with its top-left corner at (x, y) in an 8 by 8 pixel font, twice as large unless you pass a size. win.text_centered(y, text) centers it across the screen, and win.text_at(pos, text) centers it on a point in the world.</span></li><li><a href="/e/draw-polygons" data-entry="draw-polygons">Draw triangles, polygons and thick lines</a><span>win.triangle(a, b, c, color) fills a triangle, win.polygon(points, color) fills a convex polygon whose points go around it in order, and win.thick_line(a, b, width, color) draws a line width units wide.</span></li><li><a href="/e/draw-sprites" data-entry="draw-sprites">Draw images and sprite sheet frames</a><span>win.image(&quot;snail.png&quot;) loads a PNG or BMP once, before the loop, and win.sprite(img, center) draws it, with optional scale, angle, flip and tint. img.cell(n, w, h) is frame n of a sprite sheet cut into w by h cells, counted left to right and then down.</span></li><li><a href="/e/game-timer" data-entry="game-timer">Do something every few seconds</a><span>Timer.every(seconds) makes a timer, and t.tick(win.dt), called once a frame, is true once each interval. It keeps the same average rate at any frame rate, so never count frames for timing.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=3d+game" data-search="3d game">3d game</a>, <a href="/?q=3d+graphics" data-search="3d graphics">3d graphics</a>, <a href="/?q=draw+a+3d+model" data-search="draw a 3d model">draw a 3d model</a>, <a href="/?q=gpu+rendering" data-search="gpu rendering">gpu rendering</a>, <a href="/?q=game+engine" data-search="game engine">game engine</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

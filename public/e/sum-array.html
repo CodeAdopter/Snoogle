@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sum and average - Snoogle</title>
+<meta name="description" content="Add the items up in a loop. For the average, convert to f64 before dividing, since integer division drops the fraction.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="sum-array" tabindex="-1"><!--VIEW--><article class="entry" data-id="sum-array">
+<div class="crumb"><a href="/t/collections" data-topic="collections">Arrays &amp; lists</a></div>
+<h1 class="entry-title">Sum and average</h1>
+<div class="entry-body"><p>Add the items up in a loop. For the average, convert to <code>f64</code> before dividing, since integer division drops the fraction.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">laps</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-num">12</span><span class="t-p">,</span> <span class="t-num">15</span><span class="t-p">,</span> <span class="t-num">9</span><span class="t-p">,</span> <span class="t-num">14</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">total</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">t</span> <span class="t-kw">in</span> <span class="t-id">laps</span>
+</span><span class="ln">        <span class="t-id">total</span> <span class="t-op">+=</span> <span class="t-id">t</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">average</span> <span class="t-op">=</span> <span class="t-id">total</span> <span class="t-kw">as</span> <span class="t-ty">f64</span> <span class="t-op">/</span> <span class="t-id">laps</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-kw">as</span> <span class="t-ty">f64</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;total </span><span class="t-interp">{</span><span class="t-id">total</span><span class="t-interp">}</span><span class="t-str">, average </span><span class="t-interp">{</span><span class="t-id">average</span><span class="t-spec">:.2</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;integer average </span><span class="t-interp">{</span><span class="t-id">total</span> <span class="t-op">/</span> <span class="t-id">laps</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>total 50, average 12.50
+integer average 12</pre></div></figure>
+<p>With base mounted, <code>base/seq</code> gives both in one call each:</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">seq</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">laps</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-num">12</span><span class="t-p">,</span> <span class="t-num">15</span><span class="t-p">,</span> <span class="t-num">9</span><span class="t-p">,</span> <span class="t-num">14</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">laps</span><span class="t-p">.</span><span class="t-call">sum</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-id">laps</span><span class="t-p">.</span><span class="t-call">average</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">laps</span><span class="t-p">.</span><span class="t-call">where</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">t</span><span class="t-op">|</span> <span class="t-id">t</span> <span class="t-op">&gt;</span> <span class="t-num">10</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-call">sum</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">)</span>     <span class="t-com"># only the laps over 10</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc run main.snail --lib base</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>50 12.5
+41</pre></div></figure></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/min-max-array" data-entry="min-max-array">Find the smallest and largest</a><span>Start from the first item and keep anything smaller or larger. With a type parameter, one function serves numbers and text alike; to know where the largest is, keep its position instead.</span></li><li><a href="/e/integer-division" data-entry="integer-division">Integer division and remainder</a><span>/ on two integers gives a whole number, rounded toward zero; % gives the remainder. Make one side a float for a fractional result.</span></li><li><a href="/e/format-numbers" data-entry="format-numbers">Format numbers: width, decimals, zero padding, hex</a><span>A spec after a colon controls how a value prints: {x:.2} sets decimals, {x:8} a width, {x:08} zero padding, {x:x} hexadecimal and {x:+} always shows the sign.</span></li><li><a href="/e/loop-array" data-entry="loop-array">Loop through an array</a><span>for x in xs visits every item of an array, list or slice in order; for i, x in xs also gives each item&#39;s position.</span></li><li><a href="/e/seq-queries" data-entry="seq-queries">Query a list, LINQ style</a><span>use base/seq gives every array, slice, list, str and seq query methods that chain: where, select, take, count_where, any, sum, min_by, join, to_list and more. A chain compiles to one plain loop with the lambdas in place, and only the collecting methods, to_list, join and sorted, allocate.</span></li></ul></section>
+<section class="entry-more"><h2>More in Arrays &amp; lists</h2><ul class="link-list"><li><a href="/e/make-array" data-entry="make-array">Make an array</a><span>Write the items in brackets, [2, 3, 5], or declare the type [N]T to get N zeroed items. An array&#39;s size is fixed when it is made.</span></li><li><a href="/e/array-length" data-entry="array-length">Get the length of an array</a><span>.len gives the number of items in an array, list, slice or text, as an i64. Lists also have .cap, the room they have before they must grow.</span></li><li><a href="/e/array-access" data-entry="array-access">Get or set an element</a><span>xs[i] reads item i, counting from 0, and xs[i] = v replaces it. Indexing works the same on arrays, lists, slices and text.</span></li><li><a href="/e/multi-dim-array" data-entry="multi-dim-array">Make a 2D array (grid)</a><span>[H][W]T is H rows of W items each; index it grid[row][col]. Literals nest too: [[1, 2], [3, 4]].</span></li><li><a href="/e/make-list" data-entry="make-list">Make a list that grows</a><span>[..]T is a list that grows as you push items. A new list is empty and needs no setup.</span></li><li><a href="/e/list-push-pop" data-entry="list-push-pop">Push and pop</a><span>xs.push(v) adds v at the end of a list; xs.pop() removes the last item and returns it.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=sum+an+array" data-search="sum an array">sum an array</a>, <a href="/?q=add+up+a+list" data-search="add up a list">add up a list</a>, <a href="/?q=total+of+numbers" data-search="total of numbers">total of numbers</a>, <a href="/?q=average+of+an+array" data-search="average of an array">average of an array</a>, <a href="/?q=mean" data-search="mean">mean</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

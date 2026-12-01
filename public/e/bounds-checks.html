@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bounds checks - Snoogle</title>
+<meta name="description" content="Debug builds, which snailc run makes, check every array, slice and list index, and an index out of range panics with the index, the valid range and the Snail line.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="bounds-checks" tabindex="-1"><!--VIEW--><article class="entry" data-id="bounds-checks">
+<div class="crumb"><a href="/t/errors" data-topic="errors">Errors &amp; debugging</a></div>
+<h1 class="entry-title">Bounds checks</h1>
+<div class="entry-body"><p>Debug builds, which <code>snailc run</code> makes, check every array, slice and list index, and an index out of range panics with the index, the valid range and the Snail line.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-panic" title="Run with snailc 0.1.3+9585264; it stops as shown"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>panics on purpose</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">shells</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-num">3</span><span class="t-p">,</span> <span class="t-num">1</span><span class="t-p">,</span> <span class="t-num">4</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-num">4</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;shell </span><span class="t-interp">{</span><span class="t-id">i</span><span class="t-interp">}</span><span class="t-str">: </span><span class="t-interp">{</span><span class="t-id">shells</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-interp">}</span><span class="t-str"> spirals&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-panic"><div class="out-bar">Stops with<span class="exit">exit code 1</span></div><pre>shell 0: 3 spirals
+shell 1: 1 spirals
+shell 2: 4 spirals
+<b class="out-alert">panic:</b> index 3 out of range 0..3 at main.snail:4</pre></div></figure>
+<p>Release builds (<code>-c release</code>) drop the checks to run at full speed, so a wrong index there reads or writes memory it should not, without any message. Fix every panic in the debug build first; <code>list.remove(i)</code> checks its index in every build.</p>
+<ul><li>Index checks see arrays, slices and lists. A read past an <code>alloc</code> block through a pointer is caught by <code>--check address</code>, which <code>snailc test</code> turns on (<a href="/e/check-sanitizers" data-entry="check-sanitizers">Memory and overflow checks</a>).</li><li>If a wrong index crashes a release build, the crash report names the Snail line when the build kept <code>--debug-info</code> (<a href="/e/crash-report" data-entry="crash-report">Crash reports</a>).</li></ul>
+<aside class="note note-tip"><span class="note-kind">Tip</span> To keep a check in a release build, <code>assert</code> it: <code>assert(i &lt; shells.len)</code>.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/debug-vs-release" data-entry="debug-vs-release">Debug and release builds</a><span>snailc run and snailc build make debug builds: no optimizer, and every index is checked. -c release turns on clang&#39;s optimizer and drops the checks.</span></li><li><a href="/e/release-checks" data-entry="release-checks">What release builds still check</a><span>assert, panic, and the checks in list.remove and list.pop work in every build, and name their Snail line in both. Release builds (-c release) drop the index checks, and reaching unreachable() there is undefined behavior.</span></li><li><a href="/e/array-access" data-entry="array-access">Get or set an element</a><span>xs[i] reads item i, counting from 0, and xs[i] = v replaces it. Indexing works the same on arrays, lists, slices and text.</span></li><li><a href="/e/check-sanitizers" data-entry="check-sanitizers">Find memory and overflow bugs</a><span>--check address,undefined builds clang&#39;s sanitizers in, which stop the program at the first bug they find and name its Snail line: memory read after it is freed or past the end of an alloc block, and signed integer overflow. snailc test turns both on by default, so this test fails on an overflow its assert would never see:</span></li><li><a href="/e/crash-report" data-entry="crash-report">Read a crash report</a><span>A Snail program that crashes (a null pointer, a stack overflow, an integer division by zero) prints what happened and its stack to standard error, and snailc run and snailc test place each frame at its Snail line. This program follows a null pointer in its list:</span></li></ul></section>
+<section class="entry-more"><h2>More in Errors &amp; debugging</h2><ul class="link-list"><li><a href="/e/assert" data-entry="assert">Assert a condition</a><span>assert(condition) stops the program with a panic when the condition is false, naming the file, line and column. When the condition is one comparison, the message also shows the two values it compared. It is checked in every build, release included.</span></li><li><a href="/e/panic" data-entry="panic">Stop the program with an error</a><span>panic(message) stops the program at once: it flushes standard output, prints panic:, the file, line and column of the call, and the message to standard error, and exits with code 1. The message may hold values, like any interpolated string.</span></li><li><a href="/e/static-assert" data-entry="static-assert">Check something at compile time</a><span>static_assert(condition, &quot;message&quot;) checks a condition while compiling: when it is false, the program does not build and the error shows your message.</span></li><li><a href="/e/error-handling" data-entry="error-handling">Handle errors</a><span>Snail has no exceptions, try or catch. A function that can fail says so in its return type: T? when &quot;no result&quot; is all the caller needs, and the caller decides on the spot with or. or return null passes the failure up, as ? does in Rust.</span></li><li><a href="/e/optional-values" data-entry="optional-values">Return &quot;no value&quot;</a><span>Give the function a T? return type, such as int?, and return null when there is nothing; a plain value becomes a T? where one is wanted. The caller cannot use the result without saying what happens when it is missing.</span></li><li><a href="/e/optional-or" data-entry="optional-or">Use an optional value</a><span>x or fallback gives an optional&#39;s value, or the fallback when there is none; x ?? fallback reads the same. After or may also come return, break, continue or panic(...), which run only when there is no value.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=index+out+of+range" data-search="index out of range">index out of range</a>, <a href="/?q=array+index+out+of+bounds" data-search="array index out of bounds">array index out of bounds</a>, <a href="/?q=bounds+checking" data-search="bounds checking">bounds checking</a>, <a href="/?q=index+out+of+range+panic" data-search="index out of range panic">index out of range panic</a>, <a href="/?q=out+of+bounds+error" data-search="out of bounds error">out of bounds error</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

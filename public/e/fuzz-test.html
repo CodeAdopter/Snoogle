@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuzz a parser with random input - Snoogle</title>
+<meta name="description" content="A fuzz &quot;what it reads&quot; block is a test given data: []u8 that must survive any bytes. snailc fuzz runs it under libFuzzer on made-up inputs until one crashes it, panics or fails an assert, and saves that input; snailc test replays it from then on.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="fuzz-test" tabindex="-1"><!--VIEW--><article class="entry" data-id="fuzz-test">
+<div class="crumb"><a href="/t/testing" data-topic="testing">Testing &amp; safety</a><span class="crumb-level">intermediate</span><span class="crumb-since" title="Needs snailc 0.1.4 or newer">new in 0.1.4</span></div>
+<h1 class="entry-title">Fuzz a parser with random input</h1>
+<div class="entry-body"><p>A <code>fuzz &quot;what it reads&quot;</code> block is a test given <code>data: []u8</code> that must survive any bytes. <code>snailc fuzz</code> runs it under libFuzzer on made-up inputs until one crashes it, panics or fails an <code>assert</code>, and saves that input; <code>snailc test</code> replays it from then on.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-test" title="Tested with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>tests pass</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">parse_speed</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span><span class="t-op">?</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-op">==</span> <span class="t-num">0</span> <span class="t-kw">or</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-op">&gt;</span> <span class="t-num">9</span><span class="t-op">:</span> <span class="t-kw">return</span> <span class="t-const">null</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">c</span> <span class="t-kw">in</span> <span class="t-id">text</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">c</span> <span class="t-op">&lt;</span> <span class="t-chr">'0'</span> <span class="t-kw">or</span> <span class="t-id">c</span> <span class="t-op">&gt;</span> <span class="t-chr">'9'</span><span class="t-op">:</span> <span class="t-kw">return</span> <span class="t-const">null</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-bi">parse_int</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fuzz</span> <span class="t-str">&quot;parse_speed takes any bytes&quot;</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">speed</span> <span class="t-op">=</span> <span class="t-call">parse_speed</span><span class="t-p">(</span><span class="t-ty">str</span><span class="t-p">(</span><span class="t-id">data</span><span class="t-p">)</span><span class="t-p">)</span> <span class="t-kw">or</span> <span class="t-kw">return</span>
+</span><span class="ln">    <span class="t-bi">assert</span><span class="t-p">(</span><span class="t-id">speed</span> <span class="t-op">&gt;=</span> <span class="t-num">0</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">test</span> <span class="t-str">&quot;a plain speed reads&quot;</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">speed</span> <span class="t-op">=</span> <span class="t-call">parse_speed</span><span class="t-p">(</span><span class="t-str">&quot;42&quot;</span><span class="t-p">)</span> <span class="t-kw">or</span> <span class="t-bi">panic</span><span class="t-p">(</span><span class="t-str">&quot;42 did not read&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">assert</span><span class="t-p">(</span><span class="t-id">speed</span> <span class="t-op">==</span> <span class="t-num">42</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc test main.snail</code></div><div class="out out-test"><div class="out-bar">snailc test says</div><pre>Tested  main: 2 passed</pre></div></figure>
+<p>Without the <code>text.len &gt; 9</code> limit, fuzzing found in seconds that ten digits overflow the <code>int</code>:</p>
+<figure class="code" data-lang="shell">
+<figcaption class="code-bar"><span class="code-file">terminal</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-call">snailc</span> fuzz main.snail                     <span class="t-com"> # the only fuzz block, until a crash or Ctrl+C</span>
+</span><span class="ln"><span class="t-call">snailc</span> fuzz main.snail speed <span class="t-attr">--seconds</span> 60  <span class="t-com"> # the block with &quot;speed&quot; in its title, for a minute</span>
+</span></code></pre></figure>
+<figure class="code" data-lang="text">
+<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln">    Fuzzing  parse_speed takes any bytes (fuzz\main-parse-speed-takes-any-bytes); stop it with Ctrl+C
+</span><span class="ln">panic: main.snail:9:11: assertion failed: -1742411741 &gt;= 0
+</span><span class="ln">    Crashed  the input is saved as fuzz\main-parse-speed-takes-any-bytes\crash-f06efcb9...; snailc test replays it
+</span></code></pre></figure>
+<figure class="code" data-lang="text">
+<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln">     FAIL  main.snail:7: parse_speed takes any bytes
+</span><span class="ln">           input fuzz\main-parse-speed-takes-any-bytes\crash-f06efcb9...
+</span><span class="ln">           panic: main.snail:9:11: assertion failed: -1742411741 &gt;= 0
+</span><span class="ln">     Failed  main: 1 passed, 1 failed
+</span></code></pre></figure>
+<ul><li><code>snailc test</code> runs every fuzz block on the empty input and on each file in its folder, <code>fuzz/&lt;file&gt;-&lt;title&gt;</code> beside the source, so a crash once found fails the tests until it is fixed. Keep the <code>crash-</code> files; the rest is made again by fuzzing. Real inputs you put there seed the fuzzer.</li><li>Check what must hold for any input, not only that nothing crashes: what a reader reads, its writer should write back the same.</li><li>Fuzzing builds with the address and undefined checks, and works on Windows and Linux with the clang snailc uses.</li></ul></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/test-blocks" data-entry="test-blocks">Write a unit test</a><span>Write a top-level test &quot;what it checks&quot; block beside the code, with asserts in its body, and run snailc test. A test fails on a failed assert, a panic or a crash; passing tests print nothing but the summary.</span></li><li><a href="/e/check-sanitizers" data-entry="check-sanitizers">Find memory and overflow bugs</a><span>--check address,undefined builds clang&#39;s sanitizers in, which stop the program at the first bug they find and name its Snail line: memory read after it is freed or past the end of an alloc block, and signed integer overflow. snailc test turns both on by default, so this test fails on an overflow its assert would never see:</span></li><li><a href="/e/test-failing" data-entry="test-failing">See what a failing test shows</a><span>A failed test shows its file, line and title, everything it printed, and how it ended; an assert of one comparison shows both values. The summary counts passes and failures, and snailc test exits with 1.</span></li><li><a href="/e/json-read" data-entry="json-read">Read JSON into a struct</a><span>from_json[T](text) from base/json reads JSON into a T and gives a T?, which is none when the text is not JSON of that shape. Keys the struct has no field for are passed over, and fields the text leaves out keep their defaults.</span></li></ul></section>
+<section class="entry-more"><h2>More in Testing &amp; safety</h2><ul class="link-list"><li><a href="/e/test-filter" data-entry="test-filter">Run only some tests</a><span>A word after the target runs only the tests whose titles contain it, ignoring case: snailc test main.snail empty. The summary says how many it left out.</span></li><li><a href="/e/test-library" data-entry="test-library">Test a library</a><span>Run snailc test with the library&#39;s folder as the target: snailc test garden. A program&#39;s own snailc test runs only the tests in its own files, so a library it mounts is not tested again by every program that uses it.</span></li><li><a href="/e/test-private-helpers" data-entry="test-private-helpers">Share helpers between tests</a><span>Tests share the program&#39;s one namespace, so a helper used by the tests of one file should be private: two files may then each have their own sample() without a clash. A test sees its own file&#39;s private names.</span></li><li><a href="/e/use-after-free" data-entry="use-after-free">Find a use after free</a><span>Run the program with --check address: a read or write of freed memory, or past the end of an alloc block, stops it with a report naming the Snail line. Without the check this program prints a stale value as if nothing were wrong.</span></li><li><a href="/e/caller-location" data-entry="caller-location">Where a call came from</a><span>caller() is the &quot;file:line:col&quot; where it is written. As a parameter&#39;s default, at: str = caller(), it is where each call is, so a function&#39;s panic can name the line that called it with bad arguments.</span></li><li><a href="/e/on-panic" data-entry="on-panic">Run code when the program panics</a><span>Mark one free function, taking and giving nothing, @on_panic: it runs once when the program panics, fails an assert, fails a bounds check or crashes, after the message and before the program ends.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=fuzz+testing" data-search="fuzz testing">fuzz testing</a>, <a href="/?q=fuzzer" data-search="fuzzer">fuzzer</a>, <a href="/?q=libfuzzer" data-search="libfuzzer">libfuzzer</a>, <a href="/?q=test+with+random+input" data-search="test with random input">test with random input</a>, <a href="/?q=fuzz+a+parser" data-search="fuzz a parser">fuzz a parser</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

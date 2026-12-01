@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find nearby things fast with a spatial grid - Snoogle</title>
+<meta name="description" content="A SpatialGrid sorts things into cells by position, so a query looks only at the cells near a point. Rebuild it each frame with clear and add(id, pos), then query(center, radius, &amp;found) lists the ids within the radius and nearest(center, radius) gives the closest one.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="spatial-grid" tabindex="-1"><!--VIEW--><article class="entry" data-id="spatial-grid">
+<div class="crumb"><a href="/t/games" data-topic="games">Games &amp; graphics</a><span class="crumb-level">advanced</span></div>
+<h1 class="entry-title">Find nearby things fast with a spatial grid</h1>
+<div class="entry-body"><p>A <code>SpatialGrid</code> sorts things into cells by position, so a query looks only at the cells near a point. Rebuild it each frame with <code>clear</code> and <code>add(id, pos)</code>, then <code>query(center, radius, &amp;found)</code> lists the ids within the radius and <code>nearest(center, radius)</code> gives the closest one.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.3+9585264"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">math</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Beetle</span>
+</span><span class="ln">    <span class="t-id">pos</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span>
+</span><span class="ln">    <span class="t-id">hp</span><span class="t-op">:</span> <span class="t-ty">int</span> <span class="t-op">=</span> <span class="t-num">3</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">rng</span> <span class="t-op">=</span> <span class="t-Ty">Rng</span><span class="t-p">.</span><span class="t-call">seeded</span><span class="t-p">(</span><span class="t-num">5</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">beetles</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-Ty">Beetle</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-num">1000</span>
+</span><span class="ln">        <span class="t-id">beetles</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-Ty">Beetle</span><span class="t-p">(</span><span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-id">rng</span><span class="t-p">.</span><span class="t-call">range</span><span class="t-p">(</span><span class="t-num">0.0</span><span class="t-p">,</span> <span class="t-num">2000.0</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-id">rng</span><span class="t-p">.</span><span class="t-call">range</span><span class="t-p">(</span><span class="t-num">0.0</span><span class="t-p">,</span> <span class="t-num">2000.0</span><span class="t-p">)</span><span class="t-p">)</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">grid</span><span class="t-op">:</span> <span class="t-Ty">SpatialGrid</span>                  <span class="t-com"># cells of 64 units; SpatialGrid.of(size) for others</span>
+</span><span class="ln">    <span class="t-id">grid</span><span class="t-p">.</span><span class="t-call">clear</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span><span class="t-p">,</span> <span class="t-id">b</span> <span class="t-kw">in</span> <span class="t-id">beetles</span>
+</span><span class="ln">        <span class="t-id">grid</span><span class="t-p">.</span><span class="t-call">add</span><span class="t-p">(</span><span class="t-id">i</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">pos</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">bolt</span> <span class="t-op">=</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">1000.0</span><span class="t-p">,</span> <span class="t-num">1000.0</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">near</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">grid</span><span class="t-p">.</span><span class="t-call">query</span><span class="t-p">(</span><span class="t-id">bolt</span><span class="t-p">,</span> <span class="t-num">80.0</span><span class="t-p">,</span> <span class="t-op">&amp;</span><span class="t-id">near</span><span class="t-p">)</span>          <span class="t-com"># looks at a few cells, not 1000 beetles</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-id">near</span>
+</span><span class="ln">        <span class="t-id">beetles</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">hp</span> <span class="t-op">-=</span> <span class="t-num">1</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">near</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-interp">}</span><span class="t-str"> beetles within 80 of the bolt&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">closest</span> <span class="t-op">=</span> <span class="t-id">grid</span><span class="t-p">.</span><span class="t-call">nearest</span><span class="t-p">(</span><span class="t-id">bolt</span><span class="t-p">,</span> <span class="t-num">200.0</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;nearest: beetle </span><span class="t-interp">{</span><span class="t-id">closest</span><span class="t-interp">}</span><span class="t-str">, </span><span class="t-interp">{</span><span class="t-id">beetles</span><span class="t-p">[</span><span class="t-id">closest</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">pos</span><span class="t-p">.</span><span class="t-call">distance</span><span class="t-p">(</span><span class="t-id">bolt</span><span class="t-p">)</span><span class="t-spec">:.1</span><span class="t-interp">}</span><span class="t-str"> away&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc run main.snail --lib math</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>6 beetles within 80 of the bolt
+nearest: beetle 679, 25.8 away</pre></div></figure>
+<p>A good cell size is about the largest radius you ask for. The grid keeps its memory between frames, so rebuilding it every frame costs no allocation once it fits.</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/collision-tests" data-entry="collision-tests">Test for collisions</a><span>circles_overlap(a, ra, b, rb) tests two circles, Rect tests rectangles (contains a point, overlaps another), and circle_overlaps_rect(c, r, rect) tests one of each. circle_push gives how far to move a circle so it no longer overlaps another.</span></li><li><a href="/e/chase-game" data-entry="chase-game">Write a small game: enemies that chase you</a><span>State goes in vars of main, then each pass of while win.frame() updates and draws. Here beetles appear on a timer around the player and crawl toward it; a click squashes one, and one that reaches the player ends the game.</span></li><li><a href="/e/survivors-example" data-entry="survivors-example">Play and change the example game</a><span>snailc init --example survivors copies a whole small game into a folder of your own: a snail in a big meadow, beetles crawling in from every side, bolts that fire at the nearest beetle by themselves, seeds to collect and upgrades to pick.</span></li></ul></section>
+<section class="entry-more"><h2>More in Games &amp; graphics</h2><ul class="link-list"><li><a href="/e/game-window" data-entry="game-window">Open a window and draw every frame</a><span>Mount lib/game (libs = [&quot;game&quot;]), then use game: window(title, width, height) opens a window and while win.frame() runs once a frame. Each pass shows what the one before drew, clears the window and reads the input; it returns false once the window closes.</span></li><li><a href="/e/game-input" data-entry="game-input">Read the keyboard, mouse and gamepad</a><span>win.move is the direction the player steers, from W A S D, the arrow keys, the d-pad and the left stick, no longer than 1. For single keys, win.down(k) is held, win.pressed(k) went down this frame and win.released(k) came up this frame.</span></li><li><a href="/e/vec2-math" data-entry="vec2-math">Work with 2D vectors</a><span>lib/math&#39;s Vec2 is a position, direction or size in f32, with + - * / by another vector or a number. Methods without arguments read like fields: v.length, v.normalized.</span></li><li><a href="/e/draw-shapes" data-entry="draw-shapes">Draw shapes</a><span>Call the window&#39;s drawing methods inside the frame loop: win.square and win.box are centered, win.rect starts at its top-left corner, and win.circle takes a center and a radius. Each takes a color last.</span></li><li><a href="/e/draw-text" data-entry="draw-text">Draw text on the screen</a><span>win.text(x, y, text) draws text with its top-left corner at (x, y) in an 8 by 8 pixel font, twice as large unless you pass a size. win.text_centered(y, text) centers it across the screen, and win.text_at(pos, text) centers it on a point in the world.</span></li><li><a href="/e/draw-polygons" data-entry="draw-polygons">Draw triangles, polygons and thick lines</a><span>win.triangle(a, b, c, color) fills a triangle, win.polygon(points, color) fills a convex polygon whose points go around it in order, and win.thick_line(a, b, width, color) draws a line width units wide.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=find+nearby+enemies" data-search="find nearby enemies">find nearby enemies</a>, <a href="/?q=spatial+hash" data-search="spatial hash">spatial hash</a>, <a href="/?q=spatial+partitioning" data-search="spatial partitioning">spatial partitioning</a>, <a href="/?q=many+collisions+fast" data-search="many collisions fast">many collisions fast</a>, <a href="/?q=broad+phase" data-search="broad phase">broad phase</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>415 answers. Every example was compiled and run with snailc 0.1.3+9585264 before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>
