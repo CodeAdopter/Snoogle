@@ -1084,3 +1084,36 @@ fn main()
 Text is shown without quotes, a list, slice or array field shows its length, and a pointer its address. A generic struct shows its type arguments: `Pair[int, str](first: 1, second: one)`. To print fields your own way for any struct, loop over them (see [fields-loop](#fields-loop)).
 
 > gotcha: A union cannot be printed whole, and neither can an array by itself: `print(xs)` with `xs: [3]int` is an error ("cannot print a [3]int"). Loop over the items instead (see [print-array](#print-array)).
+
+## Make in work with your own type
+id: custom-in
+ask: in operator for my type | overload in | contains method | custom membership test | point in rectangle | x in my container | implement contains | __contains__
+tags: in, not in, contains, method, operator, membership, struct, Rect, Set, Map
+see: find-in-array, contains-substring, operator-overloading, methods
+level: intermediate
+
+`x in thing` calls `thing.contains(x)` when the type declares `fn contains(x: T) -> bool`, and `x not in thing` is its opposite. Base's `Map`, `Set` and `Pool` and lib/math's `Rect` join in this way.
+
+```snail
+struct Point
+    x: int
+    y: int
+
+struct Bed
+    left: int
+    top: int
+    width: int
+    height: int
+
+    fn contains(p: Point) -> bool
+        return left <= p.x < left + width and top <= p.y < top + height
+
+fn main()
+    let lettuce_bed = Bed(left: 0, top: 0, width: 4, height: 3)
+    for p in [Point(1, 1), Point(4, 2), Point(3, 2)]
+        let where = p in lettuce_bed ? "in the bed" : "on the path"
+        print("({p.x}, {p.y}) is {where}")
+    if Point(9, 9) not in lettuce_bed: print("(9, 9) is out of the garden")
+```
+
+`in` works on its own for a list written in place (`mood in [Hungry, Sleepy]`), a range (`x in 0..10`), an array, slice or list, text, and an integer's bits (see [Find an item in an array](#find-in-array)).

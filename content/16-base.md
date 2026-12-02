@@ -167,7 +167,7 @@ A read refuses anything malformed or of another shape: a missing comma or an ext
 
 ## Read a JSON array into a list
 id: json-array
-ask: parse a json array | json list | read a list of objects from json | top level json array | json array to list | read_into | json array of numbers
+ask: parse a json array | json list | read a list of objects from json | top level json array | json array to list | read_into | json array of numbers | from_json a list
 tags: json, JsonReader, read_into, array, list, base
 see: json-read, json-errors, json-write
 since: 0.1.4
@@ -193,7 +193,20 @@ fn main()
 
 `read_into` takes a pointer to any variable, so it also reads a single struct into one you set up with defaults first.
 
-> gotcha: `from_json[[..]Racer](text)` does not parse: a type argument cannot start with `[` yet. Put the list in a variable and use `read_into`, or wrap it in a struct field.
+`from_json` takes a list type too, and gives none when the text does not fit:
+
+```snail lib=base
+use base/json
+
+struct Racer
+    name: str
+    laps: int
+
+fn main()
+    var racers = from_json[[..]Racer]("[{{\"name\": \"Shelly\", \"laps\": 4}]") or panic("not a list of racers")
+    defer free_json(&racers)
+    print(racers.len, racers[0].name, racers[0].laps)
+```
 
 ## Write a dictionary as a JSON object
 id: json-object-map
@@ -1273,3 +1286,61 @@ fn main(args: []str)
 ```
 
 The program runs copies of itself here: `arg(0)` is the program's own path, which `args` leaves out, so the example needs no other tool. The results come back in order however the jobs finish. For a few jobs inside one program, [threads](#threads) cost less than processes.
+
+## Copy text that must outlive a request or a thread
+id: own-text
+ask: own_text | copy a string to keep it | keep text from a request | string outlives its buffer | thread safe string copy | keep vs own_text | text disappears after the handler | dangling string
+tags: own_text, keep, text, copy, arena, thread, web, request, free, base
+see: arena-text, copy-string, web-json-api, text-lifetime
+level: advanced
+
+A `str` only views bytes someone else owns: a request's body, a buffer `read_line` reuses, a list that grows. `own_text(s)` from `base/text` copies the text into memory of its own, safe from any thread, and `free(t.ptr)` gives it back. `keep(s)` copies into an arena that lasts the whole run, which is faster but for one thread only.
+
+```snail lib=base
+use base/text
+
+var names: [..]str
+
+fn remember(name: str)
+    names.push(own_text(name))               # the copy stays after the caller's text is gone
+
+fn main()
+    var line: [..]u8
+    for n in ["Gus", "Shelly"]
+        line.clear()
+        line += "snail {n}"
+        remember(str(line))                   # line is reused next time round
+    line.free()
+    for n in names: print(n)
+    for n in names: free(n.ptr)
+    names.free()
+```
+
+| | `own_text(s)` | `keep(s)` |
+|---|---|---|
+| Lasts | until `free(t.ptr)` | the whole run, never freed |
+| Threads | any | the thread that made it |
+| Use it for | what a server or worker keeps from a request | names and labels a program makes once |
+
+## Hash a string to a number
+id: hash-text
+ask: hash a string | string hash | hash function | fnv hash | hash bytes | hash code | checksum of text | hash an integer | mix bits | stable hash
+tags: hash, hash_text, hash_folded, hash_bytes, hash_id, mix, u64, map, base
+see: hash-map, sha256-hash, seeded-random
+level: intermediate
+
+`hash_text(s)` from `base/map` gives a 64-bit hash of a string, the one base's maps use; `hash_folded(s)` ignores ASCII case, `hash_bytes(p, n)` hashes any bytes, and `hash_id(n)` mixes an integer so that close numbers land far apart.
+
+```snail lib=base
+use base/map
+
+fn main()
+    print(hash_text("lettuce") == hash_text("lettuce"))
+    print(hash_text("lettuce") == hash_text("Lettuce"), hash_folded("lettuce") == hash_folded("LETTUCE"))
+    let buckets: u64 = 16
+    for crop in ["lettuce", "clover", "moss", "fern"]
+        print("{crop} goes in bucket {hash_text(crop) % buckets}")
+    print("ids 1 and 2 mixed apart: {hash_id(1) != hash_id(2) and hash_id(1) >> 32 != hash_id(2) >> 32}")
+```
+
+These are for tables and quick checks, not security: for a hash nobody can forge, use [`hmac_sha256`](#hmac-sign) from `base/crypto`.

@@ -504,3 +504,81 @@ mysite.example.com {
 - `supervise = true` restarts the program whenever it crashes, waiting longer the faster it keeps failing; a crash costs only the requests in flight.
 - `log-json = true` writes the log as JSON lines, as log collectors read them, and `log-file` sends it to a file.
 - On Ctrl+C or SIGTERM the app stops taking connections, gives the requests in flight up to `shutdown-ms` (5000) to finish, and exits, as a service manager such as systemd expects.
+
+## Redirect, add headers, and loosen the security headers
+id: web-redirect-headers
+ask: redirect | http redirect | 301 redirect | 302 redirect | set a response header | add a header | content security policy | cors | allow inline scripts | cache control header | set_header
+tags: web, redirect, set_header, header, headers, csp, security, cache_control, 301, 302, cors, Ctx
+see: web-routes, web-files, web-app
+level: intermediate
+
+`c.redirect(url)` answers 302 to send the browser elsewhere, and `c.redirect(url, permanent: true)` 301. `c.set_header(name, value)` adds a header to the answer, and `c.header(name)` reads one from the request.
+
+```snail lib=web
+use web
+use net
+
+struct Site
+    hits: int
+
+fn setup(site: *Site, cfg: *Config) -> bool
+    return true
+
+fn old_page(c: *Ctx[Site])
+    c.redirect("/garden", permanent: true)
+
+fn garden(c: *Ctx[Site])
+    c.set_header("X-Snails", "3")
+    c.text("welcome, {c.header("User-Agent")}")
+
+fn main()
+    var app = web_app[Site](setup)
+    app.get("/old-garden", old_page)
+    app.get("/garden", garden)
+    app.server.port = 0
+    if not app.start(): exit(1)
+    let port = app.server.bound_port()
+    ask(port, "/old-garden")
+    ask(port, "/garden")
+    app.stop()
+
+# A tiny client in place of a browser: one GET, then the lines that matter here.
+fn ask(port: int, path: str)
+    var conn = net_connect("127.0.0.1", port) or return
+    defer conn.close()
+    conn.send("GET {path} HTTP/1.1\r\nHost: localhost\r\nUser-Agent: snail-client\r\nConnection: close\r\n\r\n")
+    var reply: [..]u8
+    defer reply.free()
+    conn.read_all(&reply)
+    var body = false
+    for i, line in str(reply).split('\n')
+        let l = line.len > 0 and line[line.len - 1] == '\r' ? line[0..line.len - 1] : line
+        if i == 0: print("{path} -> {l[9..12]}")                      # the status code
+        elif l.len > 9 and (l[0..9] == "Location:" or l[0..9] == "X-Snails:"): print("  {l}")
+        elif body and l.len > 0: print("  {l}")
+        if l.len == 0: body = true
+```
+
+Every answer also carries headers that make a browser refuse what the app did not mean to allow: only the site's own scripts, styles, pictures and fonts, no framing, no MIME sniffing. `app.headers` holds them as text; set it before `run` to allow more, and `app.cache_control` to change the files' `Cache-Control`.
+
+## Limit how many requests a client makes
+id: rate-limit
+ask: rate limit | throttle requests | too many requests | 429 | limit requests per ip | api rate limiting | brute force protection | WebLimiter
+tags: web, rate limit, WebLimiter, take, retry_after, 429, throttle, limiter, ip
+see: web-routes, web-json-api, app-settings
+level: advanced
+
+A `WebLimiter(limit: 5, window_ms: 60000)` lets each key, such as an address or an account, make `limit` requests per window. `take(key)` is false once the key has used them up, and `retry_after()` says in how many seconds to try again.
+
+```snail lib=web
+use web
+
+fn main()
+    var limiter = WebLimiter(limit: 3, window_ms: 60000)
+    for i in 1..6
+        let ok = limiter.take("10.0.0.7")
+        print("request {i} from 10.0.0.7: {ok ? "served" : "429, try again in {limiter.retry_after()} s"}")
+    print("another client: {limiter.take("10.0.0.8") ? "served" : "429"}")
+```
+
+In a handler, answer a refused request with `c.set_header("Retry-After", ...)` and `c.error(429, "too many requests")`. The limiter's table has a fixed size however many keys it sees, so a flood of made-up addresses cannot grow its memory.

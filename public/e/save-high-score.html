@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Save and load a high score - Snoogle</title>
+<meta name="description" content="Write the score as text with write_text and read it back with read_file and parse_int. Keep save files in the player&#39;s data folder: local_data_dir() from base/sys is %LOCALAPPDATA% on Windows and ~/.cache on Linux, and combine from base/paths joins a folder of your own onto it.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/index.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="save-high-score" tabindex="-1"><!--VIEW--><article class="entry" data-id="save-high-score">
+
+<div class="crumb"><a href="/t/games" data-topic="games">Games &amp; graphics</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
+<h1 class="entry-title">Save and load a high score</h1>
+<div class="entry-body"><p>Write the score as text with <code>write_text</code> and read it back with <code>read_file</code> and <code>parse_int</code>. Keep save files in the player&#39;s data folder: <code>local_data_dir()</code> from <code>base/sys</code> is <code>%LOCALAPPDATA%</code> on Windows and <code>~/.cache</code> on Linux, and <code>combine</code> from <code>base/paths</code> joins a folder of your own onto it.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" tabindex="0" data-tip="Compiled and run with snailc 0.1.6 (windows x86-64) when this page was built. The output below is what it printed."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">sys</span>
+</span><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">paths</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">load_best</span><span class="t-p">(</span><span class="t-id">path</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">data</span> <span class="t-op">=</span> <span class="t-call">read_file</span><span class="t-p">(</span><span class="t-id">path</span><span class="t-p">)</span> <span class="t-kw">or</span> <span class="t-kw">return</span> <span class="t-num">0</span>          <span class="t-com"># no file yet: no best score</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-bi">parse_int</span><span class="t-p">(</span><span class="t-ty">str</span><span class="t-p">(</span><span class="t-id">data</span><span class="t-p">)</span><span class="t-p">)</span> <span class="t-kw">as</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">save_best</span><span class="t-p">(</span><span class="t-id">path</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">,</span> <span class="t-id">best</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">write_text</span><span class="t-p">(</span><span class="t-id">path</span><span class="t-p">,</span> <span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">best</span><span class="t-interp">}</span><span class="t-esc">\n</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">path</span> <span class="t-op">=</span> <span class="t-call">combine</span><span class="t-p">(</span><span class="t-call">temp_dir</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-str">&quot;snail-dash-best.txt&quot;</span><span class="t-p">)</span>   <span class="t-com"># a real game: combine(local_data_dir(), &quot;SnailDash&quot;)</span>
+</span><span class="ln">    <span class="t-call">delete_file</span><span class="t-p">(</span><span class="t-id">path</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;best before any game: </span><span class="t-interp">{</span><span class="t-call">load_best</span><span class="t-p">(</span><span class="t-id">path</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">score</span> <span class="t-kw">in</span> <span class="t-p">[</span><span class="t-num">120</span><span class="t-p">,</span> <span class="t-num">340</span><span class="t-p">,</span> <span class="t-num">90</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">score</span> <span class="t-op">&gt;</span> <span class="t-call">load_best</span><span class="t-p">(</span><span class="t-id">path</span><span class="t-p">)</span><span class="t-op">:</span> <span class="t-call">save_best</span><span class="t-p">(</span><span class="t-id">path</span><span class="t-p">,</span> <span class="t-id">score</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;best after three games: </span><span class="t-interp">{</span><span class="t-call">load_best</span><span class="t-p">(</span><span class="t-id">path</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">delete_file</span><span class="t-p">(</span><span class="t-id">path</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code tabindex="0" data-tip="--lib mounts a library for a lone file. In a project, name it in snail.toml instead: libs = [&quot;base&quot;]">snailc run main.snail --lib base</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>best before any game: 0
+best after three games: 340</pre></div></figure>
+<ul><li>For more than a number, put the save in a struct and write it with <a href="/e/binary-pack" data-entry="binary-pack"><code>to_pack</code></a>, which reads old saves after the struct grows a field.</li><li>Make the folder first with <code>make_dir</code>; write to a new file and rename it over the old one, so a crash while saving never leaves half a save.</li></ul></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/program-folders" data-entry="program-folders">Find the program&#39;s folder, the current folder and the temp folder</a><span>base/sys names the folders a program needs: self_path() is the running executable, current_dir() the folder it was started in, temp_dir() the folder for temporary files, and local_data_dir() the folder for a program&#39;s own data (%LOCALAPPDATA% on Windows, ~/.cache on Linux). directory_name from base/paths gives the folder of a path.</span></li><li><a href="/e/write-file" data-entry="write-file">Write a file</a><span>write_text(path, text) from base/sys writes text to a file, replacing any file of that name, and returns whether it worked. write_file(path, bytes) does the same for a []u8. An or after the bool runs when it is false.</span></li><li><a href="/e/read-file" data-entry="read-file">Read a file</a><span>read_file(path) from base/sys reads a whole file and gives its bytes as a []u8?, none when the file cannot be read. Take the bytes with or: or panic(...) stops, or return leaves, and or [] goes on with no bytes. str(data) reads them as text.</span></li><li><a href="/e/binary-pack" data-entry="binary-pack">Save a struct as compact binary</a><span>to_pack(x, version) from base/pack encodes a struct as compact bytes, with no field names, for save files and network messages; from_pack[T](str(bytes), version) reads them back as a T?.</span></li><li><a href="/e/save-versions" data-entry="save-versions">Read old saves after adding fields</a><span>Tag each field added in a later version @since(n) and raise the version you write: a read of older data skips the newer fields, which keep their defaults.</span></li></ul></section>
+<section class="entry-more"><h2>More in Games &amp; graphics</h2><ul class="link-list"><li><a href="/e/game-window" data-entry="game-window">Open a window and draw every frame</a><span>Mount lib/game (libs = [&quot;game&quot;]), then use game: window(title, width, height) opens a window and while win.frame() runs once a frame. Each pass shows what the one before drew, clears the window and reads the input; it returns false once the window closes.</span></li><li><a href="/e/game-input" data-entry="game-input">Read the keyboard, mouse and gamepad</a><span>win.move is the direction the player steers, from W A S D, the arrow keys, the d-pad and the left stick, no longer than 1. For single keys, win.down(k) is held, win.pressed(k) went down this frame and win.released(k) came up this frame.</span></li><li><a href="/e/vec2-math" data-entry="vec2-math">Work with 2D vectors</a><span>lib/math&#39;s Vec2 is a position, direction or size in f32, with + - * / by another vector or a number. Methods without arguments read like fields: v.length, v.normalized.</span></li><li><a href="/e/draw-shapes" data-entry="draw-shapes">Draw shapes</a><span>Call the window&#39;s drawing methods inside the frame loop: win.square and win.box are centered, win.rect starts at its top-left corner, and win.circle takes a center and a radius. Each takes a color last.</span></li><li><a href="/e/draw-text" data-entry="draw-text">Draw text on the screen</a><span>win.text(x, y, text) draws text with its top-left corner at (x, y) in an 8 by 8 pixel font, twice as large unless you pass a size. win.text_centered(y, text) centers it across the screen, and win.text_at(pos, text) centers it on a point in the world.</span></li><li><a href="/e/draw-polygons" data-entry="draw-polygons">Draw triangles, polygons and thick lines</a><span>win.triangle(a, b, c, color) fills a triangle, win.polygon(points, color) fills a convex polygon whose points go around it in order, and win.thick_line(a, b, width, color) draws a line width units wide.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=save+the+high+score" data-search="save the high score">save the high score</a>, <a href="/?q=save+game+progress" data-search="save game progress">save game progress</a>, <a href="/?q=load+a+save+file" data-search="load a save file">load a save file</a>, <a href="/?q=where+to+put+save+files" data-search="where to put save files">where to put save files</a>, <a href="/?q=persist+data+in+a+game" data-search="persist data in a game">persist data in a game</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

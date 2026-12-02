@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check which system the program runs on - Snoogle</title>
+<meta name="description" content="os_name() from base/sys gives &quot;windows&quot; or &quot;linux&quot;, and on_windows() is the same as a test. exe_name(&quot;tool&quot;) adds .exe on Windows only, and path_list_sep() is the separator of a PATH list, ; or :.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/index.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="os-check" tabindex="-1"><!--VIEW--><article class="entry" data-id="os-check">
+
+<div class="crumb"><a href="/t/io" data-topic="io">Input, output &amp; the system</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
+<h1 class="entry-title">Check which system the program runs on</h1>
+<div class="entry-body"><p><code>os_name()</code> from <code>base/sys</code> gives <code>&quot;windows&quot;</code> or <code>&quot;linux&quot;</code>, and <code>on_windows()</code> is the same as a test. <code>exe_name(&quot;tool&quot;)</code> adds <code>.exe</code> on Windows only, and <code>path_list_sep()</code> is the separator of a <code>PATH</code> list, <code>;</code> or <code>:</code>.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" tabindex="0" data-tip="Compiled and run with snailc 0.1.6 (windows x86-64) when this page was built. The output below is what it printed."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">sys</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">os</span> <span class="t-op">=</span> <span class="t-call">os_name</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;a known system: </span><span class="t-interp">{</span><span class="t-id">os</span> <span class="t-op">==</span> <span class="t-str">&quot;windows&quot;</span> <span class="t-kw">or</span> <span class="t-id">os</span> <span class="t-op">==</span> <span class="t-str">&quot;linux&quot;</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;on_windows agrees: </span><span class="t-interp">{</span><span class="t-call">on_windows</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">==</span> <span class="t-p">(</span><span class="t-id">os</span> <span class="t-op">==</span> <span class="t-str">&quot;windows&quot;</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">tool</span> <span class="t-op">=</span> <span class="t-call">exe_name</span><span class="t-p">(</span><span class="t-str">&quot;snailc&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;snailc's file: </span><span class="t-interp">{</span><span class="t-id">tool</span> <span class="t-op">==</span> <span class="t-p">(</span><span class="t-call">on_windows</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">?</span> <span class="t-str">&quot;snailc.exe&quot;</span> <span class="t-op">:</span> <span class="t-str">&quot;snailc&quot;</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;PATH separator: </span><span class="t-interp">{</span><span class="t-call">path_list_sep</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">==</span> <span class="t-p">(</span><span class="t-call">on_windows</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">?</span> <span class="t-chr">';'</span> <span class="t-op">:</span> <span class="t-chr">':'</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;a process id: </span><span class="t-interp">{</span><span class="t-call">process_id</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">&gt;</span> <span class="t-num">0</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code tabindex="0" data-tip="--lib mounts a library for a lone file. In a project, name it in snail.toml instead: libs = [&quot;base&quot;]">snailc run main.snail --lib base</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>a known system: true
+on_windows agrees: true
+snailc&#39;s file: true
+PATH separator: true
+a process id: true</pre></div></figure>
+<p>Settings that differ when building, such as libraries to link, go in <code>[windows]</code> and <code>[linux]</code> sections of <code>snail.toml</code> instead (see <a href="/e/toml-layout" data-entry="toml-layout">The snail.toml layout</a>).</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/program-folders" data-entry="program-folders">Find the program&#39;s folder, the current folder and the temp folder</a><span>base/sys names the folders a program needs: self_path() is the running executable, current_dir() the folder it was started in, temp_dir() the folder for temporary files, and local_data_dir() the folder for a program&#39;s own data (%LOCALAPPDATA% on Windows, ~/.cache on Linux). directory_name from base/paths gives the folder of a path.</span></li><li><a href="/e/toml-layout" data-entry="toml-layout">The snail.toml layout</a><span>A project&#39;s snail.toml is a TOML file beside its sources. Only main is required; every other key has a default. This is every key, each with what it does:</span></li><li><a href="/e/run-command" data-entry="run-command">Run another program</a><span>capture(program, args) from base/process runs a program, waits for it, and returns whether it exited with code 0 and everything it printed. run_program lets it print straight to the console and returns its exit code.</span></li></ul></section>
+<section class="entry-more"><h2>More in Input, output &amp; the system</h2><ul class="link-list"><li><a href="/e/read-input" data-entry="read-input">Read a line of input</a><span>read_line() gives the next line of standard input, without its line break, as a str?: none when the input has ended. or return leaves when there is no line, and read_line() ?? &quot;stranger&quot; goes on with a fallback instead.</span></li><li><a href="/e/read-number-input" data-entry="read-number-input">Read a number from input</a><span>Read the line with read_line(), then convert it with parse_int (giving an i64) or parse_float (an f64). or return can sit right inside the call.</span></li><li><a href="/e/read-all-input" data-entry="read-all-input">Read all input until the end</a><span>Call read_line() in a loop with or break: the loop ends when the input does.</span></li><li><a href="/e/save-input-lines" data-entry="save-input-lines">Keep every line you read</a><span>read_line reuses one buffer, so a line must be copied before the next call if you want to keep it. Push &quot;{line}&quot; onto a [..][..]u8: text wanted as a [..]u8 becomes a new list holding its own copy.</span></li><li><a href="/e/read-whole-stdin" data-entry="read-whole-stdin">Read all of standard input at once</a><span>standard_input() from base/stream gives standard input as a File. Read it into a buffer until read gives 0, appending each piece to a [..]u8.</span></li><li><a href="/e/command-line-args" data-entry="command-line-args">Read command-line arguments</a><span>Declare fn main(args: []str) and args holds the arguments after the program&#39;s name, as UTF-8 on every platform: args[0] is the first and args.len counts them.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=check+the+operating+system" data-search="check the operating system">check the operating system</a>, <a href="/?q=windows+or+linux" data-search="windows or linux">windows or linux</a>, <a href="/?q=detect+os" data-search="detect os">detect os</a>, <a href="/?q=platform+specific+code" data-search="platform specific code">platform specific code</a>, <a href="/?q=is+this+windows" data-search="is this windows">is this windows</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

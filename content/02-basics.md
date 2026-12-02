@@ -664,3 +664,30 @@ fn main()
 ```
 
 > tip: `x != x` is true only for NaN, so it tests for one.
+
+## Reuse a name in a nested block
+id: shadowing
+ask: shadowing | reuse a variable name | variable already declared | redeclare a variable | same name in an inner block | is already declared in this block | hide an outer variable | declare a variable twice
+tags: let, var, block, scope, shadow, name, declare, redeclare, already declared
+see: define-variable, indentation, define-constant
+level: basic
+
+A name is declared once per block: a second `let x` in the same block is an error. A nested block, such as an `if` or a loop's body, may declare the name again; the new one hides the outer one until that block ends.
+
+```snail
+fn main()
+    let shells = 3
+    if shells > 0
+        let shells = "plenty"         # a new name, only inside this block
+        print(shells)
+    print(shells)                     # the outer one again
+```
+
+```snail error
+fn main()
+    let shells = 3
+    print(shells)
+    let shells = 4
+```
+
+To change a value, declare it with `var` and assign it; to reuse a name for something new, give the new thing its own block or, better, its own name. A function's parameters count as its top block's names, so a local there takes another name too.

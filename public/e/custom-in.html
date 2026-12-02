@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make in work with your own type - Snoogle</title>
+<meta name="description" content="x in thing calls thing.contains(x) when the type declares fn contains(x: T) -&gt; bool, and x not in thing is its opposite. Base&#39;s Map, Set and Pool and lib/math&#39;s Rect join in this way.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/index.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="custom-in" tabindex="-1"><!--VIEW--><article class="entry" data-id="custom-in">
+
+<div class="crumb"><a href="/t/types" data-topic="types">Custom types &amp; data structures</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
+<h1 class="entry-title">Make in work with your own type</h1>
+<div class="entry-body"><p><code>x in thing</code> calls <code>thing.contains(x)</code> when the type declares <code>fn contains(x: T) -&gt; bool</code>, and <code>x not in thing</code> is its opposite. Base&#39;s <code>Map</code>, <code>Set</code> and <code>Pool</code> and lib/math&#39;s <code>Rect</code> join in this way.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" tabindex="0" data-tip="Compiled and run with snailc 0.1.6 (windows x86-64) when this page was built. The output below is what it printed."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Point</span>
+</span><span class="ln">    <span class="t-id">x</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">y</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Bed</span>
+</span><span class="ln">    <span class="t-id">left</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">top</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">width</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">height</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">contains</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-op">:</span> <span class="t-Ty">Point</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-id">left</span> <span class="t-op">&lt;=</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">&lt;</span> <span class="t-id">left</span> <span class="t-op">+</span> <span class="t-id">width</span> <span class="t-kw">and</span> <span class="t-id">top</span> <span class="t-op">&lt;=</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">&lt;</span> <span class="t-id">top</span> <span class="t-op">+</span> <span class="t-id">height</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">lettuce_bed</span> <span class="t-op">=</span> <span class="t-Ty">Bed</span><span class="t-p">(</span><span class="t-id">left</span><span class="t-op">:</span> <span class="t-num">0</span><span class="t-p">,</span> <span class="t-id">top</span><span class="t-op">:</span> <span class="t-num">0</span><span class="t-p">,</span> <span class="t-id">width</span><span class="t-op">:</span> <span class="t-num">4</span><span class="t-p">,</span> <span class="t-id">height</span><span class="t-op">:</span> <span class="t-num">3</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">p</span> <span class="t-kw">in</span> <span class="t-p">[</span><span class="t-Ty">Point</span><span class="t-p">(</span><span class="t-num">1</span><span class="t-p">,</span> <span class="t-num">1</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-Ty">Point</span><span class="t-p">(</span><span class="t-num">4</span><span class="t-p">,</span> <span class="t-num">2</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-Ty">Point</span><span class="t-p">(</span><span class="t-num">3</span><span class="t-p">,</span> <span class="t-num">2</span><span class="t-p">)</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">where</span> <span class="t-op">=</span> <span class="t-id">p</span> <span class="t-kw">in</span> <span class="t-id">lettuce_bed</span> <span class="t-op">?</span> <span class="t-str">&quot;in the bed&quot;</span> <span class="t-op">:</span> <span class="t-str">&quot;on the path&quot;</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;(</span><span class="t-interp">{</span><span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-interp">}</span><span class="t-str">, </span><span class="t-interp">{</span><span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">y</span><span class="t-interp">}</span><span class="t-str">) is </span><span class="t-interp">{</span><span class="t-id">where</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-Ty">Point</span><span class="t-p">(</span><span class="t-num">9</span><span class="t-p">,</span> <span class="t-num">9</span><span class="t-p">)</span> <span class="t-kw">not</span> <span class="t-kw">in</span> <span class="t-id">lettuce_bed</span><span class="t-op">:</span> <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;(9, 9) is out of the garden&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>(1, 1) is in the bed
+(4, 2) is on the path
+(3, 2) is in the bed
+(9, 9) is out of the garden</pre></div></figure>
+<p><code>in</code> works on its own for a list written in place (<code>mood in [Hungry, Sleepy]</code>), a range (<code>x in 0..10</code>), an array, slice or list, text, and an integer&#39;s bits (see <a href="/e/find-in-array" data-entry="find-in-array">Find an item in an array</a>).</p></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/find-in-array" data-entry="find-in-array">Find an item in an array</a><span>x in xs is whether an array, slice or list holds x, comparing items with == from the first; not in is the opposite. A list written in place, x in [a, b], is the comparisons written out, and x in lo..hi is lo &lt;= x and x &lt; hi.</span></li><li><a href="/e/contains-substring" data-entry="contains-substring">Find text in a string</a><span>piece in s is whether the text holds a piece, and c in s whether it holds a byte, which makes c in &quot; \t\n&quot; a quick test for a set of characters.</span></li><li><a href="/e/operator-overloading" data-entry="operator-overloading">Define operators for a struct</a><span>A top-level function named after an operator, such as fn +(a: Vec2, b: Vec2) -&gt; Vec2, defines that operator for a struct. Either operand may be the struct, and += follows from +.</span></li><li><a href="/e/methods" data-entry="methods">Methods: functions on a struct</a><span>A fn written inside a struct is a method, called as value.method(). Inside it, fields and other methods are used by bare name, without self., and a method without arguments can be read like a field.</span></li></ul></section>
+<section class="entry-more"><h2>More in Custom types &amp; data structures</h2><ul class="link-list"><li><a href="/e/define-struct" data-entry="define-struct">Define a struct</a><span>struct Name followed by indented field: type lines declares your own type. Build a value with Name(...) and read or change its fields with ..</span></li><li><a href="/e/struct-methods" data-entry="struct-methods">Add methods to a struct</a><span>Write fn inside the struct&#39;s body. Inside a method, fields and the other methods are used by bare name, without self., and a method with no arguments can be read like a field: shelly.speed.</span></li><li><a href="/e/struct-constructor" data-entry="struct-constructor">Create an object (constructors)</a><span>Snail has no constructors: a struct literal such as Shell(&quot;Gus&quot;, 3, 2.0) builds a value directly. For setup work, write a static fn and call it on the type, Shell.make(...); one without arguments reads like a constant, Shell.empty.</span></li><li><a href="/e/field-defaults" data-entry="field-defaults">Give fields default values</a><span>Write = value after a field&#39;s type. A struct literal that leaves the field out, a variable declared without a value, new, alloc and a list&#39;s add() all start with it.</span></li><li><a href="/e/named-fields" data-entry="named-fields">Set fields by name</a><span>Give fields as name: value, in any order: Snail(speed: 2.0, name: &quot;Zip&quot;). Positional fields may come first, and every field you leave out takes its default or zero.</span></li><li><a href="/e/struct-update" data-entry="struct-update">Copy a struct with some fields changed</a><span>End a struct literal with ..value to copy every field you do not name from value: Style(width: 3, ..base). The original is not changed.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=in+operator+for+my+type" data-search="in operator for my type">in operator for my type</a>, <a href="/?q=overload+in" data-search="overload in">overload in</a>, <a href="/?q=contains+method" data-search="contains method">contains method</a>, <a href="/?q=custom+membership+test" data-search="custom membership test">custom membership test</a>, <a href="/?q=point+in+rectangle" data-search="point in rectangle">point in rectangle</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

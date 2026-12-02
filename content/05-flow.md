@@ -165,7 +165,7 @@ fn main()
 
 `reverse` counts down and `step k` skips: `for i in 0..10 step 2 reverse` gives 8, 6, 4, 2, 0 ([Loop with a step](#loop-step), [Count down](#loop-backwards)).
 
-> gotcha: The end of a range is left out, and there is no inclusive `..=` form. `for day in 1..7` stops at 6.
+> gotcha: The end of a range is left out: `for day in 1..7` stops at 6. snailc 0.1.6 has no inclusive `..=` form, so write `1..n + 1`; Snail's source adds `lo..=hi` for the release after it.
 
 ## Repeat something n times
 id: repeat-n-times

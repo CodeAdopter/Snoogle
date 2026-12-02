@@ -710,3 +710,50 @@ fn shout(times: int) -> int
 ```
 
 A lambda in a `let` may even use local variables such as `base`, as long as it stays in the function that made it. Mark a file's helpers `private fn` to keep them out of other files (see [private-names](#private-names)).
+
+## Keep a function to call later
+id: keep-callback
+ask: callback | store a function in a struct | register a handler | event listener | on click handler | pass a function to be called later | keep a lambda | function pointer field | observer | subscribe to an event
+tags: fn, callback, handler, lambda, function value, field, keep, kept parameter, on_click, event
+see: lambda, function-table, define-function, web-routes
+level: intermediate
+
+A field or variable of a function type, such as `on_click: fn()`, holds a function to call later. A function that stores a parameter in one keeps it, and every call must then pass a function's name or a lambda that uses only its parameters, since the call would outlive the variables a lambda reached.
+
+```snail
+struct Button
+    label: str
+    on_click: fn(str)
+
+    fn listen(handler: fn(str))
+        on_click = handler                    # keeps handler
+
+    fn click()
+        on_click(label)
+
+fn beep(who: str)
+    print("beep from {who}")
+
+fn main()
+    var start = Button(label: "start")
+    start.listen(beep)                        # a function's name
+    start.click()
+    var stop = Button(label: "stop")
+    stop.listen(|who| print("{who} was clicked"))    # a lambda that uses only its parameter
+    stop.click()
+```
+
+```snail error
+struct Button
+    on_click: fn()
+
+    fn listen(handler: fn())
+        on_click = handler
+
+fn main()
+    var clicks = 0
+    var b: Button
+    b.listen(|| print("clicks {clicks}"))
+```
+
+What a kept handler needs to see goes in what it is given: here the button passes its `label`, and a web app passes each handler its `Ctx` with the app's state.
