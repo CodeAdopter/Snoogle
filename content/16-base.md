@@ -299,7 +299,7 @@ fn main()
 
 ## Show help for flags and require some
 id: flags-help
-ask: help text for flags | --help | usage message | print usage | required argument | mandatory flag | short flag -v | help for command line options | argparse help | @help
+ask: help text for flags | --help | usage message | print usage for flags | print a usage line | required argument | mandatory flag | short flag -v | help for command line options | argparse help | @help
 tags: args, @help, @short, @required, usage, help, flags, exit code, base
 see: parse-flags, arg-parser, exit-code
 since: 0.1.4
