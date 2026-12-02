@@ -1,0 +1,1 @@
+{"id":"repeat-n-times","blocks":[{"type":"p","html":"Loop over <code>0..n</code> and name the counter <code>_</code> when you do not need it."},{"type":"code","lang":"snail","code":"fn main()\n    for _ in 0..3\n        print(\"crawl\")\n    print(\"rest\")","mode":"run","result":{"kind":"output","text":"crawl\ncrawl\ncrawl\nrest","exit":0}}]}

@@ -17,9 +17,10 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawn, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { loadContent, parseContentFile, renderInline, inlineText, entryLinks, ContentError } from "./content.mjs";
+import { loadContent, loadContentPath, renderInline, inlineText, entryLinks, ContentError } from "./content.mjs";
 import { loadReference } from "./reference.mjs";
 import { writePages } from "./pages.mjs";
+import { previewBlock, previewShape } from "../public/js/render.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CONTENT = path.join(ROOT, "content");
@@ -290,6 +291,8 @@ function codeIdentifiers(code) {
   return [...ids];
 }
 
+// An entry in its two published parts: the record in the search index, and the body that is
+// fetched when the entry is shown.
 function toPublicEntry(entry, categories) {
   const blocks = entry.blocks.map((b) => {
     if (b.type === "p") return { type: "p", html: renderInline(b.md) };
@@ -313,7 +316,12 @@ function toPublicEntry(entry, categories) {
     .join(" ");
   const code = entry.blocks.filter((b) => b.type === "code").map((b) => b.code).join("\n");
   const summaryBlock = entry.blocks.find((b) => b.type === "p");
-  return {
+  const body = { id: entry.id, blocks };
+  const bodyJson = JSON.stringify(body);
+  const preview = previewBlock(blocks);
+  const more = blocks.filter((b) => b.type === "code").length - (preview ? 1 : 0);
+  const gotcha = blocks.find((b) => b.type === "note" && b.kind === "gotcha");
+  const record = {
     id: entry.id,
     title: entry.title,
     category: entry.category,
@@ -327,8 +335,13 @@ function toPublicEntry(entry, categories) {
     summaryText: inlineText(summaryBlock.md),
     text: prose,
     idents: codeIdentifiers(code),
-    blocks,
+    ...(preview ? { preview: previewShape(preview) } : {}),
+    ...(more > 0 ? { more } : {}),
+    ...(gotcha ? { gotcha: gotcha.html } : {}),
+    // The body's version, so a browser never pairs a new index with an old body from its cache.
+    v: crypto.createHash("sha256").update(bodyJson).digest("hex").slice(0, 10),
   };
+  return { record, body, bodyJson };
 }
 
 function validateLinks(entries, reference) {
@@ -365,7 +378,7 @@ async function main() {
 
   let parsed;
   try {
-    parsed = only ? [parseContentFile(path.resolve(only))] : loadContent(CONTENT);
+    parsed = only ? [loadContentPath(only)] : loadContent(CONTENT);
   } catch (e) {
     if (e instanceof ContentError) {
       console.error(red(e.message));
@@ -446,20 +459,31 @@ async function main() {
   }
   const cats = [...categories.values()].sort((a, b) => a.order - b.order).map(({ id, label, blurb, icon }) => ({ id, label, blurb, icon, count: kept.filter((e) => e.category === id).length }));
   const ordered = [...cats].flatMap((c) => kept.filter((e) => e.category === c.id));
+  const published = ordered.map((e) => toPublicEntry(e, categories));
   const data = {
     name: "Snoogle",
     language: "Snail",
     snailc: version,
     built: new Date().toISOString().slice(0, 10),
     categories: cats,
-    entries: ordered.map((e) => toPublicEntry(e, categories)),
+    entries: published.map((p) => p.record),
     reference,
   };
-  fs.mkdirSync(path.join(PUBLIC, "data"), { recursive: true });
+  const dataDir = path.join(PUBLIC, "data");
+  fs.rmSync(path.join(dataDir, "e"), { recursive: true, force: true });
+  fs.mkdirSync(path.join(dataDir, "e"), { recursive: true });
+  fs.rmSync(path.join(dataDir, "snoogle.json"), { force: true }); // the single file it used to be
   const json = JSON.stringify(data);
-  fs.writeFileSync(path.join(PUBLIC, "data", "snoogle.json"), json);
-  const pages = writePages(PUBLIC, data);
-  console.log(green(`wrote public/data/snoogle.json (${(json.length / 1024).toFixed(0)} KB) and ${pages} pages`));
+  fs.writeFileSync(path.join(dataDir, "index.json"), json);
+  let bodyBytes = 0;
+  for (const p of published) {
+    fs.writeFileSync(path.join(dataDir, "e", `${p.record.id}.json`), p.bodyJson);
+    bodyBytes += p.bodyJson.length;
+  }
+  const bodies = new Map(published.map((p) => [p.record.id, p.body]));
+  const pages = writePages(PUBLIC, data, bodies);
+  const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
+  console.log(green(`wrote public/data/index.json (${kb(json.length)}), ${published.length} entry bodies (${kb(bodyBytes)}) and ${pages} pages`));
 }
 
 main().catch((e) => {

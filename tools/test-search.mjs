@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// Checks that real questions find the right answer: `node tools/test-search.mjs [-v]`.
+// Checks that real questions find the right answer: `node tools/test-search.mjs [-v] [--strict]`.
 // Each case names the entry that must rank within the first `top` results (1 by default).
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as lexicon from "../public/js/lexicon.js";
-import { createIndex, search } from "../public/js/search.js";
+import { createIndex, search, tokenize } from "../public/js/search.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const data = JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/snoogle.json"), "utf8"));
+const data = JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/index.json"), "utf8"));
 const index = createIndex(data, lexicon);
 const verbose = process.argv.includes("-v");
 
@@ -484,9 +484,16 @@ const cases = [
   ["generators example", "example-generators", 1],
 ];
 
+const timings = [];
+const timed = (q) => {
+  const res = search(index, q);
+  timings.push([res.ms, q]);
+  return res;
+};
+
 let failed = 0;
 for (const [q, want, top = 1] of cases) {
-  const res = search(index, q);
+  const res = timed(q);
   const rank = res.results.findIndex((r) => r.entry.id === want);
   const ok = rank >= 0 && rank < top;
   if (!ok) failed++;
@@ -496,4 +503,28 @@ for (const [q, want, top = 1] of cases) {
   }
 }
 console.log(`${cases.length - failed}/${cases.length} searches found the right answer`);
-process.exit(failed ? 1 : 0);
+
+// Every answer's own ask phrases should find it on the first page of results. When one stops,
+// a newer answer usually covers the same words: give one of the two clearer phrases. Phrases with
+// no word of two letters or more (`[]`, `*T`) cannot be searched for as words and are skipped.
+// Misses are warnings; `--strict` makes them failures.
+const PAGE = 8;
+const strict = process.argv.includes("--strict");
+const misses = [];
+let own = 0;
+for (const e of data.entries) {
+  for (const a of e.ask) {
+    if (!tokenize(a).some((t) => t.length >= 2)) continue;
+    own++;
+    const rank = timed(a).results.findIndex((r) => r.entry.id === e.id);
+    if (rank < 0 || rank >= PAGE) misses.push(`  "${a}" -> ${e.id} at ${rank < 0 ? "none" : rank + 1}`);
+  }
+}
+const ownLine = `${own - misses.length}/${own} ask phrases find their own answer on the first page`;
+if (misses.length) console.log(`${strict ? "FAIL" : "warn"}  ${ownLine}:\n${misses.join("\n")}`);
+else console.log(ownLine);
+
+timings.sort((a, b) => b[0] - a[0]);
+const avg = timings.reduce((s, [ms]) => s + ms, 0) / timings.length;
+console.log(`${timings.length} searches over ${data.entries.length} answers: ${avg.toFixed(2)} ms on average, slowest ${timings[0][0].toFixed(1)} ms ("${timings[0][1]}")`);
+process.exit(failed || (strict && misses.length) ? 1 : 0);

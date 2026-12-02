@@ -63,7 +63,9 @@ function statusChip(block, data) {
   return `<span class="chip chip-${failing ? "error" : kind}" title="${title}">${icons.check}${text}</span>`;
 }
 
-export function codeBlock(block, { isHit, data, compact = false } = {}) {
+// `loading` draws a block whose text has not arrived yet (see previewSkeleton); `fresh` fades in
+// the text that replaces it.
+export function codeBlock(block, { isHit, data, compact = false, loading = false, fresh = false } = {}) {
   const file = block.file ?? (block.lang === "snail" ? "main.snail" : block.lang === "toml" ? "snail.toml" : block.lang === "shell" ? "terminal" : "text");
   const args = block.args?.length ? block.args.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" ") : "";
   // A project's snail.toml names its libraries; a lone file says them on the command line.
@@ -80,8 +82,9 @@ export function codeBlock(block, { isHit, data, compact = false } = {}) {
     out = `<div class="out out-${block.result.kind}"><div class="out-bar">${resultLabel(block)}${exit}</div><pre>${body}</pre></div>`;
   }
   const projectNote = block.project && block.project.length > 1 ? `<div class="code-project">Built from ${block.project.map((f) => `<code>${esc(f)}</code>`).join(" ")}</div>` : "";
-  return `<figure class="code${compact ? " code-compact" : ""}" data-lang="${esc(block.lang)}">
-<figcaption class="code-bar"><span class="code-file">${esc(file)}</span>${statusChip(block, data)}<button class="copy" type="button" aria-label="Copy code">${icons.copy}<span>Copy</span></button></figcaption>
+  const classes = `code${compact ? " code-compact" : ""}${loading ? " is-loading" : ""}${fresh ? " is-fresh" : ""}`;
+  return `<figure class="${classes}" data-lang="${esc(block.lang)}"${loading ? ' aria-busy="true"' : ""}>
+<figcaption class="code-bar"><span class="code-file">${esc(file)}</span>${statusChip(block, data)}<button class="copy" type="button" aria-label="Copy code"${loading ? " disabled" : ""}>${icons.copy}<span>Copy</span></button></figcaption>
 <pre class="code-body"><code>${codeHtml(block.code, block.lang, isHit)}</code></pre>${runLine}${stdin}${projectNote}${out}</figure>`;
 }
 
@@ -115,39 +118,103 @@ function seeAlso(entry, lookup, max = 4) {
   return `<div class="see"><span class="see-label">Related</span>${list.map((e) => `<a href="${href.entry(e.id)}" data-entry="${esc(e.id)}">${esc(e.title)}</a>`).join("")}</div>`;
 }
 
-// One search result: the summary and the entry's first program, with matches marked.
-export function resultHtml(result, { isHit, lookup, data, rank, active }) {
-  const e = result.entry;
-  const codes = e.blocks.filter((b) => b.type === "code");
+// ---- Entries in two parts --------------------------------------------------------------------
+//
+// The search index holds what searching and listing need: titles, summaries, ask phrases. An
+// entry's body (its blocks: prose, programs, outputs) is a file of its own, data/e/<id>.json,
+// fetched when a result or the entry is shown. The index keeps the shape of each result's program
+// so a placeholder of exactly its size holds the place until the program arrives.
+
+// The program a search result shows: the entry's first single-file snail program, or for a program
+// in several files, its main.snail with the output the whole program printed.
+export function previewBlock(blocks) {
+  const codes = blocks.filter((b) => b.type === "code");
   // A project's output sits on its last file; a result shows main.snail with that output instead.
   const project = codes.find((b) => b.project);
   const mainFile = codes.find((b) => b.file === "main.snail");
-  const main =
+  return (
     codes.find((b) => b.lang === "snail" && !b.file) ??
     (project && mainFile ? { ...mainFile, result: project.result, project: project.project } : null) ??
     codes.findLast((b) => b.result) ??
-    codes[0];
-  const extra = codes.length - (main ? 1 : 0);
-  const note = e.blocks.find((b) => b.type === "note" && b.kind === "gotcha");
+    codes[0] ??
+    null
+  );
+}
+
+// Lines and widest line (in characters, tabs stretched to the next stop) of a text.
+function extent(text, tab) {
+  const lines = text.split("\n");
+  const width = (l) => [...l].reduce((w, c) => (c === "\t" ? w + tab - (w % tab) : w + 1), 0);
+  return [lines.length, lines.reduce((m, l) => Math.max(m, width(l)), 0)];
+}
+
+// A preview without its text, for the index: everything else about the block, and the size of its
+// code and output.
+export function previewShape(block) {
+  const { code, result, ...rest } = block;
+  const [codeLines, codeWidth] = extent(code, 4);
+  const [outLines, outWidth] = result?.text ? extent(result.text, 8) : [0, 0];
+  return { ...rest, ...(result ? { result: { kind: result.kind, ...(result.exit ? { exit: result.exit } : {}) } } : {}), size: [codeLines, codeWidth, outLines, outWidth] };
+}
+
+// A block of blank text the size of the preview, which renders exactly as tall and wide. Every
+// line holds a space: a <pre> does not draw an empty last line.
+export function previewSkeleton(shape) {
+  const [codeLines, codeWidth, outLines, outWidth] = shape.size;
+  const fill = (lines, width) => (lines ? [" ".repeat(Math.max(width, 1)), ...Array(lines - 1).fill(" ")].join("\n") : "");
+  return { ...shape, code: fill(codeLines, codeWidth), result: shape.result && { ...shape.result, text: fill(outLines, outWidth) } };
+}
+
+// Entries by topic, in content order, worked out once per data.
+const byCategory = new WeakMap();
+export function entriesOf(data, category) {
+  let m = byCategory.get(data);
+  if (!m) {
+    m = new Map();
+    for (const e of data.entries) {
+      if (!m.has(e.category)) m.set(e.category, []);
+      m.get(e.category).push(e);
+    }
+    byCategory.set(data, m);
+  }
+  return m.get(category) ?? [];
+}
+
+// One search result: the summary and the entry's first program, with matches marked. Until the
+// entry's body has arrived the program is a placeholder of the same size.
+export function resultHtml(result, { isHit, lookup, data, rank, active, body = null }) {
+  const e = result.entry;
+  const main = body ? previewBlock(body.blocks) : e.preview ? previewSkeleton(e.preview) : null;
+  const extra = e.more ?? 0;
   return `<li class="result${active ? " is-active" : ""}" data-id="${esc(e.id)}" id="r-${esc(e.id)}" ${rank === 0 ? 'data-top="1"' : ""}>
 ${crumb(e)}
 <h2 class="result-title"><a href="${href.entry(e.id)}" data-entry="${esc(e.id)}">${markHtml(esc(e.title), isHit)}</a></h2>
 <p class="summary">${markHtml(e.summary, isHit)}</p>
-${main ? codeBlock(main, { isHit, data, compact: true }) : ""}
-${note && rank < 3 ? `<aside class="note note-gotcha note-compact"><span class="note-kind">Watch out</span> ${markHtml(note.html, isHit)}</aside>` : ""}
+${main ? codeBlock(main, { isHit: body ? isHit : null, data, compact: true, loading: !body }) : ""}
+${e.gotcha && rank < 3 ? `<aside class="note note-gotcha note-compact"><span class="note-kind">Watch out</span> ${markHtml(e.gotcha, isHit)}</aside>` : ""}
 <div class="result-foot">${extra > 0 ? `<a class="more" href="${href.entry(e.id)}" data-entry="${esc(e.id)}">${extra === 1 ? "1 more example" : `${extra} more examples`}</a>` : ""}${seeAlso(e, lookup, 3)}</div>
 </li>`;
 }
 
-export function entryHtml(entry, { lookup, data, isHit = null }) {
+// An entry's page. Without its body (still loading) it shows the title and summary only.
+export function entryHtml(entry, body, { lookup, data, isHit = null }) {
   const ctx = { isHit, data };
-  const body = entry.blocks.map((b) => blockHtml(b, ctx)).join("\n");
+  if (!body) {
+    return `<article class="entry" data-id="${esc(entry.id)}" aria-busy="true">
+${crumb(entry)}
+<h1 class="entry-title">${esc(entry.title)}</h1>
+<div class="entry-body"><p>${entry.summary}</p></div>
+</article>`;
+  }
+  const blocks = body.blocks.map((b) => blockHtml(b, ctx)).join("\n");
   const related = entry.see.map(lookup).filter(Boolean);
-  const siblings = data.entries.filter((e) => e.category === entry.category && e.id !== entry.id && !entry.see.includes(e.id)).slice(0, 6);
+  const siblings = entriesOf(data, entry.category)
+    .filter((e) => e.id !== entry.id && !entry.see.includes(e.id))
+    .slice(0, 6);
   return `<article class="entry" data-id="${esc(entry.id)}">
 ${crumb(entry)}
 <h1 class="entry-title">${esc(entry.title)}</h1>
-<div class="entry-body">${body}</div>
+<div class="entry-body">${blocks}</div>
 ${related.length ? `<section class="entry-more"><h2>Related</h2><ul class="link-list">${related.map((e) => `<li><a href="${href.entry(e.id)}" data-entry="${esc(e.id)}">${esc(e.title)}</a><span>${esc(e.summaryText)}</span></li>`).join("")}</ul></section>` : ""}
 ${siblings.length ? `<section class="entry-more"><h2>More in ${esc(entry.categoryLabel)}</h2><ul class="link-list">${siblings.map((e) => `<li><a href="${href.entry(e.id)}" data-entry="${esc(e.id)}">${esc(e.title)}</a><span>${esc(e.summaryText)}</span></li>`).join("")}</ul></section>` : ""}
 <p class="entry-ask">People ask: ${entry.ask.slice(0, 5).map((a) => `<a href="${href.search(a)}" data-search="${esc(a)}">${esc(a)}</a>`).join(", ")}</p>
@@ -155,7 +222,7 @@ ${siblings.length ? `<section class="entry-more"><h2>More in ${esc(entry.categor
 }
 
 export function topicHtml(category, data) {
-  const list = data.entries.filter((e) => e.category === category.id);
+  const list = entriesOf(data, category.id);
   const others = data.categories.filter((c) => c.id !== category.id);
   return `<article class="topic">
 <h1 class="topic-title">${esc(category.label)}</h1>
@@ -188,18 +255,22 @@ ${c.result ? `<div class="card-result">gives <code>${esc(c.result)}</code></div>
 
 // The topic list on the home page.
 export function topicsHtml(data) {
-  return `<nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse a topic</p><ul>${data.categories
+  return `<nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse ${data.entries.length} answers by topic</p><ul>${data.categories
     .map((c) => `<li><a href="${href.topic(c.id)}" data-topic="${esc(c.id)}"><span>${esc(c.label)}</span><span class="n">${c.count}</span></a></li>`)
     .join("")}</ul></nav>`;
 }
 
+// The footer is on every prerendered page, so it says nothing that changes when an answer is added:
+// one new answer should not rewrite every page.
 export function footHtml(data) {
-  return `<p>${data.entries.length} answers. Every example was compiled and run with ${esc(data.snailc ?? "snailc")} before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p>`;
+  return `<p>Every example was compiled and run with ${esc(data.snailc ?? "snailc")} before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p>`;
 }
 
 // The topic panel shown beside results when no builtin or keyword matches.
 export function topicCardHtml(category, data, exclude) {
-  const list = data.entries.filter((e) => e.category === category.id && !exclude.has(e.id)).slice(0, 6);
+  const list = entriesOf(data, category.id)
+    .filter((e) => !exclude.has(e.id))
+    .slice(0, 6);
   return `<section class="card card-topic">
 <div class="card-kind">Topic</div>
 <h3 class="card-name card-name-topic"><a href="${href.topic(category.id)}" data-topic="${esc(category.id)}">${esc(category.label)}</a></h3>

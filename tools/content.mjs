@@ -13,7 +13,7 @@ const LEVELS = new Set(["basic", "intermediate", "advanced"]);
 
 export class ContentError extends Error {
   constructor(file, line, message) {
-    super(`${file}:${line}: ${message}`);
+    super(line ? `${file}:${line}: ${message}` : `${file}: ${message}`);
     this.file = file;
     this.line = line;
   }
@@ -88,22 +88,31 @@ function parseFrontMatter(lines, file, fail) {
   return { meta, next: i + 1 };
 }
 
-export function parseContentFile(file) {
+// Parses one content file. A file of its own starts with front matter naming its topic; a file in a
+// topic folder has none and takes `category` from the folder's topic.md.
+export function parseContentFile(file, category = null) {
   const rel = path.relative(process.cwd(), file).replaceAll("\\", "/");
   const text = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
   const lines = text.split("\n");
   const fail = (line, msg) => {
     throw new ContentError(rel, line, msg);
   };
-  const { meta, next } = parseFrontMatter(lines, rel, fail);
-  const category = {
-    id: meta.id,
-    label: meta.label,
-    order: Number(meta.order),
-    blurb: meta.blurb,
-    icon: meta.icon || "",
-    file: rel,
-  };
+  let next = 0;
+  if (category) {
+    if (lines[0]?.trim() === "---") fail(1, `only topic.md has front matter; this file's entries belong to the topic '${category.id}'`);
+  } else {
+    const front = parseFrontMatter(lines, rel, fail);
+    next = front.next;
+    const { meta } = front;
+    category = {
+      id: meta.id,
+      label: meta.label,
+      order: Number(meta.order),
+      blurb: meta.blurb,
+      icon: meta.icon || "",
+      file: rel,
+    };
+  }
 
   const entries = [];
   let entry = null;
@@ -240,13 +249,43 @@ export function parseContentFile(file) {
   return { category, entries };
 }
 
-export function loadContent(dir) {
+// A topic that outgrows one file becomes a folder: topic.md holds the front matter (and may hold
+// entries too), and every other .md file in the folder holds entries only, read in name order.
+export function parseTopicFolder(dir) {
+  const topicFile = path.join(dir, "topic.md");
+  if (!fs.existsSync(topicFile)) {
+    const rel = path.relative(process.cwd(), dir).replaceAll("\\", "/");
+    throw new ContentError(rel, 0, "a topic folder needs a topic.md with the topic's front matter");
+  }
+  const first = parseContentFile(topicFile);
+  const entries = [...first.entries];
   const files = fs
     .readdirSync(dir)
-    .filter((f) => f.endsWith(".md"))
-    .sort()
-    .map((f) => path.join(dir, f));
-  return files.map(parseContentFile);
+    .filter((f) => f.endsWith(".md") && f !== "topic.md")
+    .sort();
+  for (const f of files) entries.push(...parseContentFile(path.join(dir, f), first.category).entries);
+  return { category: first.category, entries };
+}
+
+// Every topic in content/: its .md files and topic folders, in name order. reference/ is not a topic.
+export function loadContent(dir) {
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((d) => (d.isFile() && d.name.endsWith(".md")) || (d.isDirectory() && d.name !== "reference"))
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
+    .map((d) => (d.isDirectory() ? parseTopicFolder(path.join(dir, d.name)) : parseContentFile(path.join(dir, d.name))));
+}
+
+// What `build --only` checks: a topic file, a topic folder, or one file of a topic folder.
+export function loadContentPath(p) {
+  const full = path.resolve(p);
+  if (fs.statSync(full).isDirectory()) return parseTopicFolder(full);
+  const topicFile = path.join(path.dirname(full), "topic.md");
+  if (path.basename(full) !== "topic.md" && fs.existsSync(topicFile)) {
+    const { category } = parseContentFile(topicFile);
+    return parseContentFile(full, category);
+  }
+  return parseContentFile(full);
 }
 
 // ---- Inline markdown -------------------------------------------------------------------------

@@ -42,6 +42,12 @@ fn main()
 - The front matter names the category. `order` sets its place in the topic list.
 - `## Title` starts an entry. The metadata lines follow it directly, up to the first blank line.
 
+**A topic in several files.** When a topic's file gets long, make it a folder instead:
+`content/19-examples/topic.md` holds the front matter (and may hold entries too), and every other
+`.md` file in the folder holds entries only, with no front matter. The files are read in name
+order, so `01-games.md`, `02-text.md` keep their entries in the order you want. Moving entries
+between files of one topic changes nothing on the site.
+
 | Key | Required | What it holds |
 |---|---|---|
 | `id` | yes | Lowercase words joined by dashes, unique across all files. Pages live at `/e/<id>`. |
@@ -123,10 +129,14 @@ Ask phrases drive the autocomplete and most of the ranking. Write 4 to 10 per en
   `import`, `null`, `try catch`, `printf`, `vector`.
 - Include the Snail names: `[..]T`, `push`, `parse_int`, `@display`, `T?`, `Map[K, V]`.
 
+`node tools/test-search.mjs` searches for every ask phrase and warns when one does not find its
+own entry on the first page of results. That usually means another entry answers the same words:
+make the two entries' phrases say what tells them apart.
+
 ## Building
 
 ```
-node tools/build.mjs --only content/03-strings.md   # verify one file and report; writes nothing
+node tools/build.mjs --only content/03-text.md      # verify one file or topic folder; writes nothing
 node tools/build.mjs                                # verify everything and write public/
 node tools/serve.mjs                                # http://localhost:4321
 ```

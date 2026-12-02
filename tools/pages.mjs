@@ -21,7 +21,8 @@ function page(template, { title, description, view, id, html }) {
   return out;
 }
 
-export function writePages(publicDir, data) {
+// `bodies` maps each entry's id to its body (see toPublicEntry in build.mjs).
+export function writePages(publicDir, data, bodies) {
   const indexFile = path.join(publicDir, "index.html");
   let template = fs.readFileSync(indexFile, "utf8");
   template = between(template, "TOPICS", topicsHtml(data));
@@ -41,7 +42,7 @@ export function writePages(publicDir, data) {
       description: e.summaryText,
       view: "entry",
       id: e.id,
-      html: entryHtml(e, { lookup, data }),
+      html: entryHtml(e, bodies.get(e.id), { lookup, data }),
     });
     fs.writeFileSync(path.join(publicDir, "e", `${e.id}.html`), html);
     count++;

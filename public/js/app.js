@@ -2,7 +2,7 @@
 
 import * as lexicon from "./lexicon.js";
 import { createIndex, search, matcherFor } from "./search.js";
-import { resultHtml, entryHtml, topicHtml, cardsHtml, topicCardHtml, topicsHtml, footHtml, href, esc } from "./render.js";
+import { resultHtml, entryHtml, topicHtml, cardsHtml, topicCardHtml, topicsHtml, footHtml, codeBlock, previewBlock, href, esc } from "./render.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const main = $("#main");
@@ -23,10 +23,32 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---- Data ------------------------------------------------------------------------------------
 
 async function load() {
-  const r = await fetch("/data/snoogle.json");
+  const r = await fetch("/data/index.json");
   if (!r.ok) throw new Error(`could not load answers (${r.status})`);
   data = await r.json();
   index = createIndex(data, lexicon);
+}
+
+// Entry bodies (prose, programs, outputs) arrive one entry at a time, when a result or an entry
+// shows it, and stay for the visit.
+const bodies = new Map();
+const pending = new Map();
+function fetchBody(id) {
+  if (bodies.has(id)) return Promise.resolve(bodies.get(id));
+  if (pending.has(id)) return pending.get(id);
+  const e = lookup(id);
+  const p = fetch(`/data/e/${encodeURIComponent(id)}.json${e?.v ? `?v=${e.v}` : ""}`)
+    .then((r) => {
+      if (!r.ok) throw new Error(`could not load this answer (${r.status})`);
+      return r.json();
+    })
+    .then((body) => {
+      bodies.set(id, body);
+      return body;
+    })
+    .finally(() => pending.delete(id));
+  pending.set(id, p);
+  return p;
 }
 
 // ---- Routing ---------------------------------------------------------------------------------
@@ -128,7 +150,7 @@ function renderResults() {
   }
   const list = res.results.slice(0, shown);
   const items = list
-    .map((r, i) => resultHtml(r, { isHit: matcherFor(index, r, words), lookup, data, rank: i, active: i === active }))
+    .map((r, i) => resultHtml(r, { isHit: matcherFor(index, r, words), lookup, data, rank: i, active: i === active, body: bodies.get(r.entry.id) }))
     .join("");
   const ms = res.ms < 1 ? res.ms.toFixed(2) : res.ms.toFixed(1);
   const count = res.results.length;
@@ -141,6 +163,25 @@ function renderResults() {
   const more = count > shown ? `<button type="button" class="btn btn-more" data-action="more">Show ${Math.min(PAGE_SIZE, count - shown)} more</button>` : "";
   main.innerHTML = `<div class="serp">${meta}<div class="serp-grid"><ol class="results" aria-label="Answers">${items}</ol><aside class="panel" aria-label="Quick reference">${panel}</aside></div>${more}</div>`;
   main.dataset.view = "search";
+  for (const r of list) {
+    const id = r.entry.id;
+    if (!bodies.has(id) && r.entry.preview) fetchBody(id).then(() => fillPreview(id), () => failPreview(id));
+  }
+}
+
+// Puts a result's program in place of its placeholder, if the result is still on screen.
+function fillPreview(id) {
+  if (!current || main.dataset.view !== "search") return;
+  const fig = main.querySelector(`.result[data-id="${id}"] .code.is-loading`);
+  const r = current.res.results.find((x) => x.entry.id === id);
+  if (!fig || !r) return;
+  const block = previewBlock(bodies.get(id).blocks);
+  fig.outerHTML = codeBlock(block, { isHit: matcherFor(index, r, current.res.words), data, compact: true, fresh: !reduceMotion });
+}
+
+function failPreview(id) {
+  const fig = main.querySelector(`.result[data-id="${id}"] .code.is-loading`);
+  if (fig) fig.outerHTML = `<p class="result-error">The example didn't load. <a href="${href.entry(id)}">Open the answer</a> to try again.</p>`;
 }
 
 function emptyHtml(query) {
@@ -204,13 +245,25 @@ function acceptGhost() {
 function showEntry(id) {
   const e = lookup(id);
   if (!e) return notFound();
-  if (!(main.dataset.view === "entry" && main.dataset.id === id)) {
-    main.innerHTML = entryHtml(e, { lookup, data });
-    main.dataset.view = "entry";
-    main.dataset.id = id;
-    scrollTo(0, 0);
-  }
   document.title = `${e.title} - Snoogle`;
+  if (main.dataset.view === "entry" && main.dataset.id === id && !main.querySelector(".entry[aria-busy]")) return;
+  const body = bodies.get(id);
+  main.innerHTML = entryHtml(e, body ?? null, { lookup, data });
+  main.dataset.view = "entry";
+  main.dataset.id = id;
+  scrollTo(0, 0);
+  if (body) return;
+  // The title and summary show at once; the rest follows when the body arrives.
+  const stillHere = () => main.dataset.view === "entry" && main.dataset.id === id;
+  fetchBody(id).then(
+    (b) => {
+      if (stillHere()) main.innerHTML = entryHtml(e, b, { lookup, data });
+    },
+    (err) => {
+      if (stillHere())
+        main.querySelector(".entry-body")?.insertAdjacentHTML("beforeend", `<p class="result-error">The rest of this answer didn't load (${esc(err.message)}). <a href="${href.entry(id)}">Reload it</a>.</p>`);
+    },
+  );
 }
 
 function showTopic(id) {
@@ -332,6 +385,14 @@ document.addEventListener("click", async (ev) => {
   }
   go(link.getAttribute("href"));
 });
+
+// An answer someone points at is probably the next one they open: start fetching it.
+for (const type of ["pointerover", "focusin"]) {
+  document.addEventListener(type, (ev) => {
+    const link = ev.target.closest?.("a[data-entry]");
+    if (link && index && lookup(link.dataset.entry)) fetchBody(link.dataset.entry).catch(() => {});
+  });
+}
 
 window.addEventListener("popstate", () => {
   clearTimeout(urlTimer);
