@@ -12,7 +12,7 @@ shown under it is what it printed.
 ## How it works
 
 - **Content** lives in `content/*.md`, one file per topic, in a small markdown format described in
-  [AUTHORING.md](AUTHORING.md). 415 answers in 18 topics, with 478 programs.
+  [AUTHORING.md](AUTHORING.md). 461 answers in 19 topics, with 526 programs.
 - **The build** (`tools/build.mjs`) parses the content, compiles and runs every Snail block with
   `snailc`, and writes `public/data/snoogle.json` plus a prerendered page for every answer
   (`public/e/<id>.html`) and topic (`public/t/<id>.html`), so each has its own address that works
