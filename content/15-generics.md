@@ -857,3 +857,38 @@ fn main()
 ```
 
 These methods come before those of `extend seq[T]` on stored items. A `str` is not a `[]T`: `"snail".middle()` is an error ("str has no method 'middle'"), so text-friendly methods belong in `extend seq[T]`.
+
+## Use a generic function as a value
+id: generic-function-value
+ask: pass a generic function | generic function pointer | generic callback | sort with a generic comparison | spawn a generic function | instantiate a generic function | describe[int]
+tags: generics, generic, function value, sort, spawn, type argument, fn, lambda
+see: generic-function, lambda, sort-list, threads, keep-callback
+level: advanced
+
+A generic function becomes a function value once its type arguments are known: write them, as `describe[int]`, or let them come from where it goes, as `xs.sort(less)` does with `fn less[T](a: T, b: T) -> bool`. `spawn(run_job[Job], &job)` starts that one copy on a thread.
+
+```snail
+struct Job
+    n: int
+
+fn less[T](a: T, b: T) -> bool
+    return a < b
+
+fn describe[T](x: T)
+    print("a value: {x}")
+
+fn double_it[T](job: *T)
+    job.n *= 2
+
+fn main()
+    var sizes = [30, 10, 20]
+    sizes.sort(less)                          # T is int, from the list
+    for s in sizes: write("{s} ")
+    print("")
+    let show = describe[str]                  # a function value of type fn(str)
+    show("lettuce")
+    var job = Job(21)
+    let t = spawn(double_it[Job], &job)
+    join(t)
+    print(job.n)
+```

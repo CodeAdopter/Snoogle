@@ -1201,3 +1201,39 @@ fn main()
 ```
 
 The font here is one that comes with lib/engine; `embed("assets/font.ttf")` loads one of your own from beside the program. The UI also lays boxes out in rows and columns, and draws rounded boxes, shadows, gradients and health bars.
+
+## Step a game at a fixed rate
+id: fixed-timestep
+ask: fixed timestep | fixed time step | physics at 60 hz | frame rate independent physics | deterministic simulation | interpolate rendering | slow motion | pause the simulation | game loop with fixed update
+tags: engine, Clock, step, step_dt, alpha, fixed, timestep, physics, interpolate, slow motion, pause, App
+see: game-window, smooth-motion, engine-sound, game-states
+level: advanced
+
+lib/engine's `app.clock` runs the simulation in equal steps, 60 a second, however long frames take: `while app.clock.step()` runs as many steps as the time since the last frame covers, each `app.clock.step_dt` seconds long. Draw between the last two steps with `app.clock.alpha`, so motion stays smooth on a 144 Hz screen.
+
+```snail lib=engine args="--frames 30 --hidden"
+use engine
+
+fn main()
+    var app: App
+    app.open("Fixed steps", 640, 360)
+    var x: f64 = 0.0
+    var before: f64 = 0.0
+    var steps = 0
+    var drawn: f64 = 0.0
+    while app.frame()
+        while app.clock.step()                       # 0, 1 or more steps this frame
+            before = x
+            x += 120.0 * app.clock.step_dt           # the same distance every step
+            steps += 1
+        drawn = before + (x - before) * app.clock.alpha     # between the last two steps
+        if app.input.pressed(P): app.clock.toggle_pause()
+        sleep_ms(10)            # stands in for drawing: a hidden window does not wait for the screen
+    app.close()
+    print("steps of {app.clock.step_dt * 1000.0:.2} ms; ran some: {steps > 0}")
+    print("drawn position within one step of the simulation: {x - drawn <= 120.0 * app.clock.step_dt + 0.001}")
+```
+
+- The same inputs give the same game on every computer, which replays, networked games and tests rely on.
+- `toggle_pause()`, `step_once()` (one step while paused) and `toggle_slow_motion()` are there for debugging; `scale` sets the speed.
+- lib/game's `win.dt` is the plain alternative: one update per frame, multiplied by the frame's length (see [Open a window](#game-window)).
