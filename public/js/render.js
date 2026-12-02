@@ -370,9 +370,24 @@ ${areas.map((a) => `<section class="ref-area" id="area-${slug(a.name)}"><h2 clas
 </article>`;
 }
 
-// The topic list on the home page.
+// The first steps, in order, for someone who has never used Snail.
+const FIRST_STEPS = [
+  ["install-snail", "Install Snail"],
+  ["hello-world", "Hello, world"],
+  ["new-project", "New project"],
+  ["toml-layout", "snail.toml"],
+];
+
+// The first steps and the topic list on the home page.
 export function topicsHtml(data) {
-  return `<nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse ${data.entries.length} answers by topic</p><ul>${data.categories
+  const ids = new Set(data.entries.map((e) => e.id));
+  const steps = FIRST_STEPS.filter(([id]) => ids.has(id));
+  const start = steps.length
+    ? `<nav class="home-start" aria-label="New to Snail"><span class="home-start-label">New to Snail?</span><ol>${steps
+        .map(([id, label], i) => `<li><a href="${href.entry(id)}" data-entry="${id}"><span class="home-start-n">${i + 1}</span>${esc(label)}</a></li>`)
+        .join("")}</ol></nav>`
+    : "";
+  return `${start}<nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse ${data.entries.length} answers by topic</p><ul>${data.categories
     .map((c) => `<li><a href="${href.topic(c.id)}" data-topic="${esc(c.id)}"><span>${esc(c.label)}</span><span class="n">${c.count}</span></a></li>`)
     .join("")}</ul><p class="home-topics-more"><a href="/builtins" data-builtins>Every builtin, A to Z, each with a program that uses it</a></p></nav>`;
 }

@@ -530,6 +530,58 @@ mark {
   background: var(--moss-soft);
   text-decoration: none;
 }
+.home-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  margin: 34px auto 0;
+  font-size: 14.5px;
+}
+.home-start-label {
+  color: var(--ink-3);
+}
+.home-start ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-start li {
+  display: flex;
+  align-items: center;
+}
+.home-start a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg-raise);
+  color: var(--ink);
+  font-weight: 500;
+}
+.home-start a:hover {
+  border-color: var(--moss);
+  color: var(--moss);
+  text-decoration: none;
+}
+.home-start-n {
+  display: inline-grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--moss-soft);
+  color: var(--moss);
+  font-size: 12px;
+  font-weight: 700;
+}
 .home-topics-more {
   margin: 18px 0 0;
   text-align: center;
