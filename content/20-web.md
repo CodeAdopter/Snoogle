@@ -17,13 +17,7 @@ level: intermediate
 
 ### The program it writes
 
-```html file=public/index.html
-<h1>mysite</h1>
-<p id="greeting"></p>
-<script src="app.js"></script>
-```
-
-```snail file=main.snail lib=web check
+```snail lib=web check
 use web
 
 struct Site
@@ -43,9 +37,10 @@ fn hello(c: *Ctx[Site])
 fn main()
     var app = web_app[Site](setup)
     app.get("/api/hello", hello)
-    app.files("/", embed_dir("public"))
     app.run()                                 # serves until Ctrl+C
 ```
+
+The one `snailc init --web` writes also serves its `public` folder of pages with one more line, `app.files("/", embed_dir("public"))` (see [Serve a website's files](#web-files)).
 
 - `Site` holds what every request shares: counters, a cache, a database. `run` calls `setup` once, after reading the [settings](#app-settings), to fill it in; a `setup` that gives false stops the program.
 - Each handler is given a `*Ctx[Site]`: the request, the answer it fills in, and the shared `Site` as `c.app`.
