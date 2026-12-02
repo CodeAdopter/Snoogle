@@ -1237,3 +1237,63 @@ fn main()
 - The same inputs give the same game on every computer, which replays, networked games and tests rely on.
 - `toggle_pause()`, `step_once()` (one step while paused) and `toggle_slow_motion()` are there for debugging; `scale` sets the speed.
 - lib/game's `win.dt` is the plain alternative: one update per frame, multiplied by the frame's length (see [Open a window](#game-window)).
+
+## Orbit or fly the camera in 3D
+id: camera-controls
+ask: orbit camera | fly camera | free camera | rotate the camera around an object | mouse look | first person camera | camera controller | editor camera | wasd camera 3d
+tags: engine, camera, Camera, OrbitControl, FlyControl, orbit, fly, look_at, mouse, 3d, view
+see: engine-3d, vec3-quat-mat4, mouse-ray, game-camera
+level: advanced
+
+lib/engine has two ready camera controls. `OrbitControl` circles a point: dragging turns around it and the wheel moves closer or further. `FlyControl` moves freely, steered by the mouse, with W A S D. Each frame, `control.update(&camera, &app.input)` moves the `Camera`.
+
+```snail lib=engine args="--frames 30 --hidden"
+use engine
+
+fn main()
+    var app: App
+    app.open("Look around", 960, 540)
+    var camera: Camera
+    camera.init()
+    var orbit: OrbitControl
+    orbit.init(Vec3(0.0, 0.0, 0.0), 10.0)           # around the origin, 10 away
+    var flying = false
+    var fly: FlyControl
+    while app.frame()
+        if app.input.pressed(Tab)                     # Tab switches between the two
+            flying = not flying
+            if flying: fly.init(&camera)
+        if flying: fly.update(&camera, &app.input, app.clock.dt as f32)
+        else: orbit.update(&camera, &app.input)
+    app.close()
+    let p = camera.position
+    print("camera {(p - orbit.target).length:.1} from the target, looking at it: {camera.forward().dot((orbit.target - p).normalized()) > 0.99}")
+```
+
+`camera.view()` and `camera.projection(aspect)` give the matrices to draw with, `camera.ray_through(x, y, w, h)` [a ray from the mouse](#mouse-ray), and `camera.screen_point(p, w, h)` where a world point lands on the screen.
+
+## Skip what the camera cannot see
+id: frustum-culling
+ask: frustum culling | is this on screen in 3d | cull objects | visible objects | bounding box | aabb | bounding sphere | camera frustum | draw only what is visible
+tags: math, Frustum, Aabb, sees_sphere, sees_box, culling, bounds, camera, 3d, Mat4
+see: vec3-quat-mat4, camera-controls, mouse-ray, spatial-grid
+level: advanced
+
+A `Frustum` set from the camera's view-projection matrix says whether a sphere or a box can be seen: `frustum.sees_sphere(center, radius)` and `frustum.sees_box(aabb)`. Skipping what it cannot see saves drawing it.
+
+```snail lib=math
+use math
+
+fn main()
+    let view = Mat4.look_at(Vec3(0.0, 0.0, 10.0), Vec3(0.0, 0.0, 0.0), Vec3(0.0, 1.0, 0.0))
+    let projection = Mat4.perspective(radians(60.0), 16.0 / 9.0, 0.1, 100.0)
+    var frustum: Frustum
+    frustum.set(projection * view)
+    print("ahead: {frustum.sees_sphere(Vec3(0.0, 0.0, 0.0), 1.0)}")
+    print("behind the camera: {frustum.sees_sphere(Vec3(0.0, 0.0, 20.0), 1.0)}")
+    print("far off to the side: {frustum.sees_sphere(Vec3(50.0, 0.0, 0.0), 1.0)}")
+    let crate = Aabb.around(Vec3(2.0, 0.0, 0.0), Vec3(0.5, 0.5, 0.5))
+    print("the crate: {frustum.sees_box(crate)}, holds its center: {crate.contains(crate.center())}")
+```
+
+An `Aabb` turned with its object, `box.transformed(model)`, still bounds it; `grow(p)` and `union(o)` build one around many points or boxes.

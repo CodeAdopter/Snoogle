@@ -12,8 +12,8 @@ shown under it is what it printed.
 ## How it works
 
 - **Content** lives in `content/`, one file per topic, or a folder per topic once a file gets long,
-  in a small markdown format described in [AUTHORING.md](AUTHORING.md). 504 answers in 20 topics,
-  with 591 programs, and an example program for every builtin in
+  in a small markdown format described in [AUTHORING.md](AUTHORING.md). 506 answers in 20 topics,
+  with 593 programs, and an example program for every builtin in
   `content/reference/examples.md`.
 - **The build** (`tools/build.mjs`) parses the content, compiles and runs every Snail block with
   `snailc`, and writes:
