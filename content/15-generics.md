@@ -862,7 +862,7 @@ These methods come before those of `extend seq[T]` on stored items. A `str` is n
 id: generic-function-value
 ask: pass a generic function | generic function pointer | generic callback | sort with a generic comparison | spawn a generic function | instantiate a generic function | describe[int]
 tags: generics, generic, function value, sort, spawn, type argument, fn, lambda
-see: generic-function, lambda, sort-list, threads, keep-callback
+see: generics, explicit-type-arguments, lambda, sort-list, threads, keep-callback
 level: advanced
 
 A generic function becomes a function value once its type arguments are known: write them, as `describe[int]`, or let them come from where it goes, as `xs.sort(less)` does with `fn less[T](a: T, b: T) -> bool`. `spawn(run_job[Job], &job)` starts that one copy on a thread.
