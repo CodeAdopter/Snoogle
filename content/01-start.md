@@ -250,7 +250,7 @@ Here `let` made `total` unchangeable, so the fix is `var total = 10`, and `*` ne
 ## The main function
 id: main-function
 ask: main function | entry point | where does the program start | program structure | fn main | structure of a snail program | main with arguments | main return value | argv argc
-tags: main, fn, entry, structure, program, arg, arg_count, exit code, int
+tags: main, fn, entry, structure, program, args, arg, arg_count, exit code, int
 see: hello-world, define-function, exit-code, command-line-args
 
 Every program has one `fn main()`, where it starts. Other functions, types and constants can be declared before or after it, in any order.
@@ -266,14 +266,14 @@ fn greet(name: str)
 const Speed = 5
 ```
 
-`main` takes no parameters: the command line comes from `arg(i)` and `arg_count()`, where `arg(0)` is the program itself. Declared `fn main() -> int`, it returns the exit code.
+`main` takes no parameters, or the command line's arguments after the program's name: `fn main(args: []str)`. Declared `-> int`, it returns the exit code.
 
 ```snail args="Shelly"
-fn main() -> int
-    if arg_count() < 2
+fn main(args: []str) -> int
+    if args.len == 0
         print("usage: greet <name>")
         return 2                      # the exit code
-    print("hello, {arg(1)}")
+    print("hello, {args[0]}")
     return 0
 ```
 
