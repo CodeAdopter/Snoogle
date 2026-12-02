@@ -1357,7 +1357,7 @@ fn main()
 
 ## Write an empty list: []
 id: empty-list-literal
-ask: empty list literal | pass an empty list | return an empty list | [] | empty array argument | default to an empty list | new empty list | or [] | no items
+ask: empty list literal | pass an empty list | return an empty list | [] | empty array argument | default to an empty list | new empty list | list_dir(path) or [] | fallback to an empty list | no items
 tags: [], empty, list, literal, return, or
 since: 0.1.4
 see: make-list, return-list, empty-list-check, optional-or
