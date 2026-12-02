@@ -74,7 +74,8 @@ function statusChip(block, data) {
 // the text that replaces it.
 export function codeBlock(block, { isHit, data, compact = false, loading = false, fresh = false } = {}) {
   const file = block.file ?? (block.lang === "snail" ? "main.snail" : block.lang === "toml" ? "snail.toml" : block.lang === "shell" ? "terminal" : "output");
-  const args = block.args?.length ? block.args.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" ") : "";
+  // After --, even words that look like snailc's options (--port 9001) are the program's.
+  const args = block.args?.length ? (block.args.some((a) => a.startsWith("-")) ? "-- " : "") + block.args.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" ") : "";
   // A project's snail.toml names its libraries; a lone file says them on the command line.
   const target = block.file && block.project?.includes("snail.toml") ? "." : "main.snail";
   const libs = block.lib && target !== "." ? block.lib.split(",").map((l) => ` --lib ${l.trim()}`).join("") : "";

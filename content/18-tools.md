@@ -1,7 +1,7 @@
 ---
 id: tools
 label: Tools & editor
-order: 17
+order: 18
 blurb: snailc's commands beyond build and run: new projects, hot reload, the language server, library docs, size and crash reports.
 icon: tool
 ---

@@ -1,7 +1,7 @@
 ---
 id: examples
 label: Example programs
-order: 19
+order: 20
 blurb: Whole programs that teach Snail step by step, from FizzBuzz to a regex engine.
 icon: book
 ---

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write a TCP server - Snoogle</title>
+<meta name="description" content="TcpServer(port: 9000, handler: f) listens for connections and calls f(c, data) with the bytes a connection has sent and the handler has not used yet. The handler answers with c.send, and returns how many bytes it used: a message that has not fully arrived waits, as 0 used, until more come.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/index.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="tcp-server" tabindex="-1"><!--VIEW--><article class="entry" data-id="tcp-server">
+
+<div class="crumb"><a href="/t/web" data-topic="web">Web apps &amp; servers</a></div>
+<h1 class="entry-title">Write a TCP server</h1>
+<div class="entry-body"><p><code>TcpServer(port: 9000, handler: f)</code> listens for connections and calls <code>f(c, data)</code> with the bytes a connection has sent and the handler has not used yet. The handler answers with <code>c.send</code>, and returns how many bytes it used: a message that has not fully arrived waits, as 0 used, until more come.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" tabindex="0" data-tip="Compiled and run with snailc 0.1.6 (windows x86-64) when this page was built. The output below is what it printed."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">net</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># Answers each line with the line in capitals. A line without its end yet waits for more.</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">shout</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-Ty">TcpConn</span><span class="t-p">,</span> <span class="t-id">data</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">u8</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">i64</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">used</span><span class="t-op">:</span> <span class="t-ty">i64</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">data</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">data</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">!=</span> <span class="t-chr">'\n'</span><span class="t-op">:</span> <span class="t-kw">continue</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">loud</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">u8</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">ch</span> <span class="t-kw">in</span> <span class="t-id">data</span><span class="t-p">[</span><span class="t-id">used</span><span class="t-op">..</span><span class="t-id">i</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-id">loud</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-id">ch</span> <span class="t-op">&gt;=</span> <span class="t-chr">'a'</span> <span class="t-kw">and</span> <span class="t-id">ch</span> <span class="t-op">&lt;=</span> <span class="t-chr">'z'</span> <span class="t-op">?</span> <span class="t-id">ch</span> <span class="t-op">-</span> <span class="t-num">32</span> <span class="t-op">:</span> <span class="t-id">ch</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">loud</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-chr">'\n'</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">c</span><span class="t-p">.</span><span class="t-call">send</span><span class="t-p">(</span><span class="t-ty">str</span><span class="t-p">(</span><span class="t-id">loud</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">loud</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">used</span> <span class="t-op">=</span> <span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">used</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">server</span> <span class="t-op">=</span> <span class="t-Ty">TcpServer</span><span class="t-p">(</span><span class="t-id">port</span><span class="t-op">:</span> <span class="t-num">0</span><span class="t-p">,</span> <span class="t-id">handler</span><span class="t-op">:</span> <span class="t-id">shout</span><span class="t-p">)</span>     <span class="t-com"># 0: any free port</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-kw">not</span> <span class="t-id">server</span><span class="t-p">.</span><span class="t-call">start</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;cannot listen: </span><span class="t-interp">{</span><span class="t-ty">str</span><span class="t-p">(</span><span class="t-id">server</span><span class="t-p">.</span><span class="t-mem">error</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">exit</span><span class="t-p">(</span><span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">port</span> <span class="t-op">=</span> <span class="t-id">server</span><span class="t-p">.</span><span class="t-call">bound_port</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">conn</span> <span class="t-op">=</span> <span class="t-call">net_connect</span><span class="t-p">(</span><span class="t-str">&quot;127.0.0.1&quot;</span><span class="t-p">,</span> <span class="t-id">port</span><span class="t-p">)</span> <span class="t-kw">or</span> <span class="t-bi">panic</span><span class="t-p">(</span><span class="t-str">&quot;cannot connect&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">conn</span><span class="t-p">.</span><span class="t-call">send</span><span class="t-p">(</span><span class="t-str">&quot;hello</span><span class="t-esc">\n</span><span class="t-str">slow and steady</span><span class="t-esc">\n</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">conn</span><span class="t-p">.</span><span class="t-call">finish_sending</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">reply</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-id">conn</span><span class="t-p">.</span><span class="t-call">read_all</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">reply</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">write</span><span class="t-p">(</span><span class="t-ty">str</span><span class="t-p">(</span><span class="t-id">reply</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">conn</span><span class="t-p">.</span><span class="t-call">close</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">reply</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">server</span><span class="t-p">.</span><span class="t-call">stop</span><span class="t-p">(</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code tabindex="0" data-tip="--lib mounts a library for a lone file. In a project, name it in snail.toml instead: libs = [&quot;net&quot;]">snailc run main.snail --lib net</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>HELLO
+SLOW AND STEADY</pre></div></figure>
+<ul><li>The handler runs on the server&#39;s threads, several connections at once; <code>c.data</code> holds the program&#39;s own state for a connection, and <code>opened</code> and <code>closed</code> handlers run as each one opens and closes.</li><li>A connection whose unused bytes reach <code>max_input</code> is closed, and so is one that sends and receives nothing for <code>idle_ms</code> milliseconds.</li><li>To run until Ctrl+C, start the server under a <code>Host</code>, as <code>snailc init --net</code> writes, and call <code>host.wait()</code>.</li></ul></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/tcp-client" data-entry="tcp-client">Connect to a server over TCP</a><span>net_connect(host, port) opens a connection, or gives none when it cannot. On the NetStream it gives, send(text) sends, recv(buffer) reads what has arrived, read_all(&amp;list) reads until the other side closes, and close() ends it.</span></li><li><a href="/e/web-app" data-entry="web-app">Make a web app</a><span>snailc init --web mysite writes a web app that runs at once: cd mysite, snailc run, and open http://127.0.0.1:8080. Its snail.toml mounts the library with libs = [&quot;web&quot;], and main.snail makes the app with web_app, adds a route for each address, and calls run.</span></li><li><a href="/e/background-service" data-entry="background-service">Run a background service</a><span>service_app[S](setup) is the host of a web app without the web server: settings, logging, a clean stop on Ctrl+C or SIGTERM, and tasks. app.every(ms, task) runs a task on a thread of its own every ms milliseconds; app.background(task) runs one once, until it returns.</span></li></ul></section>
+<section class="entry-more"><h2>More in Web apps &amp; servers</h2><ul class="link-list"><li><a href="/e/web-routes" data-entry="web-routes">Route requests to handlers</a><span>app.get(&quot;/snails/:id&quot;, handler) sends a GET for that path to handler; post, put, delete and patch take the other methods. :id takes one segment of the path and *rest everything after it; the handler reads them with c.param(&quot;id&quot;) or c.param_int(&quot;id&quot;), and the query string with c.query(&quot;name&quot;).</span></li><li><a href="/e/web-json-api" data-entry="web-json-api">Make a JSON API</a><span>c.body[Item]() reads the request&#39;s JSON into an Item, field by field, and c.json(x) answers with any struct, list or value as JSON. A body that is not the JSON wanted has been answered 400, with what was wrong, by the time the optional comes back empty.</span></li><li><a href="/e/web-files" data-entry="web-files">Serve a website&#39;s files</a><span>app.files(&quot;/&quot;, embed_dir(&quot;public&quot;)) serves every file under the public folder, which embed_dir builds into the program, so the program is the whole site: one file to copy to a server. A path ending in / serves its index.html, and /about serves about.html.</span></li><li><a href="/e/app-settings" data-entry="app-settings">Read settings from app.toml, flags and the environment</a><span>setup is given the settings as cfg. cfg.int(&quot;port&quot;, 8080), cfg.text(...) and cfg.boolean(...) look for each key as a flag (--port 9001), then an environment variable (MYSITE_PORT=9001, the program&#39;s name and the key in capitals), then the app.toml beside the program, and last the default given.</span></li><li><a href="/e/web-deploy" data-entry="web-deploy">Put a web app online</a><span>Build it with snailc build -c release and copy the one executable to the server: files under public/ are inside it. Let it listen on every address with --address 0.0.0.0 (or address in app.toml), and put a server with HTTPS in front of it, since Snail serves plain HTTP for now.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=tcp+server" data-search="tcp server">tcp server</a>, <a href="/?q=socket+server" data-search="socket server">socket server</a>, <a href="/?q=listen+on+a+port" data-search="listen on a port">listen on a port</a>, <a href="/?q=accept+connections" data-search="accept connections">accept connections</a>, <a href="/?q=network+server" data-search="network server">network server</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>
