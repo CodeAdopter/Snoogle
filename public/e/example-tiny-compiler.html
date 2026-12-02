@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tiny compiler and virtual machine - Snoogle</title>
+<meta name="description" content="A lexer, a parser and a stack machine for a calculator language. Along the way it uses enums, recursive methods and error messages with a ^.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-tiny-compiler" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-tiny-compiler">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">advanced</span></div>
+<h1 class="entry-title">A tiny compiler and virtual machine</h1>
+<div class="entry-body"><p>A lexer, a parser and a stack machine for a calculator language. Along the way it uses enums, recursive methods and error messages with a <code>^</code>.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># A tiny compiler and virtual machine</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Snail itself is a compiler: it reads text and turns it into instructions</span>
+</span><span class="ln"><span class="t-com"># a machine can run. This example builds a very small one for a calculator</span>
+</span><span class="ln"><span class="t-com"># language with variables:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     let width = 7</span>
+</span><span class="ln"><span class="t-com">#     let area = width * (3 + 2)</span>
+</span><span class="ln"><span class="t-com">#     print area - 1</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># It works in three stages, like real compilers:</span>
+</span><span class="ln"><span class="t-com">#   1. The lexer cuts a line into tokens: `let`, `width`, `=`, `7`.</span>
+</span><span class="ln"><span class="t-com">#   2. The parser reads the tokens following the grammar below, and as it</span>
+</span><span class="ln"><span class="t-com">#      recognizes each part it writes instructions for a &quot;stack machine&quot;.</span>
+</span><span class="ln"><span class="t-com">#   3. The virtual machine runs those instructions. It keeps a stack of</span>
+</span><span class="ln"><span class="t-com">#      numbers: `Push 3` puts 3 on top, `Add` takes the top two numbers off</span>
+</span><span class="ln"><span class="t-com">#      and puts their sum back.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     (3 + 2) * 4   becomes   Push 3, Push 2, Add, Push 4, Multiply</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Mistakes are reported with a ^ under the place where things went wrong.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - enums for token kinds and instructions, printed by name</span>
+</span><span class="ln"><span class="t-com">#   - structs with methods that call each other recursively (the parser)</span>
+</span><span class="ln"><span class="t-com">#   - `match` on an enum to run each instruction</span>
+</span><span class="ln"><span class="t-com">#   - default parameters: `emit(Add)` and `emit(Push, 3)`</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">Program</span> <span class="t-op">=</span> <span class="t-p">[</span>
+</span><span class="ln">    <span class="t-str">&quot;let width = 7&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;let height = 3 + 2&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;let area = width * height&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;print area&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;print (area - 5) / 2&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;print 2 ^ 3 ^ 2&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;print -width * -(height - 10)&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;let shells = 12 % 5&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;print shells * 1000 + area&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;print lettuce + 1&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;print (1 + 2&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;let = 5&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;print 10 / (width - 7)&quot;</span><span class="t-p">,</span>
+</span><span class="ln"><span class="t-p">]</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># ---- Stage 1: the lexer --------------------------------------------------------</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">enum</span> <span class="t-Ty">Kind</span><span class="t-op">:</span> <span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-Ty">Number</span>
+</span><span class="ln">    <span class="t-Ty">Name</span>
+</span><span class="ln">    <span class="t-Ty">Let</span>
+</span><span class="ln">    <span class="t-Ty">Print</span>
+</span><span class="ln">    <span class="t-Ty">Plus</span>
+</span><span class="ln">    <span class="t-Ty">Minus</span>
+</span><span class="ln">    <span class="t-Ty">Star</span>
+</span><span class="ln">    <span class="t-Ty">Slash</span>
+</span><span class="ln">    <span class="t-Ty">Percent</span>
+</span><span class="ln">    <span class="t-Ty">Caret</span>
+</span><span class="ln">    <span class="t-Ty">Open</span>
+</span><span class="ln">    <span class="t-Ty">Close</span>
+</span><span class="ln">    <span class="t-Ty">Equals</span>
+</span><span class="ln">    <span class="t-Ty">End</span>
+</span><span class="ln">    <span class="t-Ty">Unknown</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Token</span>
+</span><span class="ln">    <span class="t-id">kind</span><span class="t-op">:</span> <span class="t-Ty">Kind</span>
+</span><span class="ln">    <span class="t-id">text</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">at</span><span class="t-op">:</span> <span class="t-ty">int</span>             <span class="t-com"># where it starts in the line, for error messages</span>
+</span><span class="ln">    <span class="t-id">value</span><span class="t-op">:</span> <span class="t-ty">i64</span>          <span class="t-com"># for numbers</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">is_digit</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-op">:</span> <span class="t-ty">u8</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">c</span> <span class="t-op">&gt;=</span> <span class="t-chr">'0'</span> <span class="t-kw">and</span> <span class="t-id">c</span> <span class="t-op">&lt;=</span> <span class="t-chr">'9'</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">is_letter</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-op">:</span> <span class="t-ty">u8</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-p">(</span><span class="t-id">c</span> <span class="t-op">&gt;=</span> <span class="t-chr">'a'</span> <span class="t-kw">and</span> <span class="t-id">c</span> <span class="t-op">&lt;=</span> <span class="t-chr">'z'</span><span class="t-p">)</span> <span class="t-kw">or</span> <span class="t-p">(</span><span class="t-id">c</span> <span class="t-op">&gt;=</span> <span class="t-chr">'A'</span> <span class="t-kw">and</span> <span class="t-id">c</span> <span class="t-op">&lt;=</span> <span class="t-chr">'Z'</span><span class="t-p">)</span> <span class="t-kw">or</span> <span class="t-id">c</span> <span class="t-op">==</span> <span class="t-chr">'_'</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Lexer</span>
+</span><span class="ln">    <span class="t-id">line</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">pos</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">next</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-Ty">Token</span>
+</span><span class="ln">        <span class="t-kw">while</span> <span class="t-id">pos</span> <span class="t-op">&lt;</span> <span class="t-id">line</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-kw">and</span> <span class="t-id">line</span><span class="t-p">[</span><span class="t-id">pos</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-chr">' '</span>
+</span><span class="ln">            <span class="t-id">pos</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">start</span> <span class="t-op">=</span> <span class="t-id">pos</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">pos</span> <span class="t-op">&gt;=</span> <span class="t-id">line</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">            <span class="t-kw">return</span> <span class="t-Ty">Token</span><span class="t-p">(</span><span class="t-Ty">End</span><span class="t-p">,</span> <span class="t-str">&quot;&quot;</span><span class="t-p">,</span> <span class="t-id">start</span><span class="t-p">,</span> <span class="t-num">0</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">c</span> <span class="t-op">=</span> <span class="t-id">line</span><span class="t-p">[</span><span class="t-id">pos</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-call">is_digit</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">var</span> <span class="t-id">value</span><span class="t-op">:</span> <span class="t-ty">i64</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">            <span class="t-kw">while</span> <span class="t-id">pos</span> <span class="t-op">&lt;</span> <span class="t-id">line</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-kw">and</span> <span class="t-call">is_digit</span><span class="t-p">(</span><span class="t-id">line</span><span class="t-p">[</span><span class="t-id">pos</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-id">value</span> <span class="t-op">=</span> <span class="t-id">value</span> <span class="t-op">*</span> <span class="t-num">10</span> <span class="t-op">+</span> <span class="t-p">(</span><span class="t-id">line</span><span class="t-p">[</span><span class="t-id">pos</span><span class="t-p">]</span> <span class="t-op">-</span> <span class="t-chr">'0'</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-id">pos</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-kw">return</span> <span class="t-Ty">Token</span><span class="t-p">(</span><span class="t-Ty">Number</span><span class="t-p">,</span> <span class="t-id">line</span><span class="t-p">[</span><span class="t-id">start</span><span class="t-op">..</span><span class="t-id">pos</span><span class="t-p">]</span><span class="t-p">,</span> <span class="t-id">start</span><span class="t-p">,</span> <span class="t-id">value</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-call">is_letter</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">while</span> <span class="t-id">pos</span> <span class="t-op">&lt;</span> <span class="t-id">line</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-kw">and</span> <span class="t-p">(</span><span class="t-call">is_letter</span><span class="t-p">(</span><span class="t-id">line</span><span class="t-p">[</span><span class="t-id">pos</span><span class="t-p">]</span><span class="t-p">)</span> <span class="t-kw">or</span> <span class="t-call">is_digit</span><span class="t-p">(</span><span class="t-id">line</span><span class="t-p">[</span><span class="t-id">pos</span><span class="t-p">]</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-id">pos</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-kw">let</span> <span class="t-id">word</span> <span class="t-op">=</span> <span class="t-id">line</span><span class="t-p">[</span><span class="t-id">start</span><span class="t-op">..</span><span class="t-id">pos</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-kw">var</span> <span class="t-id">kind</span> <span class="t-op">=</span> <span class="t-Ty">Name</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">word</span> <span class="t-op">==</span> <span class="t-str">&quot;let&quot;</span>
+</span><span class="ln">                <span class="t-id">kind</span> <span class="t-op">=</span> <span class="t-Ty">Let</span>
+</span><span class="ln">            <span class="t-kw">elif</span> <span class="t-id">word</span> <span class="t-op">==</span> <span class="t-str">&quot;print&quot;</span>
+</span><span class="ln">                <span class="t-id">kind</span> <span class="t-op">=</span> <span class="t-Ty">Print</span>
+</span><span class="ln">            <span class="t-kw">return</span> <span class="t-Ty">Token</span><span class="t-p">(</span><span class="t-id">kind</span><span class="t-p">,</span> <span class="t-id">word</span><span class="t-p">,</span> <span class="t-id">start</span><span class="t-p">,</span> <span class="t-num">0</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">        <span class="t-id">pos</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">kind</span> <span class="t-op">=</span> <span class="t-kw">match</span> <span class="t-id">c</span>
+</span><span class="ln">            <span class="t-chr">'+'</span><span class="t-op">:</span> <span class="t-Ty">Plus</span>
+</span><span class="ln">            <span class="t-chr">'-'</span><span class="t-op">:</span> <span class="t-Ty">Minus</span>
+</span><span class="ln">            <span class="t-chr">'*'</span><span class="t-op">:</span> <span class="t-Ty">Star</span>
+</span><span class="ln">            <span class="t-chr">'/'</span><span class="t-op">:</span> <span class="t-Ty">Slash</span>
+</span><span class="ln">            <span class="t-chr">'%'</span><span class="t-op">:</span> <span class="t-Ty">Percent</span>
+</span><span class="ln">            <span class="t-chr">'^'</span><span class="t-op">:</span> <span class="t-Ty">Caret</span>
+</span><span class="ln">            <span class="t-chr">'('</span><span class="t-op">:</span> <span class="t-Ty">Open</span>
+</span><span class="ln">            <span class="t-chr">')'</span><span class="t-op">:</span> <span class="t-Ty">Close</span>
+</span><span class="ln">            <span class="t-chr">'='</span><span class="t-op">:</span> <span class="t-Ty">Equals</span>
+</span><span class="ln">            <span class="t-kw">else</span><span class="t-op">:</span> <span class="t-Ty">Unknown</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-Ty">Token</span><span class="t-p">(</span><span class="t-id">kind</span><span class="t-p">,</span> <span class="t-id">line</span><span class="t-p">[</span><span class="t-id">start</span><span class="t-op">..</span><span class="t-id">pos</span><span class="t-p">]</span><span class="t-p">,</span> <span class="t-id">start</span><span class="t-p">,</span> <span class="t-num">0</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># ---- The instructions ----------------------------------------------------------</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">enum</span> <span class="t-Ty">Op</span><span class="t-op">:</span> <span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-Ty">Push</span>            <span class="t-com"># push the number `arg`</span>
+</span><span class="ln">    <span class="t-Ty">Load</span>            <span class="t-com"># push the value of variable number `arg`</span>
+</span><span class="ln">    <span class="t-Ty">Store</span>           <span class="t-com"># pop the top into variable number `arg`</span>
+</span><span class="ln">    <span class="t-Ty">Add</span>
+</span><span class="ln">    <span class="t-Ty">Subtract</span>
+</span><span class="ln">    <span class="t-Ty">Multiply</span>
+</span><span class="ln">    <span class="t-Ty">Divide</span>
+</span><span class="ln">    <span class="t-Ty">Remainder</span>
+</span><span class="ln">    <span class="t-Ty">Power</span>
+</span><span class="ln">    <span class="t-Ty">Negate</span>
+</span><span class="ln">    <span class="t-Ty">Print</span>           <span class="t-com"># pop the top and print it</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Instruction</span>
+</span><span class="ln">    <span class="t-id">op</span><span class="t-op">:</span> <span class="t-Ty">Op</span>
+</span><span class="ln">    <span class="t-id">arg</span><span class="t-op">:</span> <span class="t-ty">i64</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># The variables: their names, and their values while the program runs.</span>
+</span><span class="ln"><span class="t-kw">var</span> <span class="t-id">names</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">str</span>
+</span><span class="ln"><span class="t-kw">var</span> <span class="t-id">values</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">i64</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">find_variable</span><span class="t-p">(</span><span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span><span class="t-p">,</span> <span class="t-id">n</span> <span class="t-kw">in</span> <span class="t-id">names</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">n</span> <span class="t-op">==</span> <span class="t-id">name</span>
+</span><span class="ln">            <span class="t-kw">return</span> <span class="t-id">i</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-op">-</span><span class="t-num">1</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># ---- Stage 2: the parser, which writes the instructions -------------------------</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># The grammar, loosest first. Each rule is one method below.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#   statement  =  &quot;let&quot; name &quot;=&quot; sum   |   &quot;print&quot; sum</span>
+</span><span class="ln"><span class="t-com">#   sum        =  product  { (&quot;+&quot; | &quot;-&quot;) product }</span>
+</span><span class="ln"><span class="t-com">#   product    =  power    { (&quot;*&quot; | &quot;/&quot; | &quot;%&quot;) power }</span>
+</span><span class="ln"><span class="t-com">#   power      =  unary    [ &quot;^&quot; power ]      (right to left: 2^3^2 is 2^9)</span>
+</span><span class="ln"><span class="t-com">#   unary      =  &quot;-&quot; unary   |   atom</span>
+</span><span class="ln"><span class="t-com">#   atom       =  number   |   name   |   &quot;(&quot; sum &quot;)&quot;</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Because `sum` is made of `product`s, which are made of `power`s, the</span>
+</span><span class="ln"><span class="t-com"># grammar itself makes * happen before +. No precedence table needed.</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Compiler</span>
+</span><span class="ln">    <span class="t-id">lexer</span><span class="t-op">:</span> <span class="t-Ty">Lexer</span>
+</span><span class="ln">    <span class="t-id">token</span><span class="t-op">:</span> <span class="t-Ty">Token</span>            <span class="t-com"># the token we're looking at</span>
+</span><span class="ln">    <span class="t-id">code</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-Ty">Instruction</span>
+</span><span class="ln">    <span class="t-id">failed</span><span class="t-op">:</span> <span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-id">error</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">error_at</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">start</span><span class="t-p">(</span><span class="t-id">line</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">lexer</span> <span class="t-op">=</span> <span class="t-Ty">Lexer</span><span class="t-p">(</span><span class="t-id">line</span><span class="t-p">,</span> <span class="t-num">0</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">code</span><span class="t-p">.</span><span class="t-call">clear</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">failed</span> <span class="t-op">=</span> <span class="t-const">false</span>
+</span><span class="ln">        <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">token</span> <span class="t-op">=</span> <span class="t-id">lexer</span><span class="t-p">.</span><span class="t-call">next</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Only the first mistake is reported; later ones are usually echoes of it.</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">fail</span><span class="t-p">(</span><span class="t-id">message</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-kw">not</span> <span class="t-id">failed</span>
+</span><span class="ln">            <span class="t-id">failed</span> <span class="t-op">=</span> <span class="t-const">true</span>
+</span><span class="ln">            <span class="t-id">error</span> <span class="t-op">=</span> <span class="t-id">message</span>
+</span><span class="ln">            <span class="t-id">error_at</span> <span class="t-op">=</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">at</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">emit</span><span class="t-p">(</span><span class="t-id">op</span><span class="t-op">:</span> <span class="t-Ty">Op</span><span class="t-p">,</span> <span class="t-id">arg</span><span class="t-op">:</span> <span class="t-ty">i64</span> <span class="t-op">=</span> <span class="t-num">0</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">code</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-Ty">Instruction</span><span class="t-p">(</span><span class="t-id">op</span><span class="t-p">,</span> <span class="t-id">arg</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">statement</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">==</span> <span class="t-Ty">Let</span>
+</span><span class="ln">            <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">!=</span> <span class="t-Ty">Name</span>
+</span><span class="ln">                <span class="t-call">fail</span><span class="t-p">(</span><span class="t-str">&quot;expected a name for the variable&quot;</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-kw">return</span>
+</span><span class="ln">            <span class="t-kw">let</span> <span class="t-id">name</span> <span class="t-op">=</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">text</span>
+</span><span class="ln">            <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">!=</span> <span class="t-Ty">Equals</span>
+</span><span class="ln">                <span class="t-call">fail</span><span class="t-p">(</span><span class="t-str">&quot;expected '='&quot;</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-kw">return</span>
+</span><span class="ln">            <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">sum</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">var</span> <span class="t-id">slot</span> <span class="t-op">=</span> <span class="t-call">find_variable</span><span class="t-p">(</span><span class="t-id">name</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">slot</span> <span class="t-op">&lt;</span> <span class="t-num">0</span> <span class="t-kw">and</span> <span class="t-kw">not</span> <span class="t-id">failed</span>
+</span><span class="ln">                <span class="t-id">slot</span> <span class="t-op">=</span> <span class="t-id">names</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">                <span class="t-id">names</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-id">name</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-id">values</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-num">0</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">emit</span><span class="t-p">(</span><span class="t-Ty">Store</span><span class="t-p">,</span> <span class="t-id">slot</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">elif</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">==</span> <span class="t-Ty">Print</span>
+</span><span class="ln">            <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">sum</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">emit</span><span class="t-p">(</span><span class="t-Ty">Print</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">else</span>
+</span><span class="ln">            <span class="t-call">fail</span><span class="t-p">(</span><span class="t-str">&quot;a line starts with 'let' or 'print'&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">!=</span> <span class="t-Ty">End</span>
+</span><span class="ln">            <span class="t-call">fail</span><span class="t-p">(</span><span class="t-str">&quot;I didn't expect this here&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">sum</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-call">product</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">while</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">==</span> <span class="t-Ty">Plus</span> <span class="t-kw">or</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">==</span> <span class="t-Ty">Minus</span>
+</span><span class="ln">            <span class="t-kw">let</span> <span class="t-id">op</span> <span class="t-op">=</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">==</span> <span class="t-Ty">Plus</span> <span class="t-op">?</span> <span class="t-Ty">Add</span> <span class="t-op">:</span> <span class="t-Ty">Subtract</span>
+</span><span class="ln">            <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">product</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">emit</span><span class="t-p">(</span><span class="t-id">op</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">product</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-call">power</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">while</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">==</span> <span class="t-Ty">Star</span> <span class="t-kw">or</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">==</span> <span class="t-Ty">Slash</span> <span class="t-kw">or</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">==</span> <span class="t-Ty">Percent</span>
+</span><span class="ln">            <span class="t-kw">let</span> <span class="t-id">op</span> <span class="t-op">=</span> <span class="t-kw">match</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span>
+</span><span class="ln">                <span class="t-Ty">Star</span><span class="t-op">:</span> <span class="t-Ty">Multiply</span>
+</span><span class="ln">                <span class="t-Ty">Slash</span><span class="t-op">:</span> <span class="t-Ty">Divide</span>
+</span><span class="ln">                <span class="t-kw">else</span><span class="t-op">:</span> <span class="t-Ty">Remainder</span>
+</span><span class="ln">            <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">power</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">emit</span><span class="t-p">(</span><span class="t-id">op</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">power</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-call">unary</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">==</span> <span class="t-Ty">Caret</span>
+</span><span class="ln">            <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">power</span><span class="t-p">(</span><span class="t-p">)</span>             <span class="t-com"># calling itself makes ^ group right to left</span>
+</span><span class="ln">            <span class="t-call">emit</span><span class="t-p">(</span><span class="t-Ty">Power</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">unary</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">==</span> <span class="t-Ty">Minus</span>
+</span><span class="ln">            <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">unary</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">emit</span><span class="t-p">(</span><span class="t-Ty">Negate</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">else</span>
+</span><span class="ln">            <span class="t-call">atom</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">atom</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">match</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span>
+</span><span class="ln">            <span class="t-Ty">Number</span>
+</span><span class="ln">                <span class="t-call">emit</span><span class="t-p">(</span><span class="t-Ty">Push</span><span class="t-p">,</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">value</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-Ty">Name</span>
+</span><span class="ln">                <span class="t-kw">let</span> <span class="t-id">slot</span> <span class="t-op">=</span> <span class="t-call">find_variable</span><span class="t-p">(</span><span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">text</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-kw">if</span> <span class="t-id">slot</span> <span class="t-op">&lt;</span> <span class="t-num">0</span>
+</span><span class="ln">                    <span class="t-call">fail</span><span class="t-p">(</span><span class="t-str">&quot;I don't know this name&quot;</span><span class="t-p">)</span>
+</span><span class="ln">                    <span class="t-kw">return</span>
+</span><span class="ln">                <span class="t-call">emit</span><span class="t-p">(</span><span class="t-Ty">Load</span><span class="t-p">,</span> <span class="t-id">slot</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-Ty">Open</span>
+</span><span class="ln">                <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-call">sum</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-kw">if</span> <span class="t-id">token</span><span class="t-p">.</span><span class="t-mem">kind</span> <span class="t-op">!=</span> <span class="t-Ty">Close</span>
+</span><span class="ln">                    <span class="t-call">fail</span><span class="t-p">(</span><span class="t-str">&quot;expected ')'&quot;</span><span class="t-p">)</span>
+</span><span class="ln">                    <span class="t-kw">return</span>
+</span><span class="ln">                <span class="t-call">advance</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">else</span>
+</span><span class="ln">                <span class="t-call">fail</span><span class="t-p">(</span><span class="t-str">&quot;expected a number, a name or '('&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># ---- Stage 3: the virtual machine ------------------------------------------------</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">run</span><span class="t-p">(</span><span class="t-id">code</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-Ty">Instruction</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">stack</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-num">64</span><span class="t-p">]</span><span class="t-ty">i64</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">top</span> <span class="t-op">=</span> <span class="t-num">0</span>                 <span class="t-com"># how many numbers are on the stack</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">ins</span> <span class="t-kw">in</span> <span class="t-id">code</span>
+</span><span class="ln">        <span class="t-kw">match</span> <span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">op</span>
+</span><span class="ln">            <span class="t-Ty">Push</span>
+</span><span class="ln">                <span class="t-id">stack</span><span class="t-p">[</span><span class="t-id">top</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">arg</span>
+</span><span class="ln">                <span class="t-id">top</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-Ty">Load</span>
+</span><span class="ln">                <span class="t-id">stack</span><span class="t-p">[</span><span class="t-id">top</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">values</span><span class="t-p">[</span><span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">arg</span><span class="t-p">]</span>
+</span><span class="ln">                <span class="t-id">top</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-Ty">Store</span>
+</span><span class="ln">                <span class="t-id">top</span> <span class="t-op">-=</span> <span class="t-num">1</span>
+</span><span class="ln">                <span class="t-id">values</span><span class="t-p">[</span><span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">arg</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">stack</span><span class="t-p">[</span><span class="t-id">top</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-Ty">Negate</span>
+</span><span class="ln">                <span class="t-id">stack</span><span class="t-p">[</span><span class="t-id">top</span> <span class="t-op">-</span> <span class="t-num">1</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-op">-</span><span class="t-id">stack</span><span class="t-p">[</span><span class="t-id">top</span> <span class="t-op">-</span> <span class="t-num">1</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-Ty">Print</span>
+</span><span class="ln">                <span class="t-id">top</span> <span class="t-op">-=</span> <span class="t-num">1</span>
+</span><span class="ln">                <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;  </span><span class="t-interp">{</span><span class="t-id">stack</span><span class="t-p">[</span><span class="t-id">top</span><span class="t-p">]</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">else</span>
+</span><span class="ln">                <span class="t-com"># Every other instruction takes two numbers, a and b,</span>
+</span><span class="ln">                <span class="t-com"># and leaves one answer in their place.</span>
+</span><span class="ln">                <span class="t-id">top</span> <span class="t-op">-=</span> <span class="t-num">1</span>
+</span><span class="ln">                <span class="t-kw">let</span> <span class="t-id">a</span> <span class="t-op">=</span> <span class="t-id">stack</span><span class="t-p">[</span><span class="t-id">top</span> <span class="t-op">-</span> <span class="t-num">1</span><span class="t-p">]</span>
+</span><span class="ln">                <span class="t-kw">let</span> <span class="t-id">b</span> <span class="t-op">=</span> <span class="t-id">stack</span><span class="t-p">[</span><span class="t-id">top</span><span class="t-p">]</span>
+</span><span class="ln">                <span class="t-kw">var</span> <span class="t-id">answer</span><span class="t-op">:</span> <span class="t-ty">i64</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">                <span class="t-kw">match</span> <span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">op</span>
+</span><span class="ln">                    <span class="t-Ty">Add</span><span class="t-op">:</span> <span class="t-id">answer</span> <span class="t-op">=</span> <span class="t-id">a</span> <span class="t-op">+</span> <span class="t-id">b</span>
+</span><span class="ln">                    <span class="t-Ty">Subtract</span><span class="t-op">:</span> <span class="t-id">answer</span> <span class="t-op">=</span> <span class="t-id">a</span> <span class="t-op">-</span> <span class="t-id">b</span>
+</span><span class="ln">                    <span class="t-Ty">Multiply</span><span class="t-op">:</span> <span class="t-id">answer</span> <span class="t-op">=</span> <span class="t-id">a</span> <span class="t-op">*</span> <span class="t-id">b</span>
+</span><span class="ln">                    <span class="t-Ty">Divide</span><span class="t-p">,</span> <span class="t-Ty">Remainder</span>
+</span><span class="ln">                        <span class="t-kw">if</span> <span class="t-id">b</span> <span class="t-op">==</span> <span class="t-num">0</span>
+</span><span class="ln">                            <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;  runtime error: division by zero&quot;</span><span class="t-p">)</span>
+</span><span class="ln">                            <span class="t-kw">return</span> <span class="t-const">false</span>
+</span><span class="ln">                        <span class="t-id">answer</span> <span class="t-op">=</span> <span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">op</span> <span class="t-op">==</span> <span class="t-Ty">Divide</span> <span class="t-op">?</span> <span class="t-id">a</span> <span class="t-op">/</span> <span class="t-id">b</span> <span class="t-op">:</span> <span class="t-id">a</span> <span class="t-op">%</span> <span class="t-id">b</span>
+</span><span class="ln">                    <span class="t-kw">else</span>
+</span><span class="ln">                        <span class="t-id">answer</span> <span class="t-op">=</span> <span class="t-num">1</span>          <span class="t-com"># Power: a times itself b times</span>
+</span><span class="ln">                        <span class="t-kw">for</span> <span class="t-id">k</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">b</span>
+</span><span class="ln">                            <span class="t-id">answer</span> <span class="t-op">*=</span> <span class="t-id">a</span>
+</span><span class="ln">                <span class="t-id">stack</span><span class="t-p">[</span><span class="t-id">top</span> <span class="t-op">-</span> <span class="t-num">1</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">answer</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-const">true</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">show_code</span><span class="t-p">(</span><span class="t-id">code</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-Ty">Instruction</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span><span class="t-p">,</span> <span class="t-id">ins</span> <span class="t-kw">in</span> <span class="t-id">code</span>
+</span><span class="ln">        <span class="t-kw">match</span> <span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">op</span>
+</span><span class="ln">            <span class="t-Ty">Push</span><span class="t-op">:</span> <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;    </span><span class="t-interp">{</span><span class="t-id">i</span><span class="t-spec">:2</span><span class="t-interp">}</span><span class="t-str">  Push      </span><span class="t-interp">{</span><span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">arg</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-Ty">Load</span><span class="t-p">,</span> <span class="t-Ty">Store</span><span class="t-op">:</span> <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;    </span><span class="t-interp">{</span><span class="t-id">i</span><span class="t-spec">:2</span><span class="t-interp">}</span><span class="t-str">  </span><span class="t-interp">{</span><span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">op</span><span class="t-spec">:-9</span><span class="t-interp">}</span><span class="t-str"> </span><span class="t-interp">{</span><span class="t-id">names</span><span class="t-p">[</span><span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">arg</span><span class="t-p">]</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">else</span><span class="t-op">:</span> <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;    </span><span class="t-interp">{</span><span class="t-id">i</span><span class="t-spec">:2</span><span class="t-interp">}</span><span class="t-str">  </span><span class="t-interp">{</span><span class="t-id">ins</span><span class="t-p">.</span><span class="t-mem">op</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">compiler</span><span class="t-op">:</span> <span class="t-Ty">Compiler</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">line</span> <span class="t-kw">in</span> <span class="t-Ty">Program</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&gt; </span><span class="t-interp">{</span><span class="t-id">line</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">compiler</span><span class="t-p">.</span><span class="t-call">start</span><span class="t-p">(</span><span class="t-id">line</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">compiler</span><span class="t-p">.</span><span class="t-call">statement</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">compiler</span><span class="t-p">.</span><span class="t-mem">failed</span>
+</span><span class="ln">            <span class="t-com"># Point at the problem: 2 spaces for the &quot;&gt; &quot; in front of the line.</span>
+</span><span class="ln">            <span class="t-kw">for</span> <span class="t-id">k</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">compiler</span><span class="t-p">.</span><span class="t-mem">error_at</span> <span class="t-op">+</span> <span class="t-num">2</span>
+</span><span class="ln">                <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot; &quot;</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;^ </span><span class="t-interp">{</span><span class="t-id">compiler</span><span class="t-p">.</span><span class="t-mem">error</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">continue</span>
+</span><span class="ln">        <span class="t-call">run</span><span class="t-p">(</span><span class="t-id">compiler</span><span class="t-p">.</span><span class="t-mem">code</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;Under the hood, </span><span class="t-esc">\&quot;</span><span class="t-str">print (area - 5) / 2</span><span class="t-esc">\&quot;</span><span class="t-str"> became:&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">compiler</span><span class="t-p">.</span><span class="t-call">start</span><span class="t-p">(</span><span class="t-str">&quot;print (area - 5) / 2&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">compiler</span><span class="t-p">.</span><span class="t-call">statement</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show_code</span><span class="t-p">(</span><span class="t-id">compiler</span><span class="t-p">.</span><span class="t-mem">code</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">compiler</span><span class="t-p">.</span><span class="t-mem">code</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>&gt; let width = 7
+&gt; let height = 3 + 2
+&gt; let area = width * height
+&gt; print area
+  35
+&gt; print (area - 5) / 2
+  15
+&gt; print 2 ^ 3 ^ 2
+  512
+&gt; print -width * -(height - 10)
+  -35
+&gt; let shells = 12 % 5
+&gt; print shells * 1000 + area
+  2035
+&gt; print lettuce + 1
+        ^ I don&#39;t know this name
+&gt; print (1 + 2
+              ^ expected &#39;)&#39;
+&gt; let = 5
+      ^ expected a name for the variable
+&gt; print 10 / (width - 7)
+  runtime <b class="out-alert">error:</b> division by zero
+
+Under the hood, &quot;print (area - 5) / 2&quot; became:
+     0  Load      area
+     1  Push      5
+     2  Subtract
+     3  Push      2
+     4  Divide
+     5  Print</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=tiny+compiler" data-search="tiny compiler">tiny compiler</a>, <a href="/?q=tiny+compiler+example" data-search="tiny compiler example">tiny compiler example</a>, <a href="/?q=a+lexer%2C+a+parser+and+a+stack+machine+for+a+calculator+language" data-search="a lexer, a parser and a stack machine for a calculator language">a lexer, a parser and a stack machine for a calculator language</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

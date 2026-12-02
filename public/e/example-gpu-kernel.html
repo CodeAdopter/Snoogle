@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A GPU kernel: a million Collatz chains at once - Snoogle</title>
+<meta name="description" content="A million Collatz chains in a @kernel on an NVIDIA GPU (or the CPU without one), then twice as fast with a bit trick.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-gpu-kernel" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-gpu-kernel">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">A GPU kernel: a million Collatz chains at once</h1>
+<div class="entry-body"><p>A million Collatz chains in a <code>@kernel</code> on an NVIDIA GPU (or the CPU without one), then twice as fast with a bit trick.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-check" title="Checked with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>compiles</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># A GPU kernel: a million Collatz chains at once</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Start with any number. If it's even, halve it; if it's odd, triple it and</span>
+</span><span class="ln"><span class="t-com"># add one. Repeat. Every number anyone has tried eventually reaches 1:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     6 -&gt; 3 -&gt; 10 -&gt; 5 -&gt; 16 -&gt; 8 -&gt; 4 -&gt; 2 -&gt; 1        (8 steps)</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Which start below a million takes the most steps? Each chain is its own</span>
+</span><span class="ln"><span class="t-com"># little job, so this is perfect for a graphics card, which runs many</span>
+</span><span class="ln"><span class="t-com"># thousands of small jobs side by side.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># A function marked `@kernel` runs on an NVIDIA GPU. Every GPU thread runs</span>
+</span><span class="ln"><span class="t-com"># it once, and works out which number is its job from its position:</span>
+</span><span class="ln"><span class="t-com"># `block_index` (which group of threads) and `thread_index` (which thread in</span>
+</span><span class="ln"><span class="t-com"># the group). Ordinary functions called by the kernel, like `chain_length`,</span>
+</span><span class="ln"><span class="t-com"># are compiled for the GPU as well, so the CPU can run the very same code.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Then we make it about twice as fast, with a better idea instead of better</span>
+</span><span class="ln"><span class="t-com"># hardware. Halving a number shifts its bits one place to the right, so a</span>
+</span><span class="ln"><span class="t-com"># number that ends in k zero bits can be halved k times in a single step:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     40 = 101000 in binary: three zeros at the end, so halve 3 times -&gt; 101 = 5</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># And 3x + 1 is always even when x is odd, so each turn of the loop can do</span>
+</span><span class="ln"><span class="t-com"># one odd step plus every halving after it. The answers are the same, with</span>
+</span><span class="ln"><span class="t-com"># about a third as many turns of the loop.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Without a GPU that can run the kernels, the program just works it all out</span>
+</span><span class="ln"><span class="t-com"># on the CPU, which takes a little longer. Either way it prints the same</span>
+</span><span class="ln"><span class="t-com"># results, and it checks the answers against each other. How long each way</span>
+</span><span class="ln"><span class="t-com"># took goes to the error stream, so the printed results never change.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - `@kernel`, `block_index()`, `block_size()` and `thread_index()`</span>
+</span><span class="ln"><span class="t-com">#   - lib/cuda, mounted in this folder's snail.toml: `use cuda/driver`</span>
+</span><span class="ln"><span class="t-com">#   - GPU memory: device_alloc, launch, gpu_sync, download, device_free</span>
+</span><span class="ln"><span class="t-com">#   - `can_load`, which checks that this GPU is new enough for the kernels</span>
+</span><span class="ln"><span class="t-com">#   - `x.first`, the position of the lowest 1 bit: how many zeros end x</span>
+</span><span class="ln"><span class="t-com">#   - `now_ms()` to time things</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">use</span> <span class="t-id">cuda</span><span class="t-op">/</span><span class="t-id">driver</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">Count</span> <span class="t-op">=</span> <span class="t-num">1000000</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># Shared by the GPU and the CPU. Numbers in a chain can get big (one chain</span>
+</span><span class="ln"><span class="t-com"># below a million reaches 56 billion), so we count in u64.</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">chain_length</span><span class="t-p">(</span><span class="t-id">start</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">i32</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">x</span><span class="t-op">:</span> <span class="t-ty">u64</span> <span class="t-op">=</span> <span class="t-id">start</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">steps</span><span class="t-op">:</span> <span class="t-ty">i32</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">while</span> <span class="t-id">x</span> <span class="t-op">!=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-id">x</span> <span class="t-op">=</span> <span class="t-id">x</span> <span class="t-op">%</span> <span class="t-num">2</span> <span class="t-op">==</span> <span class="t-num">0</span> <span class="t-op">?</span> <span class="t-id">x</span> <span class="t-op">/</span> <span class="t-num">2</span> <span class="t-op">:</span> <span class="t-num">3</span> <span class="t-op">*</span> <span class="t-id">x</span> <span class="t-op">+</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-id">steps</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">steps</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># The same answer, faster: do all the halvings in a row at once.</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">chain_length_fast</span><span class="t-p">(</span><span class="t-id">start</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">i32</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">x</span><span class="t-op">:</span> <span class="t-ty">u64</span> <span class="t-op">=</span> <span class="t-id">start</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">zeros</span> <span class="t-op">=</span> <span class="t-id">x</span><span class="t-p">.</span><span class="t-mem">first</span>                 <span class="t-com"># an even start: halve it until it's odd</span>
+</span><span class="ln">    <span class="t-id">x</span> <span class="t-op">=</span> <span class="t-id">x</span> <span class="t-op">&gt;&gt;</span> <span class="t-id">zeros</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">steps</span><span class="t-op">:</span> <span class="t-ty">i32</span> <span class="t-op">=</span> <span class="t-id">zeros</span>
+</span><span class="ln">    <span class="t-kw">while</span> <span class="t-id">x</span> <span class="t-op">!=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-id">x</span> <span class="t-op">=</span> <span class="t-num">3</span> <span class="t-op">*</span> <span class="t-id">x</span> <span class="t-op">+</span> <span class="t-num">1</span>                   <span class="t-com"># x was odd, so now it's even...</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">halvings</span> <span class="t-op">=</span> <span class="t-id">x</span><span class="t-p">.</span><span class="t-mem">first</span>          <span class="t-com"># ...and ends in this many zero bits</span>
+</span><span class="ln">        <span class="t-id">x</span> <span class="t-op">=</span> <span class="t-id">x</span> <span class="t-op">&gt;&gt;</span> <span class="t-id">halvings</span>
+</span><span class="ln">        <span class="t-id">steps</span> <span class="t-op">+=</span> <span class="t-num">1</span> <span class="t-op">+</span> <span class="t-id">halvings</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">steps</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-attr">@kernel</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">all_chains</span><span class="t-p">(</span><span class="t-id">n</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">steps</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-ty">i32</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">i</span> <span class="t-op">=</span> <span class="t-call">block_index</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">*</span> <span class="t-call">block_size</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">+</span> <span class="t-call">thread_index</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-mem">x</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-id">i</span> <span class="t-op">&lt;</span> <span class="t-id">n</span>
+</span><span class="ln">        <span class="t-id">steps</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-call">chain_length</span><span class="t-p">(</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">)</span>      <span class="t-com"># thread i does the number i + 1</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-attr">@kernel</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">all_chains_fast</span><span class="t-p">(</span><span class="t-id">n</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">steps</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-ty">i32</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">i</span> <span class="t-op">=</span> <span class="t-call">block_index</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">*</span> <span class="t-call">block_size</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">+</span> <span class="t-call">thread_index</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-mem">x</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-id">i</span> <span class="t-op">&lt;</span> <span class="t-id">n</span>
+</span><span class="ln">        <span class="t-id">steps</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-call">chain_length_fast</span><span class="t-p">(</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># C's standard error stream. Messages written there don't mix with the</span>
+</span><span class="ln"><span class="t-com"># results, so the results look the same with or without a GPU.</span>
+</span><span class="ln"><span class="t-kw">extern</span> <span class="t-kw">fn</span> <span class="t-def">fputs</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-op">:</span> <span class="t-ty">cstr</span><span class="t-p">,</span> <span class="t-id">stream</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-ty">void</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln"><span class="t-kw">extern</span> <span class="t-kw">const</span> <span class="t-id">stderr</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-ty">void</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># A string with {values} in it works anywhere text is wanted, even as a C</span>
+</span><span class="ln"><span class="t-com"># string for a C function like fputs.</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">note</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">fputs</span><span class="t-p">(</span><span class="t-str">&quot;(</span><span class="t-interp">{</span><span class="t-id">text</span><span class="t-interp">}</span><span class="t-str">)</span><span class="t-esc">\n</span><span class="t-str">&quot;</span><span class="t-p">,</span> <span class="t-id">stderr</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># Runs one of the kernels over every number and returns how many milliseconds</span>
+</span><span class="ln"><span class="t-com"># it took. A kernel's first launch also gets it ready, so each runs once</span>
+</span><span class="ln"><span class="t-com"># before the run we time.</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">time_on_gpu</span><span class="t-p">(</span><span class="t-id">code</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-Ty">Module</span><span class="t-p">,</span> <span class="t-id">fast</span><span class="t-op">:</span> <span class="t-ty">bool</span><span class="t-p">,</span> <span class="t-id">memory</span><span class="t-op">:</span> <span class="t-Ty">DeviceMemory</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">f64</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">threads</span> <span class="t-op">=</span> <span class="t-num">256</span>                       <span class="t-com"># threads per group</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">groups</span> <span class="t-op">=</span> <span class="t-p">(</span><span class="t-Ty">Count</span> <span class="t-op">+</span> <span class="t-id">threads</span> <span class="t-op">-</span> <span class="t-num">1</span><span class="t-p">)</span> <span class="t-op">/</span> <span class="t-id">threads</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">ms</span> <span class="t-op">=</span> <span class="t-num">0.0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">round</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-num">2</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">start</span> <span class="t-op">=</span> <span class="t-bi">now_ms</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">fast</span>
+</span><span class="ln">            <span class="t-call">launch</span><span class="t-p">(</span><span class="t-id">code</span><span class="t-p">,</span> <span class="t-id">groups</span><span class="t-p">,</span> <span class="t-id">threads</span><span class="t-p">,</span> <span class="t-num">0</span><span class="t-p">,</span> <span class="t-bi">gpu_args</span><span class="t-p">(</span><span class="t-id">all_chains_fast</span><span class="t-p">,</span> <span class="t-Ty">Count</span><span class="t-p">,</span> <span class="t-id">memory</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">else</span>
+</span><span class="ln">            <span class="t-call">launch</span><span class="t-p">(</span><span class="t-id">code</span><span class="t-p">,</span> <span class="t-id">groups</span><span class="t-p">,</span> <span class="t-id">threads</span><span class="t-p">,</span> <span class="t-num">0</span><span class="t-p">,</span> <span class="t-bi">gpu_args</span><span class="t-p">(</span><span class="t-id">all_chains</span><span class="t-p">,</span> <span class="t-Ty">Count</span><span class="t-p">,</span> <span class="t-id">memory</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-call">gpu_sync</span><span class="t-p">(</span><span class="t-p">)</span>                          <span class="t-com"># wait for every thread to finish</span>
+</span><span class="ln">        <span class="t-id">ms</span> <span class="t-op">=</span> <span class="t-bi">now_ms</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-</span> <span class="t-id">start</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">ms</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">steps</span> <span class="t-op">=</span> <span class="t-bi">alloc</span><span class="t-p">[</span><span class="t-ty">i32</span><span class="t-p">]</span><span class="t-p">(</span><span class="t-Ty">Count</span><span class="t-p">)</span>           <span class="t-com"># the answers, in ordinary memory</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">steps_fast</span> <span class="t-op">=</span> <span class="t-bi">alloc</span><span class="t-p">[</span><span class="t-ty">i32</span><span class="t-p">]</span><span class="t-p">(</span><span class="t-Ty">Count</span><span class="t-p">)</span>      <span class="t-com"># the shortcut's answers</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># By default the kernels are built for NVIDIA's &quot;compute 7.5&quot; and newer:</span>
+</span><span class="ln">    <span class="t-com"># the GTX 16 and RTX 20 series onward. An older GPU can't load them, so it</span>
+</span><span class="ln">    <span class="t-com"># gets the CPU path too.</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-p">(</span><span class="t-id">gpu</span><span class="t-p">,</span> <span class="t-id">found</span><span class="t-p">)</span> <span class="t-op">=</span> <span class="t-call">gpu_open</span><span class="t-p">(</span><span class="t-num">0</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">usable</span> <span class="t-op">=</span> <span class="t-id">found</span> <span class="t-kw">and</span> <span class="t-call">can_load</span><span class="t-p">(</span><span class="t-bi">gpu_code</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-id">usable</span>
+</span><span class="ln">        <span class="t-call">note</span><span class="t-p">(</span><span class="t-id">gpu</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">code</span> <span class="t-op">=</span> <span class="t-call">load_module</span><span class="t-p">(</span><span class="t-bi">gpu_code</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-p">)</span>  <span class="t-com"># the compiled kernels, built into this program</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">memory</span> <span class="t-op">=</span> <span class="t-call">device_alloc</span><span class="t-p">(</span><span class="t-Ty">Count</span> <span class="t-op">*</span> <span class="t-num">4</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">simple_ms</span> <span class="t-op">=</span> <span class="t-call">time_on_gpu</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">code</span><span class="t-p">,</span> <span class="t-const">false</span><span class="t-p">,</span> <span class="t-id">memory</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-call">download</span><span class="t-p">(</span><span class="t-id">steps</span><span class="t-p">,</span> <span class="t-id">memory</span><span class="t-p">,</span> <span class="t-Ty">Count</span> <span class="t-op">*</span> <span class="t-num">4</span><span class="t-p">)</span>  <span class="t-com"># copy the answers back</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">fast_ms</span> <span class="t-op">=</span> <span class="t-call">time_on_gpu</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">code</span><span class="t-p">,</span> <span class="t-const">true</span><span class="t-p">,</span> <span class="t-id">memory</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-call">download</span><span class="t-p">(</span><span class="t-id">steps_fast</span><span class="t-p">,</span> <span class="t-id">memory</span><span class="t-p">,</span> <span class="t-Ty">Count</span> <span class="t-op">*</span> <span class="t-num">4</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-call">device_free</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">memory</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-call">note</span><span class="t-p">(</span><span class="t-str">&quot;GPU: </span><span class="t-interp">{</span><span class="t-id">simple_ms</span><span class="t-spec">:.2</span><span class="t-interp">}</span><span class="t-str"> ms, with the shortcut </span><span class="t-interp">{</span><span class="t-id">fast_ms</span><span class="t-spec">:.2</span><span class="t-interp">}</span><span class="t-str"> ms&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">else</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">found</span>
+</span><span class="ln">            <span class="t-call">note</span><span class="t-p">(</span><span class="t-str">&quot;this GPU is too old for the kernels, working on the CPU&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">else</span>
+</span><span class="ln">            <span class="t-call">note</span><span class="t-p">(</span><span class="t-str">&quot;no NVIDIA GPU found, working on the CPU&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">start</span> <span class="t-op">=</span> <span class="t-bi">now_ms</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-Ty">Count</span>
+</span><span class="ln">            <span class="t-id">steps</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-call">chain_length</span><span class="t-p">(</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">simple_ms</span> <span class="t-op">=</span> <span class="t-bi">now_ms</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-</span> <span class="t-id">start</span>
+</span><span class="ln">        <span class="t-id">start</span> <span class="t-op">=</span> <span class="t-bi">now_ms</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-Ty">Count</span>
+</span><span class="ln">            <span class="t-id">steps_fast</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-call">chain_length_fast</span><span class="t-p">(</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">fast_ms</span> <span class="t-op">=</span> <span class="t-bi">now_ms</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-</span> <span class="t-id">start</span>
+</span><span class="ln">        <span class="t-call">note</span><span class="t-p">(</span><span class="t-str">&quot;one CPU core: </span><span class="t-interp">{</span><span class="t-id">simple_ms</span><span class="t-spec">:.0</span><span class="t-interp">}</span><span class="t-str"> ms, with the shortcut </span><span class="t-interp">{</span><span class="t-id">fast_ms</span><span class="t-spec">:.0</span><span class="t-interp">}</span><span class="t-str"> ms&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Spot-check some answers on the CPU.</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">checked</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">i</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">while</span> <span class="t-id">i</span> <span class="t-op">&lt;</span> <span class="t-Ty">Count</span>
+</span><span class="ln">        <span class="t-bi">assert</span><span class="t-p">(</span><span class="t-id">steps</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-call">chain_length</span><span class="t-p">(</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">checked</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">997</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;spot-checked </span><span class="t-interp">{</span><span class="t-id">checked</span><span class="t-interp">}</span><span class="t-str"> chains: all correct&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># The shortcut must agree with the simple way on every single chain.</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">k</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-Ty">Count</span>
+</span><span class="ln">        <span class="t-bi">assert</span><span class="t-p">(</span><span class="t-id">steps_fast</span><span class="t-p">[</span><span class="t-id">k</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-id">steps</span><span class="t-p">[</span><span class="t-id">k</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;the shortcut agrees on all </span><span class="t-interp">{</span><span class="t-Ty">Count</span><span class="t-interp">}</span><span class="t-str"> chains&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">best</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">k</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-Ty">Count</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">steps</span><span class="t-p">[</span><span class="t-id">k</span><span class="t-p">]</span> <span class="t-op">&gt;</span> <span class="t-id">steps</span><span class="t-p">[</span><span class="t-id">best</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-id">best</span> <span class="t-op">=</span> <span class="t-id">k</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;6 takes </span><span class="t-interp">{</span><span class="t-id">steps</span><span class="t-p">[</span><span class="t-num">5</span><span class="t-p">]</span><span class="t-interp">}</span><span class="t-str"> steps, 27 takes </span><span class="t-interp">{</span><span class="t-id">steps</span><span class="t-p">[</span><span class="t-num">26</span><span class="t-p">]</span><span class="t-interp">}</span><span class="t-str"> steps&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;below </span><span class="t-interp">{</span><span class="t-Ty">Count</span><span class="t-interp">}</span><span class="t-str">, </span><span class="t-interp">{</span><span class="t-id">best</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-interp">}</span><span class="t-str"> has the longest chain: </span><span class="t-interp">{</span><span class="t-id">steps</span><span class="t-p">[</span><span class="t-id">best</span><span class="t-p">]</span><span class="t-interp">}</span><span class="t-str"> steps&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">free</span><span class="t-p">(</span><span class="t-id">steps</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">free</span><span class="t-p">(</span><span class="t-id">steps_fast</span><span class="t-p">)</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc run main.snail --lib cuda</code></div></figure>
+<aside class="note note-note"><span class="note-kind">Note</span> It times the GPU and prints the timings on stderr, so here it is only checked. Run it on a machine with an NVIDIA GPU, or without one to see the CPU fallback.</aside></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=gpu+kernel+example" data-search="gpu kernel example">gpu kernel example</a>, <a href="/?q=a+gpu+kernel+example+program" data-search="a gpu kernel example program">a gpu kernel example program</a>, <a href="/?q=a+million+collatz+chains+in+a+%40kernel+on+an+nvidia+gpu+(or+the+cpu+without+one)%2C+then+twice+as+fast+with+a+bit+trick" data-search="a million collatz chains in a @kernel on an nvidia gpu (or the cpu without one), then twice as fast with a bit trick">a million collatz chains in a @kernel on an nvidia gpu (or the cpu without one), then twice as fast with a bit trick</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

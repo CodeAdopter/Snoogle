@@ -913,7 +913,7 @@ fn main()
 
 ## Save a struct as compact binary
 id: binary-pack
-ask: binary save file | serialize to binary | save game state | pack a struct into bytes | msgpack | protobuf | pickle | binary serialization | write a struct to a file | to_pack
+ask: binary save file | serialize to binary | save game state | pack a struct into bytes | serialize a struct to bytes | msgpack | protobuf | pickle | binary serialization | write a struct to a file | to_pack
 tags: pack, to_pack, from_pack, free_pack, binary, save, serialize, base
 see: save-versions, json-write, write-file, read-file
 since: 0.1.4

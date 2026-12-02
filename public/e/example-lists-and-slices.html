@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrays, lists and slices - Snoogle</title>
+<meta name="description" content="Arrays, lists and slices, and how copying differs between them.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-lists-and-slices" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-lists-and-slices">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Arrays, lists and slices</h1>
+<div class="entry-body"><p>Arrays, lists and slices, and how copying differs between them.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># Arrays, lists and slices</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Snail has three ways to hold a row of values:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#   [5]int     an ARRAY: exactly 5 ints, always. Copying it copies all 5.</span>
+</span><span class="ln"><span class="t-com">#   [..]int    a LIST: grows and shrinks as you push and pop.</span>
+</span><span class="ln"><span class="t-com">#   []int      a SLICE: a window onto values that live somewhere else.</span>
+</span><span class="ln"><span class="t-com">#              It has a start and a length, and doesn't own anything.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># The surprise for many people: copying a list copies only the &quot;handle&quot;</span>
+</span><span class="ln"><span class="t-com"># (where the values are), not the values. Both copies then see the same</span>
+</span><span class="ln"><span class="t-com"># values. Arrays really copy.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - list methods: push, pop, remove, add, resize, clear, free</span>
+</span><span class="ln"><span class="t-com">#   - `xs[2..5]`, a slice of positions 2, 3 and 4</span>
+</span><span class="ln"><span class="t-com">#   - changing values through a slice changes the original</span>
+</span><span class="ln"><span class="t-com">#   - `for i, x in list` to get each position and value</span>
+</span><span class="ln"><span class="t-com">#   - `for ref x in list` to change each value in place</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">show</span><span class="t-p">(</span><span class="t-id">label</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">,</span> <span class="t-id">values</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">label</span><span class="t-spec">:-28</span><span class="t-interp">}</span><span class="t-str">[&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span><span class="t-p">,</span> <span class="t-id">v</span> <span class="t-kw">in</span> <span class="t-id">values</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">i</span> <span class="t-op">&gt;</span> <span class="t-num">0</span>
+</span><span class="ln">            <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;, &quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">v</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;]&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># Takes a slice, so it accepts an array, a list or part of either.</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">total</span><span class="t-p">(</span><span class="t-id">values</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">sum</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">v</span> <span class="t-kw">in</span> <span class="t-id">values</span>
+</span><span class="ln">        <span class="t-id">sum</span> <span class="t-op">+=</span> <span class="t-id">v</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">sum</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># `for ref v` hands you each value where it lives, not a copy, so changing v changes the original.</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">double_all</span><span class="t-p">(</span><span class="t-id">values</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-kw">ref</span> <span class="t-id">v</span> <span class="t-kw">in</span> <span class="t-id">values</span>
+</span><span class="ln">        <span class="t-id">v</span> <span class="t-op">*=</span> <span class="t-num">2</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Shell</span>
+</span><span class="ln">    <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">spirals</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-com"># ---- Lists -------------------------------------------------------------------</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">shells</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">spirals</span> <span class="t-kw">in</span> <span class="t-p">[</span><span class="t-num">3</span><span class="t-p">,</span> <span class="t-num">5</span><span class="t-p">,</span> <span class="t-num">4</span><span class="t-p">,</span> <span class="t-num">7</span><span class="t-p">,</span> <span class="t-num">2</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-id">shells</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-id">spirals</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;pushed five:&quot;</span><span class="t-p">,</span> <span class="t-id">shells</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">last</span> <span class="t-op">=</span> <span class="t-id">shells</span><span class="t-p">.</span><span class="t-call">pop</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;popped the last one:&quot;</span><span class="t-p">,</span> <span class="t-id">shells</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;(it was </span><span class="t-interp">{</span><span class="t-id">last</span><span class="t-interp">}</span><span class="t-str">)&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">gone</span> <span class="t-op">=</span> <span class="t-id">shells</span><span class="t-p">.</span><span class="t-call">remove</span><span class="t-p">(</span><span class="t-num">1</span><span class="t-p">)</span>           <span class="t-com"># remove position 1, keep the order</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;removed position 1:&quot;</span><span class="t-p">,</span> <span class="t-id">shells</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;(it was </span><span class="t-interp">{</span><span class="t-id">gone</span><span class="t-interp">}</span><span class="t-str">)&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-id">shells</span><span class="t-p">.</span><span class="t-call">resize</span><span class="t-p">(</span><span class="t-num">6</span><span class="t-p">)</span>                      <span class="t-com"># new spots start at 0</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;resized to 6:&quot;</span><span class="t-p">,</span> <span class="t-id">shells</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;len </span><span class="t-interp">{</span><span class="t-id">shells</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-interp">}</span><span class="t-str">, room for </span><span class="t-interp">{</span><span class="t-id">shells</span><span class="t-p">.</span><span class="t-mem">cap</span><span class="t-interp">}</span><span class="t-str"> before it must grow&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># `add` makes a new zeroed item and hands back a pointer to fill it in.</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">collection</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-Ty">Shell</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">s</span> <span class="t-op">=</span> <span class="t-id">collection</span><span class="t-p">.</span><span class="t-call">add</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">name</span> <span class="t-op">=</span> <span class="t-str">&quot;spiral&quot;</span>
+</span><span class="ln">    <span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">spirals</span> <span class="t-op">=</span> <span class="t-num">9</span>
+</span><span class="ln">    <span class="t-id">collection</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-Ty">Shell</span><span class="t-p">(</span><span class="t-str">&quot;pearl&quot;</span><span class="t-p">,</span> <span class="t-num">1</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span><span class="t-p">,</span> <span class="t-id">shell</span> <span class="t-kw">in</span> <span class="t-id">collection</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;shell </span><span class="t-interp">{</span><span class="t-id">i</span><span class="t-interp">}</span><span class="t-str">: </span><span class="t-interp">{</span><span class="t-id">shell</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-interp">}</span><span class="t-str"> with </span><span class="t-interp">{</span><span class="t-id">shell</span><span class="t-p">.</span><span class="t-mem">spirals</span><span class="t-interp">}</span><span class="t-str"> spirals&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># ---- Slices ------------------------------------------------------------------</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">row</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-num">1</span><span class="t-p">,</span> <span class="t-num">2</span><span class="t-p">,</span> <span class="t-num">3</span><span class="t-p">,</span> <span class="t-num">4</span><span class="t-p">,</span> <span class="t-num">5</span><span class="t-p">,</span> <span class="t-num">6</span><span class="t-p">,</span> <span class="t-num">7</span><span class="t-p">,</span> <span class="t-num">8</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">middle</span> <span class="t-op">=</span> <span class="t-id">row</span><span class="t-p">[</span><span class="t-num">2</span><span class="t-op">..</span><span class="t-num">5</span><span class="t-p">]</span>                <span class="t-com"># a window onto positions 2, 3, 4</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;the array:&quot;</span><span class="t-p">,</span> <span class="t-id">row</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;its middle:&quot;</span><span class="t-p">,</span> <span class="t-id">middle</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;total of all </span><span class="t-interp">{</span><span class="t-call">total</span><span class="t-p">(</span><span class="t-id">row</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">, of the middle </span><span class="t-interp">{</span><span class="t-call">total</span><span class="t-p">(</span><span class="t-id">middle</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-call">double_all</span><span class="t-p">(</span><span class="t-id">middle</span><span class="t-p">)</span>                    <span class="t-com"># changes the array through the window</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;after doubling the middle:&quot;</span><span class="t-p">,</span> <span class="t-id">row</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># ---- Copies --------------------------------------------------------------------</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">a</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-num">1</span><span class="t-p">,</span> <span class="t-num">2</span><span class="t-p">,</span> <span class="t-num">3</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">b</span> <span class="t-op">=</span> <span class="t-id">a</span>                             <span class="t-com"># an array: a real copy</span>
+</span><span class="ln">    <span class="t-id">b</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-num">100</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;array a:&quot;</span><span class="t-p">,</span> <span class="t-id">a</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;array b (changed):&quot;</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">list_a</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">list_a</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">list_a</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-num">2</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">list_b</span> <span class="t-op">=</span> <span class="t-id">list_a</span>                   <span class="t-com"># a list: the SAME values, shared</span>
+</span><span class="ln">    <span class="t-id">list_b</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-num">100</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;list a:&quot;</span><span class="t-p">,</span> <span class="t-id">list_a</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;list b (changed):&quot;</span><span class="t-p">,</span> <span class="t-id">list_b</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;(both lists changed: they share one set of values)&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-id">shells</span><span class="t-p">.</span><span class="t-call">clear</span><span class="t-p">(</span><span class="t-p">)</span>                        <span class="t-com"># empty, but keeps its memory</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;after clear: len </span><span class="t-interp">{</span><span class="t-id">shells</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-interp">}</span><span class="t-str">, cap </span><span class="t-interp">{</span><span class="t-id">shells</span><span class="t-p">.</span><span class="t-mem">cap</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">shells</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>                         <span class="t-com"># give the memory back</span>
+</span><span class="ln">    <span class="t-id">collection</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">list_a</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>                         <span class="t-com"># frees list_b's values too: they're the same</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>pushed five:                [3, 5, 4, 7, 2]
+popped the last one:        [3, 5, 4, 7]
+(it was 2)
+removed position 1:         [3, 4, 7]
+(it was 5)
+resized to 6:               [3, 4, 7, 0, 0, 0]
+len 6, room for 8 before it must grow
+shell 0: spiral with 9 spirals
+shell 1: pearl with 1 spirals
+
+the array:                  [1, 2, 3, 4, 5, 6, 7, 8]
+its middle:                 [3, 4, 5]
+total of all 36, of the middle 12
+after doubling the middle:  [1, 2, 6, 8, 10, 6, 7, 8]
+
+array a:                    [1, 2, 3]
+array b (changed):          [100, 2, 3]
+list a:                     [100, 2]
+list b (changed):           [100, 2]
+(both lists changed: they share one set of values)
+
+after clear: len 0, cap 8</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=lists+and+slices+example" data-search="lists and slices example">lists and slices example</a>, <a href="/?q=arrays%2C+lists+and+slices+example+program" data-search="arrays, lists and slices example program">arrays, lists and slices example program</a>, <a href="/?q=arrays%2C+lists+and+slices%2C+and+how+copying+differs+between+them" data-search="arrays, lists and slices, and how copying differs between them">arrays, lists and slices, and how copying differs between them</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The snail&#39;s backpack (an LRU cache) - Snoogle</title>
+<meta name="description" content="A backpack that drops what you used least recently. Along the way it uses arrays indexed by an enum and field defaults.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-lru-backpack" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-lru-backpack">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">The snail&#39;s backpack (an LRU cache)</h1>
+<div class="entry-body"><p>A backpack that drops what you used least recently. Along the way it uses arrays indexed by an enum and field defaults.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># The snail's backpack (an LRU cache)</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># The snail's backpack holds only 3 things. When it picks up a 4th, it drops</span>
+</span><span class="ln"><span class="t-com"># whatever it has gone longest without using. This rule is called &quot;least</span>
+</span><span class="ln"><span class="t-com"># recently used&quot;, or LRU, and computers use it everywhere to decide what to</span>
+</span><span class="ln"><span class="t-com"># keep in a small, fast memory.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Both &quot;use an item&quot; and &quot;drop the oldest&quot; should take one step, however big</span>
+</span><span class="ln"><span class="t-com"># the backpack. Two tools make that work:</span>
+</span><span class="ln"><span class="t-com">#   - a chain of slots, newest at the front and oldest at the back. Each slot</span>
+</span><span class="ln"><span class="t-com">#     knows the slot before and after it, so any slot can be unhooked and</span>
+</span><span class="ln"><span class="t-com">#     moved to the front in a few steps. (A &quot;doubly linked list&quot;.)</span>
+</span><span class="ln"><span class="t-com">#   - a lookup table saying which slot each item is in, if any.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - an enum of items, and arrays indexed by it: `[Item]bool`</span>
+</span><span class="ln"><span class="t-com">#   - field defaults: `head: int = -1` means a new backpack starts empty</span>
+</span><span class="ln"><span class="t-com">#   - methods that call each other</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">enum</span> <span class="t-Ty">Item</span><span class="t-op">:</span> <span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-Ty">Leaf</span>
+</span><span class="ln">    <span class="t-Ty">Pebble</span>
+</span><span class="ln">    <span class="t-Ty">Berry</span>
+</span><span class="ln">    <span class="t-Ty">Dewdrop</span>
+</span><span class="ln">    <span class="t-Ty">Twig</span>
+</span><span class="ln">    <span class="t-Ty">Acorn</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">Capacity</span> <span class="t-op">=</span> <span class="t-num">3</span>
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">None</span> <span class="t-op">=</span> <span class="t-op">-</span><span class="t-num">1</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Backpack</span>
+</span><span class="ln">    <span class="t-com"># The chain of slots. head is the newest, tail the oldest.</span>
+</span><span class="ln">    <span class="t-id">item</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-Ty">Capacity</span><span class="t-p">]</span><span class="t-Ty">Item</span>
+</span><span class="ln">    <span class="t-id">before</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-Ty">Capacity</span><span class="t-p">]</span><span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">after</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-Ty">Capacity</span><span class="t-p">]</span><span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">head</span><span class="t-op">:</span> <span class="t-ty">int</span> <span class="t-op">=</span> <span class="t-Ty">None</span>
+</span><span class="ln">    <span class="t-id">tail</span><span class="t-op">:</span> <span class="t-ty">int</span> <span class="t-op">=</span> <span class="t-Ty">None</span>
+</span><span class="ln">    <span class="t-id">used</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># The lookup table: is each item packed, and in which slot?</span>
+</span><span class="ln">    <span class="t-kw">packed</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-Ty">Item</span><span class="t-p">]</span><span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-id">slot_of</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-Ty">Item</span><span class="t-p">]</span><span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Unhook slot s from the chain, joining its neighbors to each other.</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">unhook</span><span class="t-p">(</span><span class="t-id">s</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">before</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span> <span class="t-op">!=</span> <span class="t-Ty">None</span>
+</span><span class="ln">            <span class="t-id">after</span><span class="t-p">[</span><span class="t-id">before</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">after</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">else</span>
+</span><span class="ln">            <span class="t-id">head</span> <span class="t-op">=</span> <span class="t-id">after</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">after</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span> <span class="t-op">!=</span> <span class="t-Ty">None</span>
+</span><span class="ln">            <span class="t-id">before</span><span class="t-p">[</span><span class="t-id">after</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">before</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">else</span>
+</span><span class="ln">            <span class="t-id">tail</span> <span class="t-op">=</span> <span class="t-id">before</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Hook slot s onto the front of the chain.</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">hook_front</span><span class="t-p">(</span><span class="t-id">s</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">before</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-Ty">None</span>
+</span><span class="ln">        <span class="t-id">after</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">head</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">head</span> <span class="t-op">!=</span> <span class="t-Ty">None</span>
+</span><span class="ln">            <span class="t-id">before</span><span class="t-p">[</span><span class="t-id">head</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">s</span>
+</span><span class="ln">        <span class="t-id">head</span> <span class="t-op">=</span> <span class="t-id">s</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">tail</span> <span class="t-op">==</span> <span class="t-Ty">None</span>
+</span><span class="ln">            <span class="t-id">tail</span> <span class="t-op">=</span> <span class="t-id">s</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-kw">use</span><span class="t-p">(</span><span class="t-id">thing</span><span class="t-op">:</span> <span class="t-Ty">Item</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">thing</span><span class="t-spec">:-9</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-kw">packed</span><span class="t-p">[</span><span class="t-id">thing</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-com"># Already packed: just move it to the front.</span>
+</span><span class="ln">            <span class="t-kw">let</span> <span class="t-id">s</span> <span class="t-op">=</span> <span class="t-id">slot_of</span><span class="t-p">[</span><span class="t-id">thing</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-call">unhook</span><span class="t-p">(</span><span class="t-id">s</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-call">hook_front</span><span class="t-p">(</span><span class="t-id">s</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;already packed&quot;</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">return</span>
+</span><span class="ln">
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">s</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">used</span> <span class="t-op">&lt;</span> <span class="t-Ty">Capacity</span>
+</span><span class="ln">            <span class="t-id">s</span> <span class="t-op">=</span> <span class="t-id">used</span>                <span class="t-com"># still room: take a fresh slot</span>
+</span><span class="ln">            <span class="t-id">used</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;new item      &quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">else</span>
+</span><span class="ln">            <span class="t-id">s</span> <span class="t-op">=</span> <span class="t-id">tail</span>                <span class="t-com"># full: reuse the oldest slot</span>
+</span><span class="ln">            <span class="t-kw">let</span> <span class="t-id">dropped</span> <span class="t-op">=</span> <span class="t-id">item</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-call">unhook</span><span class="t-p">(</span><span class="t-id">s</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">packed</span><span class="t-p">[</span><span class="t-id">dropped</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-const">false</span>
+</span><span class="ln">            <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;drops </span><span class="t-interp">{</span><span class="t-id">dropped</span><span class="t-spec">:-8</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">item</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">thing</span>
+</span><span class="ln">        <span class="t-kw">packed</span><span class="t-p">[</span><span class="t-id">thing</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-const">true</span>
+</span><span class="ln">        <span class="t-id">slot_of</span><span class="t-p">[</span><span class="t-id">thing</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">s</span>
+</span><span class="ln">        <span class="t-call">hook_front</span><span class="t-p">(</span><span class="t-id">s</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Lists the backpack newest first, by walking the chain.</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">show</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;  [&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">s</span> <span class="t-op">=</span> <span class="t-id">head</span>
+</span><span class="ln">        <span class="t-kw">while</span> <span class="t-id">s</span> <span class="t-op">!=</span> <span class="t-Ty">None</span>
+</span><span class="ln">            <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot; </span><span class="t-interp">{</span><span class="t-id">item</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">s</span> <span class="t-op">=</span> <span class="t-id">after</span><span class="t-p">[</span><span class="t-id">s</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot; ]&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">pack</span><span class="t-op">:</span> <span class="t-Ty">Backpack</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">trip</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-Ty">Leaf</span><span class="t-p">,</span> <span class="t-Ty">Pebble</span><span class="t-p">,</span> <span class="t-Ty">Berry</span><span class="t-p">,</span> <span class="t-Ty">Leaf</span><span class="t-p">,</span> <span class="t-Ty">Dewdrop</span><span class="t-p">,</span> <span class="t-Ty">Twig</span><span class="t-p">,</span> <span class="t-Ty">Leaf</span><span class="t-p">,</span> <span class="t-Ty">Berry</span><span class="t-p">,</span> <span class="t-Ty">Acorn</span><span class="t-p">,</span> <span class="t-Ty">Leaf</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">thing</span> <span class="t-kw">in</span> <span class="t-id">trip</span>
+</span><span class="ln">        <span class="t-id">pack</span><span class="t-p">.</span><span class="t-call">use</span><span class="t-p">(</span><span class="t-id">thing</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">pack</span><span class="t-p">.</span><span class="t-call">show</span><span class="t-p">(</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>Leaf     new item        [ Leaf ]
+Pebble   new item        [ Pebble Leaf ]
+Berry    new item        [ Berry Pebble Leaf ]
+Leaf     already packed  [ Leaf Berry Pebble ]
+Dewdrop  drops Pebble    [ Dewdrop Leaf Berry ]
+Twig     drops Berry     [ Twig Dewdrop Leaf ]
+Leaf     already packed  [ Leaf Twig Dewdrop ]
+Berry    drops Dewdrop   [ Berry Leaf Twig ]
+Acorn    drops Twig      [ Acorn Berry Leaf ]
+Leaf     already packed  [ Leaf Acorn Berry ]</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=lru+backpack" data-search="lru backpack">lru backpack</a>, <a href="/?q=lru+backpack+example" data-search="lru backpack example">lru backpack example</a>, <a href="/?q=a+backpack+that+drops+what+you+used+least+recently" data-search="a backpack that drops what you used least recently">a backpack that drops what you used least recently</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

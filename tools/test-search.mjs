@@ -476,6 +476,12 @@ const cases = [
   ["use game and engine together", "engine-3d", 1],
   ["scene3d", "engine-3d", 1],
   ["3d and 2d in the same window", "engine-3d", 1],
+  // The example programs answer for their own names. The "threads" case above checks that a topic
+  // entry still comes first.
+  ["fizzbuzz example", "example-fizzbuzz", 1],
+  ["sudoku solver", "example-sudoku", 1],
+  ["regex engine example", "example-regex", 1],
+  ["generators example", "example-generators", 1],
 ];
 
 let failed = 0;

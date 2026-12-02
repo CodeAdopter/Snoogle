@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Functions as values, and lambdas - Snoogle</title>
+<meta name="description" content="Functions as values, lambdas that capture, tables of functions.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-lambdas" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-lambdas">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Functions as values, and lambdas</h1>
+<div class="entry-body"><p>Functions as values, lambdas that capture, tables of functions.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># Functions as values, and lambdas</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># A function can be handed to another function, like any other value. The</span>
+</span><span class="ln"><span class="t-com"># receiving function decides when to call it. That lets one sorting</span>
+</span><span class="ln"><span class="t-com"># function sort in any order you like, or one counting function count</span>
+</span><span class="ln"><span class="t-com"># anything you like.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># A lambda is a small function written right where it's needed:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     |a, b| a &lt; b          takes a and b, gives back a &lt; b</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Lambdas can use the variables around them (&quot;capture&quot; them). Here</span>
+</span><span class="ln"><span class="t-com"># `|w| w &gt; limit` uses `limit` from the code around it.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - parameter types like `fn(int) -&gt; bool`</span>
+</span><span class="ln"><span class="t-com">#   - passing a named function (`is_even`) or a lambda (`|w| w &gt; limit`)</span>
+</span><span class="ln"><span class="t-com">#   - a lambda that changes a captured variable: `|w| total += w`</span>
+</span><span class="ln"><span class="t-com">#   - a constant table that holds functions</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">count_if</span><span class="t-p">(</span><span class="t-id">values</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">test</span><span class="t-op">:</span> <span class="t-kw">fn</span><span class="t-p">(</span><span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">count</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">v</span> <span class="t-kw">in</span> <span class="t-id">values</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-call">test</span><span class="t-p">(</span><span class="t-id">v</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">count</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">count</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">each</span><span class="t-p">(</span><span class="t-id">values</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">action</span><span class="t-op">:</span> <span class="t-kw">fn</span><span class="t-p">(</span><span class="t-ty">int</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">v</span> <span class="t-kw">in</span> <span class="t-id">values</span>
+</span><span class="ln">        <span class="t-call">action</span><span class="t-p">(</span><span class="t-id">v</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># Insertion sort where `before(a, b)` decides whether a goes before b.</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">sort</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">values</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">before</span><span class="t-op">:</span> <span class="t-kw">fn</span><span class="t-p">(</span><span class="t-ty">int</span><span class="t-p">,</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">1</span><span class="t-op">..</span><span class="t-id">values</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">v</span> <span class="t-op">=</span> <span class="t-id">values</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">j</span> <span class="t-op">=</span> <span class="t-id">i</span> <span class="t-op">-</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-kw">while</span> <span class="t-id">j</span> <span class="t-op">&gt;=</span> <span class="t-num">0</span> <span class="t-kw">and</span> <span class="t-call">before</span><span class="t-p">(</span><span class="t-id">v</span><span class="t-p">,</span> <span class="t-id">values</span><span class="t-p">[</span><span class="t-id">j</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">values</span><span class="t-p">[</span><span class="t-id">j</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">values</span><span class="t-p">[</span><span class="t-id">j</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-id">j</span> <span class="t-op">-=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-id">values</span><span class="t-p">[</span><span class="t-id">j</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">v</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">show</span><span class="t-p">(</span><span class="t-id">label</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">,</span> <span class="t-id">values</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">label</span><span class="t-spec">:-22</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">v</span> <span class="t-kw">in</span> <span class="t-id">values</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot; </span><span class="t-interp">{</span><span class="t-id">v</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">is_even</span><span class="t-p">(</span><span class="t-id">n</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">n</span> <span class="t-op">%</span> <span class="t-num">2</span> <span class="t-op">==</span> <span class="t-num">0</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># ---- A table of functions -----------------------------------------------------</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">add</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">a</span> <span class="t-op">+</span> <span class="t-id">b</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">biggest</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-bi">max</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">smallest</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-bi">min</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">product_mod_97</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">a</span> <span class="t-op">*</span> <span class="t-id">b</span> <span class="t-op">%</span> <span class="t-num">97</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Combiner</span>
+</span><span class="ln">    <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">start</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">combine</span><span class="t-op">:</span> <span class="t-kw">fn</span><span class="t-p">(</span><span class="t-ty">int</span><span class="t-p">,</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># A constant can hold functions by name. (A variable or field could also hold</span>
+</span><span class="ln"><span class="t-com"># a lambda, as long as it doesn't capture anything.)</span>
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">Combiners</span> <span class="t-op">=</span> <span class="t-p">[</span>
+</span><span class="ln">    <span class="t-Ty">Combiner</span><span class="t-p">(</span><span class="t-str">&quot;total&quot;</span><span class="t-p">,</span> <span class="t-num">0</span><span class="t-p">,</span> <span class="t-id">add</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-Ty">Combiner</span><span class="t-p">(</span><span class="t-str">&quot;heaviest&quot;</span><span class="t-p">,</span> <span class="t-num">0</span><span class="t-p">,</span> <span class="t-id">biggest</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-Ty">Combiner</span><span class="t-p">(</span><span class="t-str">&quot;lightest&quot;</span><span class="t-p">,</span> <span class="t-num">1000000</span><span class="t-p">,</span> <span class="t-id">smallest</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-Ty">Combiner</span><span class="t-p">(</span><span class="t-str">&quot;product mod 97&quot;</span><span class="t-p">,</span> <span class="t-num">1</span><span class="t-p">,</span> <span class="t-id">product_mod_97</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln"><span class="t-p">]</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-com"># The weights of the contestants in the Great Snail Weigh-In, in grams.</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">weights</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">w</span> <span class="t-kw">in</span> <span class="t-p">[</span><span class="t-num">12</span><span class="t-p">,</span> <span class="t-num">7</span><span class="t-p">,</span> <span class="t-num">30</span><span class="t-p">,</span> <span class="t-num">18</span><span class="t-p">,</span> <span class="t-num">5</span><span class="t-p">,</span> <span class="t-num">22</span><span class="t-p">,</span> <span class="t-num">9</span><span class="t-p">,</span> <span class="t-num">16</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-id">weights</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-id">w</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;weights:&quot;</span><span class="t-p">,</span> <span class="t-id">weights</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-call">sort</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">weights</span><span class="t-p">,</span> <span class="t-op">|</span><span class="t-id">a</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">|</span> <span class="t-id">a</span> <span class="t-op">&lt;</span> <span class="t-id">b</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;lightest first:&quot;</span><span class="t-p">,</span> <span class="t-id">weights</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">sort</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">weights</span><span class="t-p">,</span> <span class="t-op">|</span><span class="t-id">a</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">|</span> <span class="t-id">a</span> <span class="t-op">&gt;</span> <span class="t-id">b</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;heaviest first:&quot;</span><span class="t-p">,</span> <span class="t-id">weights</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">sort</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">weights</span><span class="t-p">,</span> <span class="t-op">|</span><span class="t-id">a</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">|</span> <span class="t-id">a</span> <span class="t-op">%</span> <span class="t-num">10</span> <span class="t-op">&lt;</span> <span class="t-id">b</span> <span class="t-op">%</span> <span class="t-num">10</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;by last digit:&quot;</span><span class="t-p">,</span> <span class="t-id">weights</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">limit</span> <span class="t-op">=</span> <span class="t-num">15</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;even weights: </span><span class="t-interp">{</span><span class="t-call">count_if</span><span class="t-p">(</span><span class="t-id">weights</span><span class="t-p">,</span> <span class="t-id">is_even</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;heavier than </span><span class="t-interp">{</span><span class="t-id">limit</span><span class="t-interp">}</span><span class="t-str">: </span><span class="t-interp">{</span><span class="t-call">count_if</span><span class="t-p">(</span><span class="t-id">weights</span><span class="t-p">,</span> <span class="t-op">|</span><span class="t-id">w</span><span class="t-op">|</span> <span class="t-id">w</span> <span class="t-op">&gt;</span> <span class="t-id">limit</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">total</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-call">each</span><span class="t-p">(</span><span class="t-id">weights</span><span class="t-p">,</span> <span class="t-op">|</span><span class="t-id">w</span><span class="t-op">|</span> <span class="t-id">total</span> <span class="t-op">+=</span> <span class="t-id">w</span><span class="t-p">)</span>       <span class="t-com"># the lambda adds to our `total`</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;all together: </span><span class="t-interp">{</span><span class="t-id">total</span><span class="t-interp">}</span><span class="t-str"> grams&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">c</span> <span class="t-kw">in</span> <span class="t-Ty">Combiners</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">result</span> <span class="t-op">=</span> <span class="t-id">c</span><span class="t-p">.</span><span class="t-mem">start</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">w</span> <span class="t-kw">in</span> <span class="t-id">weights</span>
+</span><span class="ln">            <span class="t-id">result</span> <span class="t-op">=</span> <span class="t-id">c</span><span class="t-p">.</span><span class="t-call">combine</span><span class="t-p">(</span><span class="t-id">result</span><span class="t-p">,</span> <span class="t-id">w</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">c</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-spec">:-15</span><span class="t-interp">}</span><span class="t-str"> </span><span class="t-interp">{</span><span class="t-id">result</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">weights</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>weights:               12 7 30 18 5 22 9 16
+lightest first:        5 7 9 12 16 18 22 30
+heaviest first:        30 22 18 16 12 9 7 5
+by last digit:         30 22 12 5 16 7 18 9
+
+even weights: 5
+heavier than 15: 4
+all together: 119 grams
+
+total           119
+heaviest        30
+lightest        5
+product mod 97  23</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=lambdas+example" data-search="lambdas example">lambdas example</a>, <a href="/?q=functions+as+values%2C+and+lambdas+example+program" data-search="functions as values, and lambdas example program">functions as values, and lambdas example program</a>, <a href="/?q=functions+as+values%2C+lambdas+that+capture%2C+tables+of+functions" data-search="functions as values, lambdas that capture, tables of functions">functions as values, lambdas that capture, tables of functions</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

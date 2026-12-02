@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strings and formatting: the Slow Cafe&#39;s receipt printer - Snoogle</title>
+<meta name="description" content="A cafe receipt: format slots, slicing, parsing, UTF-8.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-strings-and-format" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-strings-and-format">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Strings and formatting: the Slow Cafe&#39;s receipt printer</h1>
+<div class="entry-body"><p>A cafe receipt: format slots, slicing, parsing, UTF-8.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># Strings and formatting: the Slow Cafe's receipt printer</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># A `str` in Snail is a pointer to some bytes plus a length. Slicing it is</span>
+</span><span class="ln"><span class="t-com"># free (no copying), and comparing two strings compares their bytes.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># `print` fills in {slots} with values, and a slot can say how to show the</span>
+</span><span class="ln"><span class="t-com"># value after a colon:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     {x:6}      at least 6 wide, lined up on the right</span>
+</span><span class="ln"><span class="t-com">#     {x:-6}     at least 6 wide, lined up on the left</span>
+</span><span class="ln"><span class="t-com">#     {x:.2}     2 digits after the point</span>
+</span><span class="ln"><span class="t-com">#     {x:06}     pad with zeros</span>
+</span><span class="ln"><span class="t-com">#     {x:x}      hexadecimal (base 16), {x:X} with capital letters</span>
+</span><span class="ln"><span class="t-com">#     {c:c}      the number shown as a character</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - print and write with formatted slots</span>
+</span><span class="ln"><span class="t-com">#   - `format(&amp;buffer, ...)`, which writes into a byte buffer instead</span>
+</span><span class="ln"><span class="t-com">#   - a string with {slots} handed to a function, like any other text</span>
+</span><span class="ln"><span class="t-com">#   - parse_int and parse_float to read numbers back out of text</span>
+</span><span class="ln"><span class="t-com">#   - `\&quot;` for a quote inside a string, `\{` for a curly bracket</span>
+</span><span class="ln"><span class="t-com">#   - `.len` counts bytes, and some characters take more than one</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Line</span>
+</span><span class="ln">    <span class="t-id">item</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">count</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">cents</span><span class="t-op">:</span> <span class="t-ty">int</span>          <span class="t-com"># money in whole cents, so no rounding surprises</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">money</span><span class="t-p">(</span><span class="t-id">cents</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">f64</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">cents</span> <span class="t-op">/</span> <span class="t-num">100.0</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">stamp</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;*** </span><span class="t-interp">{</span><span class="t-id">text</span><span class="t-interp">}</span><span class="t-str"> ***&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">lines</span> <span class="t-op">=</span> <span class="t-p">[</span>
+</span><span class="ln">        <span class="t-Ty">Line</span><span class="t-p">(</span><span class="t-str">&quot;leaf latte&quot;</span><span class="t-p">,</span> <span class="t-num">2</span><span class="t-p">,</span> <span class="t-num">350</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-Ty">Line</span><span class="t-p">(</span><span class="t-str">&quot;dew drop tea&quot;</span><span class="t-p">,</span> <span class="t-num">1</span><span class="t-p">,</span> <span class="t-num">225</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-Ty">Line</span><span class="t-p">(</span><span class="t-str">&quot;clover cake&quot;</span><span class="t-p">,</span> <span class="t-num">3</span><span class="t-p">,</span> <span class="t-num">175</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-Ty">Line</span><span class="t-p">(</span><span class="t-str">&quot;mossy muffin&quot;</span><span class="t-p">,</span> <span class="t-num">1</span><span class="t-p">,</span> <span class="t-num">400</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-p">]</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;+------------------------------------+&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;|          THE  SLOW  CAFE           |&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;+------------------------------------+&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">total</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">l</span> <span class="t-kw">in</span> <span class="t-id">lines</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">cost</span> <span class="t-op">=</span> <span class="t-id">l</span><span class="t-p">.</span><span class="t-mem">count</span> <span class="t-op">*</span> <span class="t-id">l</span><span class="t-p">.</span><span class="t-mem">cents</span>
+</span><span class="ln">        <span class="t-id">total</span> <span class="t-op">+=</span> <span class="t-id">cost</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;| </span><span class="t-interp">{</span><span class="t-id">l</span><span class="t-p">.</span><span class="t-mem">count</span><span class="t-spec">:2</span><span class="t-interp">}</span><span class="t-str"> x </span><span class="t-interp">{</span><span class="t-id">l</span><span class="t-p">.</span><span class="t-mem">item</span><span class="t-spec">:-16</span><span class="t-interp">}</span><span class="t-str">  </span><span class="t-interp">{</span><span class="t-call">money</span><span class="t-p">(</span><span class="t-id">cost</span><span class="t-p">)</span><span class="t-spec">:11.2</span><span class="t-interp">}</span><span class="t-str"> |&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;|                         ---------- |&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">tip</span> <span class="t-op">=</span> <span class="t-id">total</span> <span class="t-op">*</span> <span class="t-num">15</span> <span class="t-op">/</span> <span class="t-num">100</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;| </span><span class="t-interp">{</span><span class="t-str">&quot;tip (15%)&quot;</span><span class="t-spec">:-21</span><span class="t-interp">}</span><span class="t-str">  </span><span class="t-interp">{</span><span class="t-call">money</span><span class="t-p">(</span><span class="t-id">tip</span><span class="t-p">)</span><span class="t-spec">:11.2</span><span class="t-interp">}</span><span class="t-str"> |&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;| </span><span class="t-interp">{</span><span class="t-str">&quot;TOTAL&quot;</span><span class="t-spec">:-21</span><span class="t-interp">}</span><span class="t-str">  </span><span class="t-interp">{</span><span class="t-call">money</span><span class="t-p">(</span><span class="t-id">total</span> <span class="t-op">+</span> <span class="t-id">tip</span><span class="t-p">)</span><span class="t-spec">:11.2</span><span class="t-interp">}</span><span class="t-str"> |&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;+------------------------------------+&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># format() writes into a buffer and gives back the text it wrote.</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">buffer</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-num">64</span><span class="t-p">]</span><span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">order_code</span> <span class="t-op">=</span> <span class="t-bi">format</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">buffer</span><span class="t-p">,</span> <span class="t-str">&quot;ORD-</span><span class="t-interp">{</span><span class="t-id">total</span><span class="t-spec">:06</span><span class="t-interp">}</span><span class="t-str">-</span><span class="t-interp">{</span><span class="t-id">total</span><span class="t-spec">:X</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;order code: </span><span class="t-interp">{</span><span class="t-id">order_code</span><span class="t-interp">}</span><span class="t-str"> (</span><span class="t-interp">{</span><span class="t-id">order_code</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-interp">}</span><span class="t-str"> characters)&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># A string with {slots} is a value too, so any function that takes text</span>
+</span><span class="ln">    <span class="t-com"># can be given one.</span>
+</span><span class="ln">    <span class="t-call">stamp</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">lines</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-interp">}</span><span class="t-str"> orders, paid </span><span class="t-interp">{</span><span class="t-call">money</span><span class="t-p">(</span><span class="t-id">total</span> <span class="t-op">+</span> <span class="t-id">tip</span><span class="t-p">)</span><span class="t-spec">:.2</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Slicing: no copying, just a window onto the same bytes.</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;the part after the dash: </span><span class="t-interp">{</span><span class="t-id">order_code</span><span class="t-p">[</span><span class="t-num">4</span><span class="t-op">..</span><span class="t-num">10</span><span class="t-p">]</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;starts with ORD? </span><span class="t-interp">{</span><span class="t-id">order_code</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-op">..</span><span class="t-num">3</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-str">&quot;ORD&quot;</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Reading numbers back out of text.</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">amount</span> <span class="t-op">=</span> <span class="t-bi">parse_int</span><span class="t-p">(</span><span class="t-id">order_code</span><span class="t-p">[</span><span class="t-num">4</span><span class="t-op">..</span><span class="t-num">10</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">price</span> <span class="t-op">=</span> <span class="t-bi">parse_float</span><span class="t-p">(</span><span class="t-str">&quot;3.75&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;parsed back: </span><span class="t-interp">{</span><span class="t-id">amount</span><span class="t-interp">}</span><span class="t-str">, and 3.75 * 2 = </span><span class="t-interp">{</span><span class="t-id">price</span> <span class="t-op">*</span> <span class="t-num">2.0</span><span class="t-spec">:.2</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Characters are just numbers.</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">letter</span> <span class="t-op">=</span> <span class="t-id">order_code</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;the first character is </span><span class="t-interp">{</span><span class="t-id">letter</span><span class="t-spec">:c</span><span class="t-interp">}</span><span class="t-str">, which is number </span><span class="t-interp">{</span><span class="t-id">letter</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;quotes </span><span class="t-esc">\&quot;</span><span class="t-str">like this</span><span class="t-esc">\&quot;</span><span class="t-str"> and </span><span class="t-esc">\{</span><span class="t-str">curly brackets} need a backslash&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Letters beyond plain English take several bytes each (UTF-8).</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">name</span> <span class="t-op">=</span> <span class="t-str">&quot;café&quot;</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-esc">\&quot;</span><span class="t-interp">{</span><span class="t-id">name</span><span class="t-interp">}</span><span class="t-esc">\&quot;</span><span class="t-str"> has 4 letters but </span><span class="t-interp">{</span><span class="t-id">name</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-interp">}</span><span class="t-str"> bytes&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>+------------------------------------+
+|          THE  SLOW  CAFE           |
++------------------------------------+
+|  2 x leaf latte               7.00 |
+|  1 x dew drop tea             2.25 |
+|  3 x clover cake              5.25 |
+|  1 x mossy muffin             4.00 |
+|                         ---------- |
+| tip (15%)                     2.77 |
+| TOTAL                        21.27 |
++------------------------------------+
+
+order code: ORD-001850-73A (14 characters)
+*** 4 orders, paid 21.27 ***
+the part after the dash: 001850
+starts with ORD? true
+parsed back: 1850, and 3.75 * 2 = 7.50
+
+the first character is O, which is number 79
+quotes &quot;like this&quot; and {curly brackets} need a backslash
+&quot;café&quot; has 4 letters but 5 bytes</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=strings+and+format+example" data-search="strings and format example">strings and format example</a>, <a href="/?q=strings+and+formatting+example+program" data-search="strings and formatting example program">strings and formatting example program</a>, <a href="/?q=a+cafe+receipt%3A+format+slots%2C+slicing%2C+parsing%2C+utf-8" data-search="a cafe receipt: format slots, slicing, parsing, utf-8">a cafe receipt: format slots, slicing, parsing, utf-8</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

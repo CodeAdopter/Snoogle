@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A tiny regular expression engine - Snoogle</title>
+<meta name="description" content="A regular expression engine, and why a naive one blows up. Along the way it uses 256-bit character sets and two algorithms checked against each other.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-regex" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-regex">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">advanced</span></div>
+<h1 class="entry-title">A tiny regular expression engine</h1>
+<div class="entry-body"><p>A regular expression engine, and why a naive one blows up. Along the way it uses 256-bit character sets and two algorithms checked against each other.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># A tiny regular expression engine</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># A regular expression (&quot;regex&quot;) is a little pattern for searching text:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     sn.il       &quot;sn&quot;, any one character, then &quot;il&quot;:  snail, snoil</span>
+</span><span class="ln"><span class="t-com">#     colou?r     the u is optional:                   color, colour</span>
+</span><span class="ln"><span class="t-com">#     [a-z]+      one or more lower-case letters</span>
+</span><span class="ln"><span class="t-com">#     ^\d+$       the WHOLE text (^ start, $ end) is digits</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Our engine understands:  .  [abc]  [a-z]  [^abc]  \d \w \s  \.  ?  *  +  ^  $</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># The usual first attempt is &quot;backtracking&quot;: try one way, and if it fails,</span>
+</span><span class="ln"><span class="t-com"># back up and try another. It is simple, but some patterns make it try an</span>
+</span><span class="ln"><span class="t-com"># astronomical number of ways. We'll build it, then build the fast way:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Picture the pattern as a row of stepping stones, one per piece, with the</span>
+</span><span class="ln"><span class="t-com"># finish line after the last stone. Instead of trying one route at a time,</span>
+</span><span class="ln"><span class="t-com"># keep track of EVERY stone we could be standing on at once. Read a</span>
+</span><span class="ln"><span class="t-com"># character, and move all of them together. The whole set of stones fits in</span>
+</span><span class="ln"><span class="t-com"># one 64-bit number, one bit per stone. The time is now (text length) x</span>
+</span><span class="ln"><span class="t-com"># (pattern length) at worst, always. This is the idea behind real tools such</span>
+</span><span class="ln"><span class="t-com"># as grep (Ken Thompson's construction).</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - a 256-bit set of characters, as four u64 numbers</span>
+</span><span class="ln"><span class="t-com">#   - an enum for how often a piece may repeat</span>
+</span><span class="ln"><span class="t-com">#   - `i in states`: is bit i set? and `for i in states`: visit every set bit</span>
+</span><span class="ln"><span class="t-com">#   - two algorithms for the same job, checked against each other</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">enum</span> <span class="t-Ty">Repeat</span><span class="t-op">:</span> <span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-Ty">Once</span>        <span class="t-com"># exactly once</span>
+</span><span class="ln">    <span class="t-Ty">Maybe</span>       <span class="t-com"># ?  zero or one time</span>
+</span><span class="ln">    <span class="t-Ty">Many</span>        <span class="t-com"># *  zero or more times</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># One piece of a pattern: a set of characters it accepts, and a repeat.</span>
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Piece</span>
+</span><span class="ln">    <span class="t-id">accepts</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-num">4</span><span class="t-p">]</span><span class="t-ty">u64</span>         <span class="t-com"># bit c says whether character c is accepted</span>
+</span><span class="ln">    <span class="t-id">repeat</span><span class="t-op">:</span> <span class="t-Ty">Repeat</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">allow</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-op">:</span> <span class="t-ty">u8</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">accepts</span><span class="t-p">[</span><span class="t-id">c</span> <span class="t-op">&gt;&gt;</span> <span class="t-num">6</span><span class="t-p">]</span> <span class="t-op">|=</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-p">(</span><span class="t-id">c</span> <span class="t-op">&amp;</span> <span class="t-num">63</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">allow_range</span><span class="t-p">(</span><span class="t-id">low</span><span class="t-op">:</span> <span class="t-ty">u8</span><span class="t-p">,</span> <span class="t-id">high</span><span class="t-op">:</span> <span class="t-ty">u8</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">c</span> <span class="t-kw">in</span> <span class="t-id">low</span><span class="t-op">..</span><span class="t-id">high</span> <span class="t-op">+</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-call">allow</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">matches</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-op">:</span> <span class="t-ty">u8</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-p">(</span><span class="t-id">accepts</span><span class="t-p">[</span><span class="t-id">c</span> <span class="t-op">&gt;&gt;</span> <span class="t-num">6</span><span class="t-p">]</span> <span class="t-op">&gt;&gt;</span> <span class="t-p">(</span><span class="t-id">c</span> <span class="t-op">&amp;</span> <span class="t-num">63</span><span class="t-p">)</span><span class="t-p">)</span> <span class="t-op">&amp;</span> <span class="t-num">1</span> <span class="t-op">!=</span> <span class="t-num">0</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">MaxPieces</span> <span class="t-op">=</span> <span class="t-num">63</span>        <span class="t-com"># stone 63 is the finish line, bit 63 of a u64</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Pattern</span>
+</span><span class="ln">    <span class="t-id">pieces</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-Ty">MaxPieces</span><span class="t-p">]</span><span class="t-Ty">Piece</span>
+</span><span class="ln">    <span class="t-id">count</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">from_start</span><span class="t-op">:</span> <span class="t-ty">bool</span>        <span class="t-com"># ^ at the front</span>
+</span><span class="ln">    <span class="t-id">to_end</span><span class="t-op">:</span> <span class="t-ty">bool</span>            <span class="t-com"># $ at the back</span>
+</span><span class="ln">    <span class="t-id">problem</span><span class="t-op">:</span> <span class="t-ty">str</span>            <span class="t-com"># empty if the pattern made sense</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># ---- Reading a pattern -------------------------------------------------------</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">add_escape</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">piece</span><span class="t-op">:</span> <span class="t-Ty">Piece</span><span class="t-p">,</span> <span class="t-id">c</span><span class="t-op">:</span> <span class="t-ty">u8</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">match</span> <span class="t-id">c</span>
+</span><span class="ln">        <span class="t-chr">'d'</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow_range</span><span class="t-p">(</span><span class="t-chr">'0'</span><span class="t-p">,</span> <span class="t-chr">'9'</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-chr">'w'</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow_range</span><span class="t-p">(</span><span class="t-chr">'a'</span><span class="t-p">,</span> <span class="t-chr">'z'</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow_range</span><span class="t-p">(</span><span class="t-chr">'A'</span><span class="t-p">,</span> <span class="t-chr">'Z'</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow_range</span><span class="t-p">(</span><span class="t-chr">'0'</span><span class="t-p">,</span> <span class="t-chr">'9'</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow</span><span class="t-p">(</span><span class="t-chr">'_'</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-chr">'s'</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow</span><span class="t-p">(</span><span class="t-chr">' '</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow</span><span class="t-p">(</span><span class="t-chr">'\t'</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow</span><span class="t-p">(</span><span class="t-chr">'\n'</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">else</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-p">)</span>          <span class="t-com"># \. means a real dot, and so on</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">compile</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-Ty">Pattern</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">p</span><span class="t-op">:</span> <span class="t-Ty">Pattern</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">i</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-op">&gt;</span> <span class="t-num">0</span> <span class="t-kw">and</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-chr">'^'</span>
+</span><span class="ln">        <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">from_start</span> <span class="t-op">=</span> <span class="t-const">true</span>
+</span><span class="ln">        <span class="t-id">i</span> <span class="t-op">=</span> <span class="t-num">1</span>
+</span><span class="ln">    <span class="t-kw">while</span> <span class="t-id">i</span> <span class="t-op">&lt;</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">c</span> <span class="t-op">=</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">c</span> <span class="t-op">==</span> <span class="t-chr">'</main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>
+</span> <span class="t-kw">and</span> <span class="t-id">i</span> <span class="t-op">==</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-op">-</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">to_end</span> <span class="t-op">=</span> <span class="t-const">true</span>
+</span><span class="ln">            <span class="t-kw">break</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">c</span> <span class="t-op">==</span> <span class="t-chr">'?'</span> <span class="t-kw">or</span> <span class="t-id">c</span> <span class="t-op">==</span> <span class="t-chr">'*'</span> <span class="t-kw">or</span> <span class="t-id">c</span> <span class="t-op">==</span> <span class="t-chr">'+'</span>
+</span><span class="ln">            <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">problem</span> <span class="t-op">=</span> <span class="t-str">&quot;a repeat with nothing before it&quot;</span>
+</span><span class="ln">            <span class="t-kw">return</span> <span class="t-id">p</span>
+</span><span class="ln">
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">piece</span><span class="t-op">:</span> <span class="t-Ty">Piece</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">c</span> <span class="t-op">==</span> <span class="t-chr">'.'</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow_range</span><span class="t-p">(</span><span class="t-num">0</span><span class="t-p">,</span> <span class="t-num">255</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-kw">elif</span> <span class="t-id">c</span> <span class="t-op">==</span> <span class="t-chr">'\\'</span> <span class="t-kw">and</span> <span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span> <span class="t-op">&lt;</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">            <span class="t-call">add_escape</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">piece</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">2</span>
+</span><span class="ln">        <span class="t-kw">elif</span> <span class="t-id">c</span> <span class="t-op">==</span> <span class="t-chr">'['</span>
+</span><span class="ln">            <span class="t-com"># A class like [a-z_] or, with ^, everything except: [^0-9]</span>
+</span><span class="ln">            <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-kw">let</span> <span class="t-id">negate</span> <span class="t-op">=</span> <span class="t-id">i</span> <span class="t-op">&lt;</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-kw">and</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-chr">'^'</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">negate</span>
+</span><span class="ln">                <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-kw">while</span> <span class="t-id">i</span> <span class="t-op">&lt;</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-kw">and</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">!=</span> <span class="t-chr">']'</span>
+</span><span class="ln">                <span class="t-kw">if</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-chr">'\\'</span> <span class="t-kw">and</span> <span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span> <span class="t-op">&lt;</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">                    <span class="t-call">add_escape</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">piece</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">                    <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">2</span>
+</span><span class="ln">                <span class="t-kw">elif</span> <span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">2</span> <span class="t-op">&lt;</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-kw">and</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-chr">'-'</span> <span class="t-kw">and</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">2</span><span class="t-p">]</span> <span class="t-op">!=</span> <span class="t-chr">']'</span>
+</span><span class="ln">                    <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow_range</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">2</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">                    <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">3</span>
+</span><span class="ln">                <span class="t-kw">else</span>
+</span><span class="ln">                    <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">                    <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">i</span> <span class="t-op">&gt;=</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">                <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">problem</span> <span class="t-op">=</span> <span class="t-str">&quot;a [ without its ]&quot;</span>
+</span><span class="ln">                <span class="t-kw">return</span> <span class="t-id">p</span>
+</span><span class="ln">            <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">1</span>                  <span class="t-com"># skip the ]</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">negate</span>
+</span><span class="ln">                <span class="t-kw">for</span> <span class="t-id">k</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-num">4</span>
+</span><span class="ln">                    <span class="t-id">piece</span><span class="t-p">.</span><span class="t-mem">accepts</span><span class="t-p">[</span><span class="t-id">k</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-op">~</span><span class="t-id">piece</span><span class="t-p">.</span><span class="t-mem">accepts</span><span class="t-p">[</span><span class="t-id">k</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">else</span>
+</span><span class="ln">            <span class="t-id">piece</span><span class="t-p">.</span><span class="t-call">allow</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">
+</span><span class="ln">        <span class="t-com"># A repeat after the piece? x+ is the same as x x*, so it becomes two.</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">i</span> <span class="t-op">&lt;</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-kw">and</span> <span class="t-p">(</span><span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-chr">'?'</span> <span class="t-kw">or</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-chr">'*'</span> <span class="t-kw">or</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-chr">'+'</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">let</span> <span class="t-id">r</span> <span class="t-op">=</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-id">i</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">r</span> <span class="t-op">==</span> <span class="t-chr">'+'</span>
+</span><span class="ln">                <span class="t-kw">if</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span> <span class="t-op">==</span> <span class="t-Ty">MaxPieces</span>
+</span><span class="ln">                    <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">problem</span> <span class="t-op">=</span> <span class="t-str">&quot;too long&quot;</span>
+</span><span class="ln">                    <span class="t-kw">return</span> <span class="t-id">p</span>
+</span><span class="ln">                <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">pieces</span><span class="t-p">[</span><span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">piece</span>
+</span><span class="ln">                <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">                <span class="t-id">piece</span><span class="t-p">.</span><span class="t-mem">repeat</span> <span class="t-op">=</span> <span class="t-Ty">Many</span>
+</span><span class="ln">            <span class="t-kw">else</span>
+</span><span class="ln">                <span class="t-id">piece</span><span class="t-p">.</span><span class="t-mem">repeat</span> <span class="t-op">=</span> <span class="t-id">r</span> <span class="t-op">==</span> <span class="t-chr">'?'</span> <span class="t-op">?</span> <span class="t-Ty">Maybe</span> <span class="t-op">:</span> <span class="t-Ty">Many</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span> <span class="t-op">==</span> <span class="t-Ty">MaxPieces</span>
+</span><span class="ln">            <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">problem</span> <span class="t-op">=</span> <span class="t-str">&quot;too long&quot;</span>
+</span><span class="ln">            <span class="t-kw">return</span> <span class="t-id">p</span>
+</span><span class="ln">        <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">pieces</span><span class="t-p">[</span><span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">piece</span>
+</span><span class="ln">        <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">p</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># ---- The fast way: all the stones at once --------------------------------------</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># A piece that may be skipped (? or *) lets you hop to the next stone for</span>
+</span><span class="ln"><span class="t-com"># free. Going left to right, every hop is seen, even several in a row.</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">add_hops</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-Ty">Pattern</span><span class="t-p">,</span> <span class="t-id">stones</span><span class="t-op">:</span> <span class="t-ty">u64</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">u64</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">s</span> <span class="t-op">=</span> <span class="t-id">stones</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-id">s</span> <span class="t-kw">and</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">pieces</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">repeat</span> <span class="t-op">!=</span> <span class="t-Ty">Once</span>
+</span><span class="ln">            <span class="t-id">s</span> <span class="t-op">|=</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-p">(</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">s</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">search</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-Ty">Pattern</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">finish</span><span class="t-op">:</span> <span class="t-ty">u64</span> <span class="t-op">=</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">stones</span> <span class="t-op">=</span> <span class="t-call">add_hops</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-num">1</span><span class="t-p">)</span>                 <span class="t-com"># we start on stone 0</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">pos</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">stones</span> <span class="t-op">&amp;</span> <span class="t-id">finish</span> <span class="t-op">!=</span> <span class="t-num">0</span> <span class="t-kw">and</span> <span class="t-kw">not</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">to_end</span>
+</span><span class="ln">            <span class="t-kw">return</span> <span class="t-const">true</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">c</span> <span class="t-op">=</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-id">pos</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">next</span><span class="t-op">:</span> <span class="t-ty">u64</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-id">stones</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">i</span> <span class="t-op">&lt;</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span> <span class="t-kw">and</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">pieces</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-call">matches</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-com"># A * piece may match again, so we stay on its stone.</span>
+</span><span class="ln">                <span class="t-id">next</span> <span class="t-op">|=</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">pieces</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">repeat</span> <span class="t-op">==</span> <span class="t-Ty">Many</span> <span class="t-op">?</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-id">i</span> <span class="t-op">:</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-p">(</span><span class="t-id">i</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-kw">not</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">from_start</span>
+</span><span class="ln">            <span class="t-id">next</span> <span class="t-op">|=</span> <span class="t-num">1</span>                           <span class="t-com"># a match may also start here</span>
+</span><span class="ln">        <span class="t-id">stones</span> <span class="t-op">=</span> <span class="t-call">add_hops</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-id">next</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">stones</span> <span class="t-op">&amp;</span> <span class="t-id">finish</span> <span class="t-op">!=</span> <span class="t-num">0</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># ---- The simple way: one route at a time ---------------------------------------</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">var</span> <span class="t-id">steps</span><span class="t-op">:</span> <span class="t-ty">i64</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">try_route</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-Ty">Pattern</span><span class="t-p">,</span> <span class="t-id">piece</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">,</span> <span class="t-id">pos</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-id">steps</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-id">piece</span> <span class="t-op">==</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-kw">not</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">to_end</span> <span class="t-kw">or</span> <span class="t-id">pos</span> <span class="t-op">==</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">here</span> <span class="t-op">=</span> <span class="t-op">&amp;</span><span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">pieces</span><span class="t-p">[</span><span class="t-id">piece</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">fits</span> <span class="t-op">=</span> <span class="t-id">pos</span> <span class="t-op">&lt;</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-kw">and</span> <span class="t-id">here</span><span class="t-p">.</span><span class="t-call">matches</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-p">[</span><span class="t-id">pos</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">match</span> <span class="t-id">here</span><span class="t-p">.</span><span class="t-mem">repeat</span>
+</span><span class="ln">        <span class="t-Ty">Once</span>
+</span><span class="ln">            <span class="t-kw">return</span> <span class="t-id">fits</span> <span class="t-kw">and</span> <span class="t-call">try_route</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-id">piece</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">,</span> <span class="t-id">pos</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-Ty">Maybe</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">fits</span> <span class="t-kw">and</span> <span class="t-call">try_route</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-id">piece</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">,</span> <span class="t-id">pos</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-kw">return</span> <span class="t-const">true</span>
+</span><span class="ln">            <span class="t-kw">return</span> <span class="t-call">try_route</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-id">piece</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">,</span> <span class="t-id">pos</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-Ty">Many</span>
+</span><span class="ln">            <span class="t-com"># Take as many as we can, then give them back one at a time.</span>
+</span><span class="ln">            <span class="t-kw">var</span> <span class="t-id">end</span> <span class="t-op">=</span> <span class="t-id">pos</span>
+</span><span class="ln">            <span class="t-kw">while</span> <span class="t-id">end</span> <span class="t-op">&lt;</span> <span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-kw">and</span> <span class="t-id">here</span><span class="t-p">.</span><span class="t-call">matches</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-p">[</span><span class="t-id">end</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-id">end</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-kw">loop</span>
+</span><span class="ln">                <span class="t-kw">if</span> <span class="t-call">try_route</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-id">piece</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">,</span> <span class="t-id">end</span><span class="t-p">)</span>
+</span><span class="ln">                    <span class="t-kw">return</span> <span class="t-const">true</span>
+</span><span class="ln">                <span class="t-kw">if</span> <span class="t-id">end</span> <span class="t-op">==</span> <span class="t-id">pos</span>
+</span><span class="ln">                    <span class="t-kw">return</span> <span class="t-const">false</span>
+</span><span class="ln">                <span class="t-id">end</span> <span class="t-op">-=</span> <span class="t-num">1</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">search_slowly</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-op">:</span> <span class="t-op">*</span><span class="t-Ty">Pattern</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">start</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-op">+</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-call">try_route</span><span class="t-p">(</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-num">0</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">,</span> <span class="t-id">start</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">return</span> <span class="t-const">true</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">from_start</span>
+</span><span class="ln">            <span class="t-kw">break</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-const">false</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># ---- Trying it out -------------------------------------------------------------</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">tests</span> <span class="t-op">=</span> <span class="t-p">[</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;sn.il&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;a snail on a wall&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;sn.il&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;a snake on a wall&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;colou?r&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;what color?&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;colou?r&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;what colour?&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;^[a-z]+@[a-z]+</span><span class="t-esc">\\</span><span class="t-str">.com<!--VIEW-->
+<section class="home">
+  <p class="tagline">Ask about Snail. Answers, with code that runs, appear while you type.</p>
+  <div class="home-actions">
+    <button type="button" class="btn" data-action="search">Snoogle search</button>
+    <button type="button" class="btn" data-action="sluggish">I&rsquo;m feeling sluggish</button>
+  </div>
+  <!--TOPICS--><nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse a topic</p><ul><li><a href="/t/start" data-topic="start"><span>Getting started</span><span class="n">17</span></a></li><li><a href="/t/basics" data-topic="basics"><span>Variables &amp; numbers</span><span class="n">27</span></a></li><li><a href="/t/text" data-topic="text"><span>Strings &amp; printing</span><span class="n">53</span></a></li><li><a href="/t/collections" data-topic="collections"><span>Arrays &amp; lists</span><span class="n">52</span></a></li><li><a href="/t/flow" data-topic="flow"><span>Control flow</span><span class="n">27</span></a></li><li><a href="/t/functions" data-topic="functions"><span>Functions</span><span class="n">21</span></a></li><li><a href="/t/types" data-topic="types"><span>Custom types &amp; data structures</span><span class="n">29</span></a></li><li><a href="/t/generic-code" data-topic="generic-code"><span>Generics &amp; sequences</span><span class="n">20</span></a></li><li><a href="/t/memory" data-topic="memory"><span>Pointers &amp; memory</span><span class="n">14</span></a></li><li><a href="/t/io" data-topic="io"><span>Input, output &amp; the system</span><span class="n">24</span></a></li><li><a href="/t/modules" data-topic="modules"><span>Files, modules &amp; libraries</span><span class="n">12</span></a></li><li><a href="/t/library" data-topic="library"><span>The base library</span><span class="n">35</span></a></li><li><a href="/t/errors" data-topic="errors"><span>Errors &amp; debugging</span><span class="n">16</span></a></li><li><a href="/t/testing" data-topic="testing"><span>Testing &amp; safety</span><span class="n">11</span></a></li><li><a href="/t/advanced" data-topic="advanced"><span>Threads, SIMD, C &amp; compile time</span><span class="n">24</span></a></li><li><a href="/t/games" data-topic="games"><span>Games &amp; graphics</span><span class="n">21</span></a></li><li><a href="/t/tools" data-topic="tools"><span>Tools &amp; editor</span><span class="n">9</span></a></li><li><a href="/t/builtins" data-topic="builtins"><span>Builtins &amp; keywords</span><span class="n">3</span></a></li><li><a href="/t/examples" data-topic="examples"><span>Example programs</span><span class="n">46</span></a></li></ul></nav><!--/TOPICS-->
+</section>
+<!--/VIEW-->quot;</span><span class="t-p">,</span> <span class="t-str">&quot;slow@garden.com&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;^[a-z]+@[a-z]+</span><span class="t-esc">\\</span><span class="t-str">.com<!--VIEW-->
+<section class="home">
+  <p class="tagline">Ask about Snail. Answers, with code that runs, appear while you type.</p>
+  <div class="home-actions">
+    <button type="button" class="btn" data-action="search">Snoogle search</button>
+    <button type="button" class="btn" data-action="sluggish">I&rsquo;m feeling sluggish</button>
+  </div>
+  <!--TOPICS--><nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse a topic</p><ul><li><a href="/t/start" data-topic="start"><span>Getting started</span><span class="n">17</span></a></li><li><a href="/t/basics" data-topic="basics"><span>Variables &amp; numbers</span><span class="n">27</span></a></li><li><a href="/t/text" data-topic="text"><span>Strings &amp; printing</span><span class="n">53</span></a></li><li><a href="/t/collections" data-topic="collections"><span>Arrays &amp; lists</span><span class="n">52</span></a></li><li><a href="/t/flow" data-topic="flow"><span>Control flow</span><span class="n">27</span></a></li><li><a href="/t/functions" data-topic="functions"><span>Functions</span><span class="n">21</span></a></li><li><a href="/t/types" data-topic="types"><span>Custom types &amp; data structures</span><span class="n">29</span></a></li><li><a href="/t/generic-code" data-topic="generic-code"><span>Generics &amp; sequences</span><span class="n">20</span></a></li><li><a href="/t/memory" data-topic="memory"><span>Pointers &amp; memory</span><span class="n">14</span></a></li><li><a href="/t/io" data-topic="io"><span>Input, output &amp; the system</span><span class="n">24</span></a></li><li><a href="/t/modules" data-topic="modules"><span>Files, modules &amp; libraries</span><span class="n">12</span></a></li><li><a href="/t/library" data-topic="library"><span>The base library</span><span class="n">35</span></a></li><li><a href="/t/errors" data-topic="errors"><span>Errors &amp; debugging</span><span class="n">16</span></a></li><li><a href="/t/testing" data-topic="testing"><span>Testing &amp; safety</span><span class="n">11</span></a></li><li><a href="/t/advanced" data-topic="advanced"><span>Threads, SIMD, C &amp; compile time</span><span class="n">24</span></a></li><li><a href="/t/games" data-topic="games"><span>Games &amp; graphics</span><span class="n">21</span></a></li><li><a href="/t/tools" data-topic="tools"><span>Tools &amp; editor</span><span class="n">9</span></a></li><li><a href="/t/builtins" data-topic="builtins"><span>Builtins &amp; keywords</span><span class="n">3</span></a></li><li><a href="/t/examples" data-topic="examples"><span>Example programs</span><span class="n">46</span></a></li></ul></nav><!--/TOPICS-->
+</section>
+<!--/VIEW-->quot;</span><span class="t-p">,</span> <span class="t-str">&quot;slow@garden.org&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;^</span><span class="t-esc">\\</span><span class="t-str">d+<!--VIEW-->
+<section class="home">
+  <p class="tagline">Ask about Snail. Answers, with code that runs, appear while you type.</p>
+  <div class="home-actions">
+    <button type="button" class="btn" data-action="search">Snoogle search</button>
+    <button type="button" class="btn" data-action="sluggish">I&rsquo;m feeling sluggish</button>
+  </div>
+  <!--TOPICS--><nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse a topic</p><ul><li><a href="/t/start" data-topic="start"><span>Getting started</span><span class="n">17</span></a></li><li><a href="/t/basics" data-topic="basics"><span>Variables &amp; numbers</span><span class="n">27</span></a></li><li><a href="/t/text" data-topic="text"><span>Strings &amp; printing</span><span class="n">53</span></a></li><li><a href="/t/collections" data-topic="collections"><span>Arrays &amp; lists</span><span class="n">52</span></a></li><li><a href="/t/flow" data-topic="flow"><span>Control flow</span><span class="n">27</span></a></li><li><a href="/t/functions" data-topic="functions"><span>Functions</span><span class="n">21</span></a></li><li><a href="/t/types" data-topic="types"><span>Custom types &amp; data structures</span><span class="n">29</span></a></li><li><a href="/t/generic-code" data-topic="generic-code"><span>Generics &amp; sequences</span><span class="n">20</span></a></li><li><a href="/t/memory" data-topic="memory"><span>Pointers &amp; memory</span><span class="n">14</span></a></li><li><a href="/t/io" data-topic="io"><span>Input, output &amp; the system</span><span class="n">24</span></a></li><li><a href="/t/modules" data-topic="modules"><span>Files, modules &amp; libraries</span><span class="n">12</span></a></li><li><a href="/t/library" data-topic="library"><span>The base library</span><span class="n">35</span></a></li><li><a href="/t/errors" data-topic="errors"><span>Errors &amp; debugging</span><span class="n">16</span></a></li><li><a href="/t/testing" data-topic="testing"><span>Testing &amp; safety</span><span class="n">11</span></a></li><li><a href="/t/advanced" data-topic="advanced"><span>Threads, SIMD, C &amp; compile time</span><span class="n">24</span></a></li><li><a href="/t/games" data-topic="games"><span>Games &amp; graphics</span><span class="n">21</span></a></li><li><a href="/t/tools" data-topic="tools"><span>Tools &amp; editor</span><span class="n">9</span></a></li><li><a href="/t/builtins" data-topic="builtins"><span>Builtins &amp; keywords</span><span class="n">3</span></a></li><li><a href="/t/examples" data-topic="examples"><span>Example programs</span><span class="n">46</span></a></li></ul></nav><!--/TOPICS-->
+</section>
+<!--/VIEW-->quot;</span><span class="t-p">,</span> <span class="t-str">&quot;2026&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;^</span><span class="t-esc">\\</span><span class="t-str">d+<!--VIEW-->
+<section class="home">
+  <p class="tagline">Ask about Snail. Answers, with code that runs, appear while you type.</p>
+  <div class="home-actions">
+    <button type="button" class="btn" data-action="search">Snoogle search</button>
+    <button type="button" class="btn" data-action="sluggish">I&rsquo;m feeling sluggish</button>
+  </div>
+  <!--TOPICS--><nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse a topic</p><ul><li><a href="/t/start" data-topic="start"><span>Getting started</span><span class="n">17</span></a></li><li><a href="/t/basics" data-topic="basics"><span>Variables &amp; numbers</span><span class="n">27</span></a></li><li><a href="/t/text" data-topic="text"><span>Strings &amp; printing</span><span class="n">53</span></a></li><li><a href="/t/collections" data-topic="collections"><span>Arrays &amp; lists</span><span class="n">52</span></a></li><li><a href="/t/flow" data-topic="flow"><span>Control flow</span><span class="n">27</span></a></li><li><a href="/t/functions" data-topic="functions"><span>Functions</span><span class="n">21</span></a></li><li><a href="/t/types" data-topic="types"><span>Custom types &amp; data structures</span><span class="n">29</span></a></li><li><a href="/t/generic-code" data-topic="generic-code"><span>Generics &amp; sequences</span><span class="n">20</span></a></li><li><a href="/t/memory" data-topic="memory"><span>Pointers &amp; memory</span><span class="n">14</span></a></li><li><a href="/t/io" data-topic="io"><span>Input, output &amp; the system</span><span class="n">24</span></a></li><li><a href="/t/modules" data-topic="modules"><span>Files, modules &amp; libraries</span><span class="n">12</span></a></li><li><a href="/t/library" data-topic="library"><span>The base library</span><span class="n">35</span></a></li><li><a href="/t/errors" data-topic="errors"><span>Errors &amp; debugging</span><span class="n">16</span></a></li><li><a href="/t/testing" data-topic="testing"><span>Testing &amp; safety</span><span class="n">11</span></a></li><li><a href="/t/advanced" data-topic="advanced"><span>Threads, SIMD, C &amp; compile time</span><span class="n">24</span></a></li><li><a href="/t/games" data-topic="games"><span>Games &amp; graphics</span><span class="n">21</span></a></li><li><a href="/t/tools" data-topic="tools"><span>Tools &amp; editor</span><span class="n">9</span></a></li><li><a href="/t/builtins" data-topic="builtins"><span>Builtins &amp; keywords</span><span class="n">3</span></a></li><li><a href="/t/examples" data-topic="examples"><span>Example programs</span><span class="n">46</span></a></li></ul></nav><!--/TOPICS-->
+</section>
+<!--/VIEW-->quot;</span><span class="t-p">,</span> <span class="t-str">&quot;20x6&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;gr[ae]y&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;a grey shell&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;^s.*l<!--VIEW-->
+<section class="home">
+  <p class="tagline">Ask about Snail. Answers, with code that runs, appear while you type.</p>
+  <div class="home-actions">
+    <button type="button" class="btn" data-action="search">Snoogle search</button>
+    <button type="button" class="btn" data-action="sluggish">I&rsquo;m feeling sluggish</button>
+  </div>
+  <!--TOPICS--><nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse a topic</p><ul><li><a href="/t/start" data-topic="start"><span>Getting started</span><span class="n">17</span></a></li><li><a href="/t/basics" data-topic="basics"><span>Variables &amp; numbers</span><span class="n">27</span></a></li><li><a href="/t/text" data-topic="text"><span>Strings &amp; printing</span><span class="n">53</span></a></li><li><a href="/t/collections" data-topic="collections"><span>Arrays &amp; lists</span><span class="n">52</span></a></li><li><a href="/t/flow" data-topic="flow"><span>Control flow</span><span class="n">27</span></a></li><li><a href="/t/functions" data-topic="functions"><span>Functions</span><span class="n">21</span></a></li><li><a href="/t/types" data-topic="types"><span>Custom types &amp; data structures</span><span class="n">29</span></a></li><li><a href="/t/generic-code" data-topic="generic-code"><span>Generics &amp; sequences</span><span class="n">20</span></a></li><li><a href="/t/memory" data-topic="memory"><span>Pointers &amp; memory</span><span class="n">14</span></a></li><li><a href="/t/io" data-topic="io"><span>Input, output &amp; the system</span><span class="n">24</span></a></li><li><a href="/t/modules" data-topic="modules"><span>Files, modules &amp; libraries</span><span class="n">12</span></a></li><li><a href="/t/library" data-topic="library"><span>The base library</span><span class="n">35</span></a></li><li><a href="/t/errors" data-topic="errors"><span>Errors &amp; debugging</span><span class="n">16</span></a></li><li><a href="/t/testing" data-topic="testing"><span>Testing &amp; safety</span><span class="n">11</span></a></li><li><a href="/t/advanced" data-topic="advanced"><span>Threads, SIMD, C &amp; compile time</span><span class="n">24</span></a></li><li><a href="/t/games" data-topic="games"><span>Games &amp; graphics</span><span class="n">21</span></a></li><li><a href="/t/tools" data-topic="tools"><span>Tools &amp; editor</span><span class="n">9</span></a></li><li><a href="/t/builtins" data-topic="builtins"><span>Builtins &amp; keywords</span><span class="n">3</span></a></li><li><a href="/t/examples" data-topic="examples"><span>Example programs</span><span class="n">46</span></a></li></ul></nav><!--/TOPICS-->
+</section>
+<!--/VIEW-->quot;</span><span class="t-p">,</span> <span class="t-str">&quot;snail&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;^s.*l<!--VIEW-->
+<section class="home">
+  <p class="tagline">Ask about Snail. Answers, with code that runs, appear while you type.</p>
+  <div class="home-actions">
+    <button type="button" class="btn" data-action="search">Snoogle search</button>
+    <button type="button" class="btn" data-action="sluggish">I&rsquo;m feeling sluggish</button>
+  </div>
+  <!--TOPICS--><nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse a topic</p><ul><li><a href="/t/start" data-topic="start"><span>Getting started</span><span class="n">17</span></a></li><li><a href="/t/basics" data-topic="basics"><span>Variables &amp; numbers</span><span class="n">27</span></a></li><li><a href="/t/text" data-topic="text"><span>Strings &amp; printing</span><span class="n">53</span></a></li><li><a href="/t/collections" data-topic="collections"><span>Arrays &amp; lists</span><span class="n">52</span></a></li><li><a href="/t/flow" data-topic="flow"><span>Control flow</span><span class="n">27</span></a></li><li><a href="/t/functions" data-topic="functions"><span>Functions</span><span class="n">21</span></a></li><li><a href="/t/types" data-topic="types"><span>Custom types &amp; data structures</span><span class="n">29</span></a></li><li><a href="/t/generic-code" data-topic="generic-code"><span>Generics &amp; sequences</span><span class="n">20</span></a></li><li><a href="/t/memory" data-topic="memory"><span>Pointers &amp; memory</span><span class="n">14</span></a></li><li><a href="/t/io" data-topic="io"><span>Input, output &amp; the system</span><span class="n">24</span></a></li><li><a href="/t/modules" data-topic="modules"><span>Files, modules &amp; libraries</span><span class="n">12</span></a></li><li><a href="/t/library" data-topic="library"><span>The base library</span><span class="n">35</span></a></li><li><a href="/t/errors" data-topic="errors"><span>Errors &amp; debugging</span><span class="n">16</span></a></li><li><a href="/t/testing" data-topic="testing"><span>Testing &amp; safety</span><span class="n">11</span></a></li><li><a href="/t/advanced" data-topic="advanced"><span>Threads, SIMD, C &amp; compile time</span><span class="n">24</span></a></li><li><a href="/t/games" data-topic="games"><span>Games &amp; graphics</span><span class="n">21</span></a></li><li><a href="/t/tools" data-topic="tools"><span>Tools &amp; editor</span><span class="n">9</span></a></li><li><a href="/t/builtins" data-topic="builtins"><span>Builtins &amp; keywords</span><span class="n">3</span></a></li><li><a href="/t/examples" data-topic="examples"><span>Example programs</span><span class="n">46</span></a></li></ul></nav><!--/TOPICS-->
+</section>
+<!--/VIEW-->quot;</span><span class="t-p">,</span> <span class="t-str">&quot;snails&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;[^a-z ]&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;only lower case here&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;[^a-z ]&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;except for THIS&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-esc">\\</span><span class="t-str">w+</span><span class="t-esc">\\</span><span class="t-str">s</span><span class="t-esc">\\</span><span class="t-str">w+&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;two words&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;ab*c&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;ac&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-p">(</span><span class="t-str">&quot;ab+c&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;ac&quot;</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-p">(</span><span class="t-id">pattern</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">)</span> <span class="t-kw">in</span> <span class="t-id">tests</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">p</span> <span class="t-op">=</span> <span class="t-call">compile</span><span class="t-p">(</span><span class="t-id">pattern</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">fast</span> <span class="t-op">=</span> <span class="t-call">search</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">assert</span><span class="t-p">(</span><span class="t-id">fast</span> <span class="t-op">==</span> <span class="t-call">search_slowly</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-id">text</span><span class="t-p">)</span><span class="t-p">)</span>     <span class="t-com"># both ways must agree</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">answer</span> <span class="t-op">=</span> <span class="t-id">fast</span> <span class="t-op">?</span> <span class="t-str">&quot;match   &quot;</span> <span class="t-op">:</span> <span class="t-str">&quot;no match&quot;</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">answer</span><span class="t-interp">}</span><span class="t-str">  </span><span class="t-interp">{</span><span class="t-id">pattern</span><span class="t-spec">:-22</span><span class="t-interp">}</span><span class="t-str"> </span><span class="t-esc">\&quot;</span><span class="t-interp">{</span><span class="t-id">text</span><span class="t-interp">}</span><span class="t-esc">\&quot;</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">broken</span> <span class="t-op">=</span> <span class="t-call">compile</span><span class="t-p">(</span><span class="t-str">&quot;*oops&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;compile(</span><span class="t-esc">\&quot;</span><span class="t-str">*oops</span><span class="t-esc">\&quot;</span><span class="t-str">) says: </span><span class="t-interp">{</span><span class="t-id">broken</span><span class="t-p">.</span><span class="t-mem">problem</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># The trap: n optional a's followed by n a's, against a text of n a's.</span>
+</span><span class="ln">    <span class="t-com"># The slow way tries about 2^n routes. The fast way barely notices.</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;  n    slow way: steps    fast way: steps&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">n</span> <span class="t-kw">in</span> <span class="t-p">[</span><span class="t-num">5</span><span class="t-p">,</span> <span class="t-num">10</span><span class="t-p">,</span> <span class="t-num">15</span><span class="t-p">,</span> <span class="t-num">20</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">pattern</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">u8</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">text</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">u8</span>
+</span><span class="ln">        <span class="t-id">pattern</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-chr">'^'</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">k</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">n</span>
+</span><span class="ln">            <span class="t-id">pattern</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-chr">'a'</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">pattern</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-chr">'?'</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">k</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">n</span>
+</span><span class="ln">            <span class="t-id">pattern</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-chr">'a'</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">text</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-chr">'a'</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">pattern</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-chr">'</main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>
+</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">p</span> <span class="t-op">=</span> <span class="t-call">compile</span><span class="t-p">(</span><span class="t-id">pattern</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-op">..</span><span class="t-id">pattern</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-p">]</span> <span class="t-kw">as</span> <span class="t-ty">str</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">t</span> <span class="t-op">=</span> <span class="t-id">text</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-op">..</span><span class="t-id">text</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-p">]</span> <span class="t-kw">as</span> <span class="t-ty">str</span>
+</span><span class="ln">        <span class="t-id">steps</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">slow</span> <span class="t-op">=</span> <span class="t-call">search_slowly</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-id">t</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">fast</span> <span class="t-op">=</span> <span class="t-call">search</span><span class="t-p">(</span><span class="t-op">&amp;</span><span class="t-id">p</span><span class="t-p">,</span> <span class="t-id">t</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">assert</span><span class="t-p">(</span><span class="t-id">slow</span> <span class="t-kw">and</span> <span class="t-id">fast</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">n</span><span class="t-spec">:3</span><span class="t-interp">}</span><span class="t-str">    </span><span class="t-interp">{</span><span class="t-id">steps</span><span class="t-spec">:15</span><span class="t-interp">}</span><span class="t-str">    </span><span class="t-interp">{</span><span class="t-id">t</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-op">*</span> <span class="t-id">p</span><span class="t-p">.</span><span class="t-mem">count</span><span class="t-spec">:15</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">pattern</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-id">text</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>match     sn.il                  &quot;a snail on a wall&quot;
+no match  sn.il                  &quot;a snake on a wall&quot;
+match     colou?r                &quot;what color?&quot;
+match     colou?r                &quot;what colour?&quot;
+match     ^[a-z]+@[a-z]+\.com$   &quot;slow@garden.com&quot;
+no match  ^[a-z]+@[a-z]+\.com$   &quot;slow@garden.org&quot;
+match     ^\d+$                  &quot;2026&quot;
+no match  ^\d+$                  &quot;20x6&quot;
+match     gr[ae]y                &quot;a grey shell&quot;
+match     ^s.*l$                 &quot;snail&quot;
+no match  ^s.*l$                 &quot;snails&quot;
+no match  [^a-z ]                &quot;only lower case here&quot;
+match     [^a-z ]                &quot;except for THIS&quot;
+match     \w+\s\w+               &quot;two words&quot;
+match     ab*c                   &quot;ac&quot;
+no match  ab+c                   &quot;ac&quot;
+
+compile(&quot;*oops&quot;) says: a repeat with nothing before it
+
+  n    slow way: steps    fast way: steps
+  5                143                 50
+ 10               7167                200
+ 15             311295                450
+ 20           12582911                800</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=regex" data-search="regex">regex</a>, <a href="/?q=regex+example" data-search="regex example">regex example</a>, <a href="/?q=a+regular+expression+engine%2C+and+why+a+naive+one+blows+up" data-search="a regular expression engine, and why a naive one blows up">a regular expression engine, and why a naive one blows up</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

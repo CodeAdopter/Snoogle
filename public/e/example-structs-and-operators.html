@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structs and operators: snails on a trampoline - Snoogle</title>
+<meta name="description" content="Operator functions, struct constants, field defaults, struct update, on a trampoline.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-structs-and-operators" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-structs-and-operators">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Structs and operators: snails on a trampoline</h1>
+<div class="entry-body"><p>Operator functions, struct constants, field defaults, struct update, on a trampoline.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># Structs and operators: snails on a trampoline</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># A struct bundles values together. Here a `Vec2` is a pair of numbers (x, y)</span>
+</span><span class="ln"><span class="t-com"># for a position or a speed, and a `Snail` has a name, a position and a</span>
+</span><span class="ln"><span class="t-com"># velocity.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Snail lets you define what `+`, `-` and `*` mean for your own structs, so</span>
+</span><span class="ln"><span class="t-com"># physics reads like the formulas in a textbook:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     velocity = velocity + dt * Gravity</span>
+</span><span class="ln"><span class="t-com">#     position = position + dt * velocity</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Three snails bounce off a trampoline, and we draw their paths.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - operator functions: `fn +(a: Vec2, b: Vec2) -&gt; Vec2`</span>
+</span><span class="ln"><span class="t-com">#   - a struct constant: `const Gravity = Vec2(0.0, -9.8)`</span>
+</span><span class="ln"><span class="t-com">#   - field defaults: `bounciness: f64 = 0.6` fills in a forgotten field</span>
+</span><span class="ln"><span class="t-com">#   - &quot;struct update&quot;: `Snail(name: &quot;Zip&quot;, ..base)` copies `base` but</span>
+</span><span class="ln"><span class="t-com">#     changes the fields you name</span>
+</span><span class="ln"><span class="t-com">#   - methods with no arguments read like fields: `v.length`</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Vec2</span>
+</span><span class="ln">    <span class="t-id">x</span><span class="t-op">:</span> <span class="t-ty">f64</span>
+</span><span class="ln">    <span class="t-id">y</span><span class="t-op">:</span> <span class="t-ty">f64</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">length</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">f64</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-bi">sqrt</span><span class="t-p">(</span><span class="t-id">x</span> <span class="t-op">*</span> <span class="t-id">x</span> <span class="t-op">+</span> <span class="t-id">y</span> <span class="t-op">*</span> <span class="t-id">y</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-op">+</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-Ty">Vec2</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">+</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-p">,</span> <span class="t-id">a</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">+</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">y</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-op">-</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">,</span> <span class="t-id">b</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-Ty">Vec2</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-id">a</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">-</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-p">,</span> <span class="t-id">a</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">-</span> <span class="t-id">b</span><span class="t-p">.</span><span class="t-mem">y</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># A number times a Vec2 scales it: 2 * (1, 3) is (2, 6).</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-op">*</span><span class="t-p">(</span><span class="t-id">s</span><span class="t-op">:</span> <span class="t-ty">f64</span><span class="t-p">,</span> <span class="t-id">v</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-Ty">Vec2</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-id">s</span> <span class="t-op">*</span> <span class="t-id">v</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-p">,</span> <span class="t-id">s</span> <span class="t-op">*</span> <span class="t-id">v</span><span class="t-p">.</span><span class="t-mem">y</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">Gravity</span> <span class="t-op">=</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">0.0</span><span class="t-p">,</span> <span class="t-op">-</span><span class="t-num">9.8</span><span class="t-p">)</span>     <span class="t-com"># meters per second, per second</span>
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">Step</span> <span class="t-op">=</span> <span class="t-num">0.02</span>                   <span class="t-com"># simulate 50 small steps per second</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Snail</span>
+</span><span class="ln">    <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">position</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span>
+</span><span class="ln">    <span class="t-id">velocity</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span>
+</span><span class="ln">    <span class="t-id">bounciness</span><span class="t-op">:</span> <span class="t-ty">f64</span> <span class="t-op">=</span> <span class="t-num">0.6</span>           <span class="t-com"># keeps 60% of its speed in each bounce</span>
+</span><span class="ln">    <span class="t-id">bounces</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-id">highest</span><span class="t-op">:</span> <span class="t-ty">f64</span>
+</span><span class="ln">    <span class="t-id">resting</span><span class="t-op">:</span> <span class="t-ty">bool</span>                   <span class="t-com"># done bouncing, just sliding along</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># One small step of time: speed up downward, then move.</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">step</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-kw">not</span> <span class="t-id">resting</span>
+</span><span class="ln">            <span class="t-id">velocity</span> <span class="t-op">=</span> <span class="t-id">velocity</span> <span class="t-op">+</span> <span class="t-Ty">Step</span> <span class="t-op">*</span> <span class="t-Ty">Gravity</span>
+</span><span class="ln">        <span class="t-id">position</span> <span class="t-op">=</span> <span class="t-id">position</span> <span class="t-op">+</span> <span class="t-Ty">Step</span> <span class="t-op">*</span> <span class="t-id">velocity</span>
+</span><span class="ln">        <span class="t-id">highest</span> <span class="t-op">=</span> <span class="t-bi">max</span><span class="t-p">(</span><span class="t-id">highest</span><span class="t-p">,</span> <span class="t-id">position</span><span class="t-p">.</span><span class="t-mem">y</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">position</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">&lt;</span> <span class="t-num">0.0</span>
+</span><span class="ln">            <span class="t-com"># Hit the trampoline: flip the vertical speed and lose some.</span>
+</span><span class="ln">            <span class="t-id">position</span> <span class="t-op">=</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-id">position</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-p">,</span> <span class="t-num">0.0</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">velocity</span> <span class="t-op">=</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-id">velocity</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-p">,</span> <span class="t-op">-</span><span class="t-id">velocity</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">*</span> <span class="t-id">bounciness</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-id">bounces</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">velocity</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">&lt;</span> <span class="t-num">1.0</span>
+</span><span class="ln">                <span class="t-id">velocity</span> <span class="t-op">=</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-id">velocity</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-p">,</span> <span class="t-num">0.0</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-id">resting</span> <span class="t-op">=</span> <span class="t-const">true</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># A picture of the yard: 64 columns for 0 to 16 meters across, 8 rows for</span>
+</span><span class="ln"><span class="t-com"># 0 to 4 meters up.</span>
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">Cols</span> <span class="t-op">=</span> <span class="t-num">64</span>
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">Rows</span> <span class="t-op">=</span> <span class="t-num">8</span>
+</span><span class="ln"><span class="t-kw">var</span> <span class="t-id">picture</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-Ty">Rows</span><span class="t-p">]</span><span class="t-p">[</span><span class="t-Ty">Cols</span><span class="t-p">]</span><span class="t-ty">u8</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">draw</span><span class="t-p">(</span><span class="t-id">s</span><span class="t-op">:</span> <span class="t-Ty">Snail</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">col</span> <span class="t-op">=</span> <span class="t-p">(</span><span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">position</span><span class="t-p">.</span><span class="t-mem">x</span> <span class="t-op">*</span> <span class="t-num">4.0</span><span class="t-p">)</span> <span class="t-kw">as</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">row</span> <span class="t-op">=</span> <span class="t-Ty">Rows</span> <span class="t-op">-</span> <span class="t-num">1</span> <span class="t-op">-</span> <span class="t-p">(</span><span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">position</span><span class="t-p">.</span><span class="t-mem">y</span> <span class="t-op">*</span> <span class="t-num">2.0</span><span class="t-p">)</span> <span class="t-kw">as</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-id">col</span> <span class="t-op">&gt;=</span> <span class="t-num">0</span> <span class="t-kw">and</span> <span class="t-id">col</span> <span class="t-op">&lt;</span> <span class="t-Ty">Cols</span> <span class="t-kw">and</span> <span class="t-id">row</span> <span class="t-op">&gt;=</span> <span class="t-num">0</span> <span class="t-kw">and</span> <span class="t-id">row</span> <span class="t-op">&lt;</span> <span class="t-Ty">Rows</span>
+</span><span class="ln">        <span class="t-id">picture</span><span class="t-p">[</span><span class="t-id">row</span><span class="t-p">]</span><span class="t-p">[</span><span class="t-id">col</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-p">]</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-com"># Fields we don't name, like bounciness, take their defaults.</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">base</span> <span class="t-op">=</span> <span class="t-Ty">Snail</span><span class="t-p">(</span><span class="t-id">name</span><span class="t-op">:</span> <span class="t-str">&quot;Bob&quot;</span><span class="t-p">,</span> <span class="t-id">position</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">0.5</span><span class="t-p">,</span> <span class="t-num">0.0</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-id">velocity</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">0.8</span><span class="t-p">,</span> <span class="t-num">7.0</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">snails</span> <span class="t-op">=</span> <span class="t-p">[</span>
+</span><span class="ln">        <span class="t-id">base</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-Ty">Snail</span><span class="t-p">(</span><span class="t-id">name</span><span class="t-op">:</span> <span class="t-str">&quot;Zip&quot;</span><span class="t-p">,</span> <span class="t-id">position</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">5.0</span><span class="t-p">,</span> <span class="t-num">0.0</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-id">velocity</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">1.6</span><span class="t-p">,</span> <span class="t-num">5.0</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-op">..</span><span class="t-id">base</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-Ty">Snail</span><span class="t-p">(</span><span class="t-id">name</span><span class="t-op">:</span> <span class="t-str">&quot;Mo&quot;</span><span class="t-p">,</span> <span class="t-id">position</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">10.5</span><span class="t-p">,</span> <span class="t-num">0.0</span><span class="t-p">)</span><span class="t-p">,</span> <span class="t-id">velocity</span><span class="t-op">:</span> <span class="t-Ty">Vec2</span><span class="t-p">(</span><span class="t-num">1.2</span><span class="t-p">,</span> <span class="t-num">8.0</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">            <span class="t-id">bounciness</span><span class="t-op">:</span> <span class="t-num">0.8</span><span class="t-p">,</span> <span class="t-op">..</span><span class="t-id">base</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-p">]</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">y</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-Ty">Rows</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">x</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-Ty">Cols</span>
+</span><span class="ln">            <span class="t-id">picture</span><span class="t-p">[</span><span class="t-id">y</span><span class="t-p">]</span><span class="t-p">[</span><span class="t-id">x</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-chr">' '</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">snails</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">start_speed</span> <span class="t-op">=</span> <span class="t-id">snails</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">velocity</span><span class="t-p">.</span><span class="t-mem">length</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">t</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-num">150</span>                 <span class="t-com"># 3 seconds</span>
+</span><span class="ln">            <span class="t-id">snails</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-call">step</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">t</span> <span class="t-op">%</span> <span class="t-num">2</span> <span class="t-op">==</span> <span class="t-num">0</span>
+</span><span class="ln">                <span class="t-call">draw</span><span class="t-p">(</span><span class="t-id">snails</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">s</span> <span class="t-op">=</span> <span class="t-id">snails</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-spec">:-4</span><span class="t-interp">}</span><span class="t-str"> launched at </span><span class="t-interp">{</span><span class="t-id">start_speed</span><span class="t-spec">:.1</span><span class="t-interp">}</span><span class="t-str"> m/s: &quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;ended at </span><span class="t-interp">{</span><span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">position</span><span class="t-p">.</span><span class="t-mem">x</span><span class="t-spec">:.1</span><span class="t-interp">}</span><span class="t-str"> m, up to </span><span class="t-interp">{</span><span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">highest</span><span class="t-spec">:.2</span><span class="t-interp">}</span><span class="t-str"> m, bounced </span><span class="t-interp">{</span><span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">bounces</span><span class="t-interp">}</span><span class="t-str"> times&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">y</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-Ty">Rows</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">end</span> <span class="t-op">=</span> <span class="t-Ty">Cols</span>              <span class="t-com"># leave off the spaces at the end of the row</span>
+</span><span class="ln">        <span class="t-kw">while</span> <span class="t-id">end</span> <span class="t-op">&gt;</span> <span class="t-num">0</span> <span class="t-kw">and</span> <span class="t-id">picture</span><span class="t-p">[</span><span class="t-id">y</span><span class="t-p">]</span><span class="t-p">[</span><span class="t-id">end</span> <span class="t-op">-</span> <span class="t-num">1</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-chr">' '</span>
+</span><span class="ln">            <span class="t-id">end</span> <span class="t-op">-=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;|</span><span class="t-interp">{</span><span class="t-id">picture</span><span class="t-p">[</span><span class="t-id">y</span><span class="t-p">]</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-op">..</span><span class="t-id">end</span><span class="t-p">]</span> <span class="t-kw">as</span> <span class="t-ty">str</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;+&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">x</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-Ty">Cols</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;=&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;  trampoline&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>Bob  launched at 7.0 m/s: ended at 2.9 m, up to 2.43 m, bounced 4 times
+Zip  launched at 5.2 m/s: ended at 9.8 m, up to 1.23 m, bounced 3 times
+Mo   launched at 8.1 m/s: ended at 14.1 m, up to 3.19 m, bounced 2 times
+
+|
+|                                            MMM
+|                                            M MM
+|   BBB                                     MM  MM
+|  BB B                                     M    M  MMMM
+|  B  B               ZZZZ                 M     MMMM  M
+|  B   BBB           ZZ  ZZ                M      MM   MM
+|  B   B BBBB        Z    ZZZZZZZZZZZZZZZ  M      MM    MM
++================================================================  trampoline</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=structs+and+operators+example" data-search="structs and operators example">structs and operators example</a>, <a href="/?q=structs+and+operators+example+program" data-search="structs and operators example program">structs and operators example program</a>, <a href="/?q=operator+functions%2C+struct+constants%2C+field+defaults%2C+struct+update%2C+on+a+trampoline" data-search="operator functions, struct constants, field defaults, struct update, on a trampoline">operator functions, struct constants, field defaults, struct update, on a trampoline</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

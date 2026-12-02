@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autocomplete (a trie) - Snoogle</title>
+<meta name="description" content="Type &quot;sn&quot;, get snack, snail, snore. Along the way it uses a trie stored in one list.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-autocomplete" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-autocomplete">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Autocomplete (a trie)</h1>
+<div class="entry-body"><p>Type &quot;sn&quot;, get snack, snail, snore. Along the way it uses a trie stored in one list.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># Autocomplete (a trie)</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Type &quot;sn&quot; and get suggestions: snack, snail, snore, snow... How does a</span>
+</span><span class="ln"><span class="t-com"># phone keyboard find them so fast?</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># A trie is a tree of letters. The root is &quot;nothing typed yet&quot;, and each</span>
+</span><span class="ln"><span class="t-com"># step down adds one letter, so every word is a path from the root:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     (root) - s - n - a - i - l      snail</span>
+</span><span class="ln"><span class="t-com">#                    \   \</span>
+</span><span class="ln"><span class="t-com">#                     o   c - k      snack</span>
+</span><span class="ln"><span class="t-com">#                     ...</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Words with the same start share the same path. To autocomplete, walk down</span>
+</span><span class="ln"><span class="t-com"># the letters typed so far, then list every word below that point. Visiting</span>
+</span><span class="ln"><span class="t-com"># children in a-to-z order lists the words in dictionary order for free.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - a &quot;node pool&quot;: all nodes live in one list and refer to each other by</span>
+</span><span class="ln"><span class="t-com">#     position, which is simple and fast</span>
+</span><span class="ln"><span class="t-com">#   - an array inside a struct: `next: [26]int`, one slot per letter</span>
+</span><span class="ln"><span class="t-com">#   - a recursive function that builds up a word in a buffer as it goes</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Node</span>
+</span><span class="ln">    <span class="t-id">next</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-num">26</span><span class="t-p">]</span><span class="t-ty">int</span>       <span class="t-com"># the child for each letter a..z, or 0 for none</span>
+</span><span class="ln">    <span class="t-id">ends_word</span><span class="t-op">:</span> <span class="t-ty">bool</span>     <span class="t-com"># does a word end here?</span>
+</span><span class="ln">    <span class="t-id">words_below</span><span class="t-op">:</span> <span class="t-ty">int</span>    <span class="t-com"># how many words pass through this node</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Trie</span>
+</span><span class="ln">    <span class="t-id">nodes</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-Ty">Node</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">add_word</span><span class="t-p">(</span><span class="t-id">word</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">nodes</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-op">==</span> <span class="t-num">0</span>
+</span><span class="ln">            <span class="t-id">nodes</span><span class="t-p">.</span><span class="t-call">add</span><span class="t-p">(</span><span class="t-p">)</span>     <span class="t-com"># node 0 is the root. It is nobody's child, so 0 can mean &quot;none&quot;.</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">n</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">c</span> <span class="t-kw">in</span> <span class="t-id">word</span> <span class="t-kw">as</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">u8</span>
+</span><span class="ln">            <span class="t-kw">let</span> <span class="t-id">letter</span> <span class="t-op">=</span> <span class="t-id">c</span> <span class="t-op">-</span> <span class="t-chr">'a'</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">nodes</span><span class="t-p">[</span><span class="t-id">n</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">next</span><span class="t-p">[</span><span class="t-id">letter</span><span class="t-p">]</span> <span class="t-op">==</span> <span class="t-num">0</span>
+</span><span class="ln">                <span class="t-kw">let</span> <span class="t-id">child</span> <span class="t-op">=</span> <span class="t-id">nodes</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">                <span class="t-id">nodes</span><span class="t-p">.</span><span class="t-call">add</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">                <span class="t-id">nodes</span><span class="t-p">[</span><span class="t-id">n</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">next</span><span class="t-p">[</span><span class="t-id">letter</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">child</span>
+</span><span class="ln">            <span class="t-id">n</span> <span class="t-op">=</span> <span class="t-id">nodes</span><span class="t-p">[</span><span class="t-id">n</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">next</span><span class="t-p">[</span><span class="t-id">letter</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-id">nodes</span><span class="t-p">[</span><span class="t-id">n</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">words_below</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-id">nodes</span><span class="t-p">[</span><span class="t-id">n</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">ends_word</span> <span class="t-op">=</span> <span class="t-const">true</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># The node reached by typing `prefix`, or 0 if no word starts that way.</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">find</span><span class="t-p">(</span><span class="t-id">prefix</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">n</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">c</span> <span class="t-kw">in</span> <span class="t-id">prefix</span> <span class="t-kw">as</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">u8</span>
+</span><span class="ln">            <span class="t-id">n</span> <span class="t-op">=</span> <span class="t-id">nodes</span><span class="t-p">[</span><span class="t-id">n</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">next</span><span class="t-p">[</span><span class="t-id">c</span> <span class="t-op">-</span> <span class="t-chr">'a'</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">n</span> <span class="t-op">==</span> <span class="t-num">0</span>
+</span><span class="ln">                <span class="t-kw">return</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-id">n</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Prints every word at or below node n. `word[0..length]` is the path so far.</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">list_words</span><span class="t-p">(</span><span class="t-id">n</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-kw">ref</span> <span class="t-id">word</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-num">32</span><span class="t-p">]</span><span class="t-ty">u8</span><span class="t-p">,</span> <span class="t-id">length</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">nodes</span><span class="t-p">[</span><span class="t-id">n</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">ends_word</span>
+</span><span class="ln">            <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot; </span><span class="t-interp">{</span><span class="t-id">word</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-op">..</span><span class="t-id">length</span><span class="t-p">]</span> <span class="t-kw">as</span> <span class="t-ty">str</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">letter</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-num">26</span>
+</span><span class="ln">            <span class="t-kw">let</span> <span class="t-id">child</span> <span class="t-op">=</span> <span class="t-id">nodes</span><span class="t-p">[</span><span class="t-id">n</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">next</span><span class="t-p">[</span><span class="t-id">letter</span><span class="t-p">]</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">child</span> <span class="t-op">!=</span> <span class="t-num">0</span>
+</span><span class="ln">                <span class="t-id">word</span><span class="t-p">[</span><span class="t-id">length</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-chr">'a'</span> <span class="t-op">+</span> <span class="t-id">letter</span>
+</span><span class="ln">                <span class="t-call">list_words</span><span class="t-p">(</span><span class="t-id">child</span><span class="t-p">,</span> <span class="t-kw">ref</span> <span class="t-id">word</span><span class="t-p">,</span> <span class="t-id">length</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">suggest</span><span class="t-p">(</span><span class="t-id">prefix</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">prefix</span><span class="t-spec">:-6</span><span class="t-interp">}</span><span class="t-str">-&gt;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">n</span> <span class="t-op">=</span> <span class="t-call">find</span><span class="t-p">(</span><span class="t-id">prefix</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-id">n</span> <span class="t-op">==</span> <span class="t-num">0</span>
+</span><span class="ln">            <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot; (nothing)&quot;</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-kw">return</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">word</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-num">32</span><span class="t-p">]</span><span class="t-ty">u8</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">prefix</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">            <span class="t-id">word</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">=</span> <span class="t-id">prefix</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-call">list_words</span><span class="t-p">(</span><span class="t-id">n</span><span class="t-p">,</span> <span class="t-kw">ref</span> <span class="t-id">word</span><span class="t-p">,</span> <span class="t-id">prefix</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">count</span> <span class="t-op">=</span> <span class="t-id">nodes</span><span class="t-p">[</span><span class="t-id">n</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">words_below</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">s</span> <span class="t-op">=</span> <span class="t-id">count</span> <span class="t-op">==</span> <span class="t-num">1</span> <span class="t-op">?</span> <span class="t-str">&quot;&quot;</span> <span class="t-op">:</span> <span class="t-str">&quot;s&quot;</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;   (</span><span class="t-interp">{</span><span class="t-id">count</span><span class="t-interp">}</span><span class="t-str"> word</span><span class="t-interp">{</span><span class="t-id">s</span><span class="t-interp">}</span><span class="t-str">)&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">Words</span> <span class="t-op">=</span> <span class="t-p">[</span>
+</span><span class="ln">    <span class="t-str">&quot;snail&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;snack&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;snap&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;snore&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;snow&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;snowball&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;snooze&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;slow&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;slug&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;slime&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;sleep&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;slide&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;shell&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;shelter&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-str">&quot;sheep&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;leaf&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;lettuce&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;leap&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;dew&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;dewdrop&quot;</span><span class="t-p">,</span>
+</span><span class="ln"><span class="t-p">]</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">trie</span><span class="t-op">:</span> <span class="t-Ty">Trie</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">w</span> <span class="t-kw">in</span> <span class="t-Ty">Words</span>
+</span><span class="ln">        <span class="t-id">trie</span><span class="t-p">.</span><span class="t-call">add_word</span><span class="t-p">(</span><span class="t-id">w</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-Ty">Words</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-interp">}</span><span class="t-str"> words, </span><span class="t-interp">{</span><span class="t-id">trie</span><span class="t-p">.</span><span class="t-mem">nodes</span><span class="t-p">.</span><span class="t-mem">len</span><span class="t-interp">}</span><span class="t-str"> letter nodes&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">typed</span> <span class="t-kw">in</span> <span class="t-p">[</span><span class="t-str">&quot;sn&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;sno&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;sl&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;she&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;le&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;dew&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;snail&quot;</span><span class="t-p">,</span> <span class="t-str">&quot;x&quot;</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-id">trie</span><span class="t-p">.</span><span class="t-call">suggest</span><span class="t-p">(</span><span class="t-id">typed</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">trie</span><span class="t-p">.</span><span class="t-mem">nodes</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>20 words, 59 letter nodes
+
+sn    -&gt; snack snail snap snooze snore snow snowball   (7 words)
+sno   -&gt; snooze snore snow snowball   (4 words)
+sl    -&gt; sleep slide slime slow slug   (5 words)
+she   -&gt; sheep shell shelter   (3 words)
+le    -&gt; leaf leap lettuce   (3 words)
+dew   -&gt; dew dewdrop   (2 words)
+snail -&gt; snail   (1 word)
+x     -&gt; (nothing)</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=autocomplete" data-search="autocomplete">autocomplete</a>, <a href="/?q=autocomplete+example" data-search="autocomplete example">autocomplete example</a>, <a href="/?q=type+%22sn%22%2C+get+snack%2C+snail%2C+snore" data-search="type &quot;sn&quot;, get snack, snail, snore">type &quot;sn&quot;, get snack, snail, snore</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

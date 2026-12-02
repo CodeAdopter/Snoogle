@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distinct types: numbers with a meaning - Snoogle</title>
+<meta name="description" content="Number types with methods, @display and @ordinal, in a snail race.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-distinct-types" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-distinct-types">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Distinct types: numbers with a meaning</h1>
+<div class="entry-body"><p>Number types with methods, <code>@display</code> and <code>@ordinal</code>, in a snail race.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># Distinct types: numbers with a meaning</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># `type Millimeters = i32` makes a new type that is stored exactly like an</span>
+</span><span class="ln"><span class="t-com"># i32, but has its own name and its own methods. It costs nothing at run</span>
+</span><span class="ln"><span class="t-com"># time: underneath it is just a number.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Two attributes add special powers:</span>
+</span><span class="ln"><span class="t-com">#   - `@display` picks a method that `print` uses to show the value</span>
+</span><span class="ln"><span class="t-com">#   - `@ordinal` makes a type a *position*, like a lap marker on a race</span>
+</span><span class="ln"><span class="t-com">#     track. Position + distance is a new position, and position - position</span>
+</span><span class="ln"><span class="t-com">#     is a plain distance.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># A snail race: three snails crawl along a track, and we report their speeds</span>
+</span><span class="ln"><span class="t-com"># in words.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - `type Name = Base` with methods, including a `static fn`</span>
+</span><span class="ln"><span class="t-com">#   - `@display` on a method, and `{value:d}` to print the plain number</span>
+</span><span class="ln"><span class="t-com">#   - `@ordinal` arithmetic: `start + 300` is a Mark, `finish - start` an int</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">type</span> <span class="t-Ty">Millimeters</span> <span class="t-op">=</span> <span class="t-ty">i32</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">centimeters</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">f64</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-const">self</span> <span class="t-op">/</span> <span class="t-num">10.0</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># A static method belongs to the type, not to one value:</span>
+</span><span class="ln">    <span class="t-com"># `Millimeters.from_cm(12)` makes 120 mm.</span>
+</span><span class="ln">    <span class="t-kw">static</span> <span class="t-kw">fn</span> <span class="t-def">from_cm</span><span class="t-p">(</span><span class="t-id">cm</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-Ty">Millimeters</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-id">cm</span> <span class="t-op">*</span> <span class="t-num">10</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># Millimeters per minute. Printing a Pace shows a word for it.</span>
+</span><span class="ln"><span class="t-kw">type</span> <span class="t-Ty">Pace</span> <span class="t-op">=</span> <span class="t-ty">i32</span>
+</span><span class="ln">    <span class="t-attr">@display</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">describe</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">str</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-const">self</span> <span class="t-op">&lt;</span> <span class="t-num">20</span><span class="t-op">:</span> <span class="t-kw">return</span> <span class="t-str">&quot;dawdling&quot;</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-const">self</span> <span class="t-op">&lt;</span> <span class="t-num">60</span><span class="t-op">:</span> <span class="t-kw">return</span> <span class="t-str">&quot;steady&quot;</span>
+</span><span class="ln">        <span class="t-kw">if</span> <span class="t-const">self</span> <span class="t-op">&lt;</span> <span class="t-num">120</span><span class="t-op">:</span> <span class="t-kw">return</span> <span class="t-str">&quot;brisk&quot;</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-str">&quot;a blur&quot;</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># A mark along the track, counted in millimeters from the start line.</span>
+</span><span class="ln"><span class="t-attr">@ordinal</span>
+</span><span class="ln"><span class="t-kw">type</span> <span class="t-Ty">Mark</span> <span class="t-op">=</span> <span class="t-ty">i32</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Racer</span>
+</span><span class="ln">    <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">at</span><span class="t-op">:</span> <span class="t-Ty">Mark</span>                    <span class="t-com"># where the snail is now</span>
+</span><span class="ln">    <span class="t-id">pace</span><span class="t-op">:</span> <span class="t-Ty">Pace</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">track</span> <span class="t-op">=</span> <span class="t-Ty">Millimeters</span><span class="t-p">.</span><span class="t-call">from_cm</span><span class="t-p">(</span><span class="t-num">45</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;the track is </span><span class="t-interp">{</span><span class="t-id">track</span><span class="t-spec">:d</span><span class="t-interp">}</span><span class="t-str"> mm long (</span><span class="t-interp">{</span><span class="t-id">track</span><span class="t-p">.</span><span class="t-mem">centimeters</span><span class="t-spec">:.1</span><span class="t-interp">}</span><span class="t-str"> cm)&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">start</span><span class="t-op">:</span> <span class="t-Ty">Mark</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">finish</span> <span class="t-op">=</span> <span class="t-id">start</span> <span class="t-op">+</span> <span class="t-id">track</span>          <span class="t-com"># a position plus a distance: a Mark</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">racers</span> <span class="t-op">=</span> <span class="t-p">[</span>
+</span><span class="ln">        <span class="t-Ty">Racer</span><span class="t-p">(</span><span class="t-str">&quot;Shelly&quot;</span><span class="t-p">,</span> <span class="t-id">start</span><span class="t-p">,</span> <span class="t-num">15</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-Ty">Racer</span><span class="t-p">(</span><span class="t-str">&quot;Turbo&quot;</span><span class="t-p">,</span> <span class="t-id">start</span><span class="t-p">,</span> <span class="t-num">95</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-Ty">Racer</span><span class="t-p">(</span><span class="t-str">&quot;Gus&quot;</span><span class="t-p">,</span> <span class="t-id">start</span><span class="t-p">,</span> <span class="t-num">40</span><span class="t-p">)</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-p">]</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># Run the race minute by minute until somebody crosses the line.</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">minute</span> <span class="t-op">=</span> <span class="t-num">0</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">winner</span> <span class="t-op">=</span> <span class="t-op">-</span><span class="t-num">1</span>
+</span><span class="ln">    <span class="t-kw">while</span> <span class="t-id">winner</span> <span class="t-op">&lt;</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-id">minute</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">i</span><span class="t-p">,</span> <span class="t-kw">ref</span> <span class="t-id">r</span> <span class="t-kw">in</span> <span class="t-id">racers</span>            <span class="t-com"># ref: move the racer itself, not a copy</span>
+</span><span class="ln">            <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">at</span> <span class="t-op">+=</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">pace</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">at</span> <span class="t-op">&gt;=</span> <span class="t-id">finish</span> <span class="t-kw">and</span> <span class="t-id">winner</span> <span class="t-op">&lt;</span> <span class="t-num">0</span>
+</span><span class="ln">                <span class="t-id">winner</span> <span class="t-op">=</span> <span class="t-id">i</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;after </span><span class="t-interp">{</span><span class="t-id">minute</span><span class="t-interp">}</span><span class="t-str"> minutes </span><span class="t-interp">{</span><span class="t-id">racers</span><span class="t-p">[</span><span class="t-id">winner</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-interp">}</span><span class="t-str"> crosses the finish line!&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">r</span> <span class="t-kw">in</span> <span class="t-id">racers</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">left</span> <span class="t-op">=</span> <span class="t-id">finish</span> <span class="t-op">-</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">at</span>        <span class="t-com"># Mark minus Mark: a plain distance</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">shown</span> <span class="t-op">=</span> <span class="t-id">left</span> <span class="t-op">&gt;</span> <span class="t-num">0</span> <span class="t-op">?</span> <span class="t-id">left</span> <span class="t-op">:</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;  </span><span class="t-interp">{</span><span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-spec">:-7</span><span class="t-interp">}</span><span class="t-str"> pace </span><span class="t-interp">{</span><span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">pace</span><span class="t-spec">:3d</span><span class="t-interp">}</span><span class="t-str"> mm/min, </span><span class="t-interp">{</span><span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">pace</span><span class="t-spec">:-9</span><span class="t-interp">}</span><span class="t-str">  </span><span class="t-interp">{</span><span class="t-id">shown</span><span class="t-spec">:3</span><span class="t-interp">}</span><span class="t-str"> mm to go&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>the track is 450 mm long (45.0 cm)
+
+after 5 minutes Turbo crosses the finish line!
+
+  Shelly  pace  15 mm/min, dawdling   375 mm to go
+  Turbo   pace  95 mm/min, brisk        0 mm to go
+  Gus     pace  40 mm/min, steady     250 mm to go</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=distinct+types+example" data-search="distinct types example">distinct types example</a>, <a href="/?q=distinct+types+example+program" data-search="distinct types example program">distinct types example program</a>, <a href="/?q=number+types+with+methods%2C+%40display+and+%40ordinal%2C+in+a+snail+race" data-search="number types with methods, @display and @ordinal, in a snail race">number types with methods, @display and @ordinal, in a snail race</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

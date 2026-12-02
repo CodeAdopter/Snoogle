@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queries: asking questions about a list, one step at a time - Snoogle</title>
+<meta name="description" content="A snail race leaderboard with where, select, min_by and sorted_by from base/seq.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-queries" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-queries">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Queries: asking questions about a list, one step at a time</h1>
+<div class="entry-body"><p>A snail race leaderboard with <code>where</code>, <code>select</code>, <code>min_by</code> and <code>sorted_by</code> from <code>base/seq</code>.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># Queries: asking questions about a list, one step at a time</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># The great snail race is over, and everyone wants to know something</span>
+</span><span class="ln"><span class="t-com"># different: who finished, who won, the average time, the fastest snail</span>
+</span><span class="ln"><span class="t-com"># of each color. Each question is a little chain of steps:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     racers.where(|r| r.finished).count()</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># reads as &quot;of the racers, the ones that finished, how many?&quot;. These steps</span>
+</span><span class="ln"><span class="t-com"># come from `base/seq`, which this example's snail.toml makes available.</span>
+</span><span class="ln"><span class="t-com"># If you know C#'s LINQ, they will look familiar.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Each chain turns into one plain loop when Snail compiles it, with the</span>
+</span><span class="ln"><span class="t-com"># little `|r| ...` functions pasted right into it. Nothing is set up behind</span>
+</span><span class="ln"><span class="t-com"># the scenes and no memory is used, except by `to_list` and `sorted_by`,</span>
+</span><span class="ln"><span class="t-com"># whose names say they make a new list.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - `where` to keep some items and `select` to change each one</span>
+</span><span class="ln"><span class="t-com">#   - answers: `count`, `any`, `all`, `min_by`, `average`, `first_or`</span>
+</span><span class="ln"><span class="t-com">#   - `take`, `skip` and `with_index` for leaderboards</span>
+</span><span class="ln"><span class="t-com">#   - `sorted_by` and `to_list`, which build new lists</span>
+</span><span class="ln"><span class="t-com">#   - a query given a name with `let`, which runs again each time it's used</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">seq</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">enum</span> <span class="t-Ty">Color</span>
+</span><span class="ln">    <span class="t-Ty">Green</span>
+</span><span class="ln">    <span class="t-Ty">Brown</span>
+</span><span class="ln">    <span class="t-Ty">Spotted</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Racer</span>
+</span><span class="ln">    <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">color</span><span class="t-op">:</span> <span class="t-Ty">Color</span>
+</span><span class="ln">    <span class="t-id">seconds</span><span class="t-op">:</span> <span class="t-ty">f64</span>
+</span><span class="ln">    <span class="t-id">finished</span><span class="t-op">:</span> <span class="t-ty">bool</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">racers</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-Ty">Racer</span>
+</span><span class="ln">    <span class="t-id">racers</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-Ty">Racer</span><span class="t-p">(</span><span class="t-str">&quot;Turbo&quot;</span><span class="t-p">,</span> <span class="t-Ty">Green</span><span class="t-p">,</span> <span class="t-num">41.5</span><span class="t-p">,</span> <span class="t-const">true</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">racers</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-Ty">Racer</span><span class="t-p">(</span><span class="t-str">&quot;Pebble&quot;</span><span class="t-p">,</span> <span class="t-Ty">Brown</span><span class="t-p">,</span> <span class="t-num">58.0</span><span class="t-p">,</span> <span class="t-const">true</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">racers</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-Ty">Racer</span><span class="t-p">(</span><span class="t-str">&quot;Slick&quot;</span><span class="t-p">,</span> <span class="t-Ty">Spotted</span><span class="t-p">,</span> <span class="t-num">39.25</span><span class="t-p">,</span> <span class="t-const">true</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">racers</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-Ty">Racer</span><span class="t-p">(</span><span class="t-str">&quot;Napper&quot;</span><span class="t-p">,</span> <span class="t-Ty">Green</span><span class="t-p">,</span> <span class="t-num">0.0</span><span class="t-p">,</span> <span class="t-const">false</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">racers</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-Ty">Racer</span><span class="t-p">(</span><span class="t-str">&quot;Comet&quot;</span><span class="t-p">,</span> <span class="t-Ty">Brown</span><span class="t-p">,</span> <span class="t-num">47.5</span><span class="t-p">,</span> <span class="t-const">true</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># How many finished? Did anyone fall asleep on the way?</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;finished: </span><span class="t-interp">{</span><span class="t-id">racers</span><span class="t-p">.</span><span class="t-call">count_where</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">r</span><span class="t-op">|</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">finished</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str"> of </span><span class="t-interp">{</span><span class="t-id">racers</span><span class="t-p">.</span><span class="t-call">count</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;anyone napping: </span><span class="t-interp">{</span><span class="t-id">racers</span><span class="t-p">.</span><span class="t-call">any</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">r</span><span class="t-op">|</span> <span class="t-kw">not</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">finished</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># `finishers` names the question. It doesn't run yet: each use below</span>
+</span><span class="ln">    <span class="t-com"># runs it again from the start.</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">finishers</span> <span class="t-op">=</span> <span class="t-id">racers</span><span class="t-p">.</span><span class="t-call">where</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">r</span><span class="t-op">|</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">finished</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;winner: </span><span class="t-interp">{</span><span class="t-id">finishers</span><span class="t-p">.</span><span class="t-call">min_by</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">r</span><span class="t-op">|</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">seconds</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;slowest: </span><span class="t-interp">{</span><span class="t-id">finishers</span><span class="t-p">.</span><span class="t-call">max_by</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">r</span><span class="t-op">|</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">seconds</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;average time: </span><span class="t-interp">{</span><span class="t-id">finishers</span><span class="t-p">.</span><span class="t-call">select</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">r</span><span class="t-op">|</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">seconds</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-call">average</span><span class="t-p">(</span><span class="t-p">)</span><span class="t-spec">:.2</span><span class="t-interp">}</span><span class="t-str"> s&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;all under a minute: </span><span class="t-interp">{</span><span class="t-id">finishers</span><span class="t-p">.</span><span class="t-call">all</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">r</span><span class="t-op">|</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">seconds</span> <span class="t-op">&lt;</span> <span class="t-num">60.0</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># The podium: sort the finishers by time into a new list, then take</span>
+</span><span class="ln">    <span class="t-com"># the first three, numbered from 1.</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">podium</span> <span class="t-op">=</span> <span class="t-id">finishers</span><span class="t-p">.</span><span class="t-call">sorted_by</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">r</span><span class="t-op">|</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">seconds</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-p">(</span><span class="t-id">place</span><span class="t-p">,</span> <span class="t-id">r</span><span class="t-p">)</span> <span class="t-kw">in</span> <span class="t-id">podium</span><span class="t-p">.</span><span class="t-call">take</span><span class="t-p">(</span><span class="t-num">3</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-call">with_index</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">place</span> <span class="t-op">+</span> <span class="t-num">1</span><span class="t-interp">}</span><span class="t-str">. </span><span class="t-interp">{</span><span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-interp">}</span><span class="t-str"> (</span><span class="t-interp">{</span><span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">seconds</span><span class="t-spec">:.2</span><span class="t-interp">}</span><span class="t-str"> s)&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">r</span> <span class="t-kw">in</span> <span class="t-id">podium</span><span class="t-p">.</span><span class="t-call">skip</span><span class="t-p">(</span><span class="t-num">3</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;also ran: </span><span class="t-interp">{</span><span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">podium</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># The fastest snail of each color, or &quot;nobody&quot; when none finished.</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">color</span> <span class="t-kw">in</span> <span class="t-p">[</span><span class="t-Ty">Green</span><span class="t-p">,</span> <span class="t-Ty">Brown</span><span class="t-p">,</span> <span class="t-Ty">Spotted</span><span class="t-p">]</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">fastest</span> <span class="t-op">=</span> <span class="t-id">finishers</span><span class="t-p">.</span><span class="t-call">where</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">r</span><span class="t-op">|</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">color</span> <span class="t-op">==</span> <span class="t-id">color</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-call">min_by_or_name</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;fastest </span><span class="t-interp">{</span><span class="t-id">color</span><span class="t-interp">}</span><span class="t-str">: </span><span class="t-interp">{</span><span class="t-id">fastest</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># A query can even read changing data: the same `finishers` sees the</span>
+</span><span class="ln">    <span class="t-com"># disqualification.</span>
+</span><span class="ln">    <span class="t-id">racers</span><span class="t-p">[</span><span class="t-num">2</span><span class="t-p">]</span><span class="t-p">.</span><span class="t-mem">finished</span> <span class="t-op">=</span> <span class="t-const">false</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;after the protest, the winner is </span><span class="t-interp">{</span><span class="t-id">finishers</span><span class="t-p">.</span><span class="t-call">min_by</span><span class="t-p">(</span><span class="t-op">|</span><span class="t-id">r</span><span class="t-op">|</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">seconds</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-mem">name</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># Our own step, added to every sequence of racers: the name of the fastest,</span>
+</span><span class="ln"><span class="t-com"># or &quot;nobody&quot; for an empty one. `self` is the sequence before the dot.</span>
+</span><span class="ln"><span class="t-kw">extend</span> <span class="t-ty">seq</span><span class="t-p">[</span><span class="t-Ty">T</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">fn</span> <span class="t-def">min_by_or_name</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">str</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">best</span> <span class="t-op">=</span> <span class="t-str">&quot;nobody&quot;</span>
+</span><span class="ln">        <span class="t-kw">var</span> <span class="t-id">best_time</span> <span class="t-op">=</span> <span class="t-num">0.0</span>
+</span><span class="ln">        <span class="t-kw">for</span> <span class="t-id">r</span> <span class="t-kw">in</span> <span class="t-const">self</span>
+</span><span class="ln">            <span class="t-kw">if</span> <span class="t-id">best</span> <span class="t-op">==</span> <span class="t-str">&quot;nobody&quot;</span> <span class="t-kw">or</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">seconds</span> <span class="t-op">&lt;</span> <span class="t-id">best_time</span>
+</span><span class="ln">                <span class="t-id">best</span> <span class="t-op">=</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">name</span>
+</span><span class="ln">                <span class="t-id">best_time</span> <span class="t-op">=</span> <span class="t-id">r</span><span class="t-p">.</span><span class="t-mem">seconds</span>
+</span><span class="ln">        <span class="t-kw">return</span> <span class="t-id">best</span>
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc run main.snail --lib base</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>finished: 4 of 5
+anyone napping: true
+winner: Slick
+slowest: Pebble
+average time: 46.56 s
+all under a minute: true
+1. Slick (39.25 s)
+2. Turbo (41.50 s)
+3. Comet (47.50 s)
+also ran: Pebble
+fastest Green: Turbo
+fastest Brown: Comet
+fastest Spotted: Slick
+after the protest, the winner is Turbo</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=queries+example" data-search="queries example">queries example</a>, <a href="/?q=queries+example+program" data-search="queries example program">queries example program</a>, <a href="/?q=a+snail+race+leaderboard+with+where%2C+select%2C+min_by+and+sorted_by+from+base%2Fseq" data-search="a snail race leaderboard with where, select, min_by and sorted_by from base/seq">a snail race leaderboard with where, select, min_by and sorted_by from base/seq</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

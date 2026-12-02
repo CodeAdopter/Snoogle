@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balanced brackets - Snoogle</title>
+<meta name="description" content="Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-balanced-brackets" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-balanced-brackets">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a></div>
+<h1 class="entry-title">Balanced brackets</h1>
+<div class="entry-body"><p>Are the brackets properly matched?. Along the way it uses a list as a stack, <code>match</code> on characters and <code>defer</code>.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># Balanced brackets</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Are the brackets in a piece of text properly matched? Every opening bracket</span>
+</span><span class="ln"><span class="t-com"># needs a closing one of the same kind, and they have to nest: &quot;([])&quot; is fine,</span>
+</span><span class="ln"><span class="t-com"># &quot;([)]&quot; is not.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># The trick is a stack, like a pile of plates:</span>
+</span><span class="ln"><span class="t-com">#   - see an opening bracket? Put it on top of the pile.</span>
+</span><span class="ln"><span class="t-com">#   - see a closing bracket? The top of the pile must be its partner. Take it off.</span>
+</span><span class="ln"><span class="t-com">#   - at the end, the pile must be empty.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - a list, `[..]u8`, that grows as you `push` and shrinks as you `pop`</span>
+</span><span class="ln"><span class="t-com">#   - `match` on characters, with several characters sharing one arm</span>
+</span><span class="ln"><span class="t-com">#   - `text as []u8` to look at a string's bytes one at a time</span>
+</span><span class="ln"><span class="t-com">#   - `\{` inside a string: a plain { starts a {value} slot in Snail strings,</span>
+</span><span class="ln"><span class="t-com">#     so a real curly bracket is written \{</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-com"># The opening bracket that goes with a closing one.</span>
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">partner</span><span class="t-p">(</span><span class="t-id">close</span><span class="t-op">:</span> <span class="t-ty">u8</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-kw">match</span> <span class="t-id">close</span>
+</span><span class="ln">        <span class="t-chr">')'</span><span class="t-op">:</span> <span class="t-chr">'('</span>
+</span><span class="ln">        <span class="t-chr">']'</span><span class="t-op">:</span> <span class="t-chr">'['</span>
+</span><span class="ln">        <span class="t-chr">'}'</span><span class="t-op">:</span> <span class="t-chr">'{'</span>
+</span><span class="ln">        <span class="t-kw">else</span><span class="t-op">:</span> <span class="t-num">0</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">is_balanced</span><span class="t-p">(</span><span class="t-id">text</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">bool</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">pile</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-kw">defer</span> <span class="t-id">pile</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>            <span class="t-com"># give the list's memory back however we leave</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">c</span> <span class="t-kw">in</span> <span class="t-id">text</span> <span class="t-kw">as</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">u8</span>        <span class="t-com"># a str is bytes; `as []u8` lets us loop over them</span>
+</span><span class="ln">        <span class="t-kw">match</span> <span class="t-id">c</span>
+</span><span class="ln">            <span class="t-chr">'('</span><span class="t-p">,</span> <span class="t-chr">'['</span><span class="t-p">,</span> <span class="t-chr">'{'</span>
+</span><span class="ln">                <span class="t-id">pile</span><span class="t-p">.</span><span class="t-call">push</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-p">)</span>
+</span><span class="ln">            <span class="t-chr">')'</span><span class="t-p">,</span> <span class="t-chr">']'</span><span class="t-p">,</span> <span class="t-chr">'}'</span>
+</span><span class="ln">                <span class="t-kw">if</span> <span class="t-id">pile</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-op">==</span> <span class="t-num">0</span>
+</span><span class="ln">                    <span class="t-kw">return</span> <span class="t-const">false</span>        <span class="t-com"># a closer with nothing open</span>
+</span><span class="ln">                <span class="t-kw">if</span> <span class="t-id">pile</span><span class="t-p">.</span><span class="t-call">pop</span><span class="t-p">(</span><span class="t-p">)</span> <span class="t-op">!=</span> <span class="t-call">partner</span><span class="t-p">(</span><span class="t-id">c</span><span class="t-p">)</span>
+</span><span class="ln">                    <span class="t-kw">return</span> <span class="t-const">false</span>        <span class="t-com"># a closer of the wrong kind</span>
+</span><span class="ln">            <span class="t-kw">else</span>
+</span><span class="ln">                <span class="t-kw">continue</span>                <span class="t-com"># letters and spaces don't matter</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">pile</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-op">==</span> <span class="t-num">0</span>                <span class="t-com"># anything left open?</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">tests</span> <span class="t-op">=</span> <span class="t-p">[</span>
+</span><span class="ln">        <span class="t-str">&quot;(snail)&quot;</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-str">&quot;([]</span><span class="t-esc">\{</span><span class="t-str">})&quot;</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-str">&quot;([)]&quot;</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-str">&quot;((shell)&quot;</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-str">&quot;shell))&quot;</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-str">&quot;if (a[i] &gt; 0) </span><span class="t-esc">\{</span><span class="t-str"> go(b[j]) }&quot;</span><span class="t-p">,</span>
+</span><span class="ln">        <span class="t-str">&quot;&quot;</span><span class="t-p">,</span>
+</span><span class="ln">    <span class="t-p">]</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">t</span> <span class="t-kw">in</span> <span class="t-id">tests</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">answer</span> <span class="t-op">=</span> <span class="t-call">is_balanced</span><span class="t-p">(</span><span class="t-id">t</span><span class="t-p">)</span> <span class="t-op">?</span> <span class="t-str">&quot;balanced    &quot;</span> <span class="t-op">:</span> <span class="t-str">&quot;not balanced&quot;</span>
+</span><span class="ln">        <span class="t-kw">let</span> <span class="t-id">shown</span> <span class="t-op">=</span> <span class="t-id">t</span><span class="t-p">.</span><span class="t-mem">len</span> <span class="t-op">==</span> <span class="t-num">0</span> <span class="t-op">?</span> <span class="t-str">&quot;(empty text)&quot;</span> <span class="t-op">:</span> <span class="t-id">t</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">answer</span><span class="t-interp">}</span><span class="t-str">  </span><span class="t-interp">{</span><span class="t-id">shown</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>balanced      (snail)
+balanced      ([]{})
+not balanced  ([)]
+not balanced  ((shell)
+not balanced  shell))
+balanced      if (a[i] &gt; 0) { go(b[j]) }
+balanced      (empty text)</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li><li><a href="/e/example-roman-numerals" data-entry="example-roman-numerals">Roman numerals</a><span>2026 is MMXXVI, and back again. Along the way it uses constant tables of tuples and building text.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=balanced+brackets" data-search="balanced brackets">balanced brackets</a>, <a href="/?q=balanced+brackets+example" data-search="balanced brackets example">balanced brackets example</a>, <a href="/?q=are+the+brackets+properly+matched" data-search="are the brackets properly matched">are the brackets properly matched</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

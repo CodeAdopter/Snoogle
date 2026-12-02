@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bit sets: salad toppings - Snoogle</title>
+<meta name="description" content="@bits sets of salad toppings: union, intersection, difference.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/snoogle.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="example-bit-sets" tabindex="-1"><!--VIEW--><article class="entry" data-id="example-bit-sets">
+<div class="crumb"><a href="/t/examples" data-topic="examples">Example programs</a><span class="crumb-level">intermediate</span></div>
+<h1 class="entry-title">Bit sets: salad toppings</h1>
+<div class="entry-body"><p><code>@bits</code> sets of salad toppings: union, intersection, difference.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># Bit sets: salad toppings</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># Which toppings does each snail like on its salad? A yes/no answer for each</span>
+</span><span class="ln"><span class="t-com"># of 8 toppings fits in the 8 bits of a single byte, one bit per topping.</span>
+</span><span class="ln"><span class="t-com"># Asking about whole groups is then one quick operation:</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com">#     a | b      in a OR in b         (either one likes it)</span>
+</span><span class="ln"><span class="t-com">#     a &amp; b      in a AND in b        (both like it)</span>
+</span><span class="ln"><span class="t-com">#     a &amp; ~b     in a but NOT in b</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># `@bits(Topping)` tells Snail that the bits of the number stand for</span>
+</span><span class="ln"><span class="t-com"># Toppings, so a loop over the set hands you Toppings, not bit numbers.</span>
+</span><span class="ln"><span class="t-com">#</span>
+</span><span class="ln"><span class="t-com"># You'll see:</span>
+</span><span class="ln"><span class="t-com">#   - `@bits(Topping) type Toppings = u8`</span>
+</span><span class="ln"><span class="t-com">#   - building a set with `1 &lt;&lt; Clover | 1 &lt;&lt; Moss`</span>
+</span><span class="ln"><span class="t-com">#   - `for t in set`, `t in set`, `.count` and `.first`</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">enum</span> <span class="t-Ty">Topping</span><span class="t-op">:</span> <span class="t-ty">u8</span>
+</span><span class="ln">    <span class="t-Ty">Lettuce</span>
+</span><span class="ln">    <span class="t-Ty">Clover</span>
+</span><span class="ln">    <span class="t-Ty">Dandelion</span>
+</span><span class="ln">    <span class="t-Ty">Mushroom</span>
+</span><span class="ln">    <span class="t-Ty">Strawberry</span>
+</span><span class="ln">    <span class="t-Ty">Moss</span>
+</span><span class="ln">    <span class="t-Ty">Cucumber</span>
+</span><span class="ln">    <span class="t-Ty">Mint</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-attr">@bits</span><span class="t-p">(</span><span class="t-Ty">Topping</span><span class="t-p">)</span>
+</span><span class="ln"><span class="t-kw">type</span> <span class="t-Ty">Toppings</span> <span class="t-op">=</span> <span class="t-ty">u8</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">const</span> <span class="t-Ty">Everything</span><span class="t-op">:</span> <span class="t-Ty">Toppings</span> <span class="t-op">=</span> <span class="t-num">0xFF</span>       <span class="t-com"># all 8 bits set</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">show</span><span class="t-p">(</span><span class="t-id">label</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">,</span> <span class="t-id">set</span><span class="t-op">:</span> <span class="t-Ty">Toppings</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">label</span><span class="t-spec">:-26</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">if</span> <span class="t-id">set</span> <span class="t-op">==</span> <span class="t-num">0</span>
+</span><span class="ln">        <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot; (nothing)&quot;</span><span class="t-p">)</span>
+</span><span class="ln">        <span class="t-kw">return</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">t</span> <span class="t-kw">in</span> <span class="t-id">set</span>
+</span><span class="ln">        <span class="t-bi">write</span><span class="t-p">(</span><span class="t-str">&quot; </span><span class="t-interp">{</span><span class="t-id">t</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">shelly</span><span class="t-op">:</span> <span class="t-Ty">Toppings</span> <span class="t-op">=</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Lettuce</span> <span class="t-op">|</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Clover</span> <span class="t-op">|</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Strawberry</span> <span class="t-op">|</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Mint</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">gus</span><span class="t-op">:</span> <span class="t-Ty">Toppings</span> <span class="t-op">=</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Lettuce</span> <span class="t-op">|</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Mushroom</span> <span class="t-op">|</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Moss</span> <span class="t-op">|</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Strawberry</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">turbo</span><span class="t-op">:</span> <span class="t-Ty">Toppings</span> <span class="t-op">=</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Cucumber</span> <span class="t-op">|</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Lettuce</span> <span class="t-op">|</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Strawberry</span> <span class="t-op">|</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Clover</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;Shelly likes:&quot;</span><span class="t-p">,</span> <span class="t-id">shelly</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;Gus likes:&quot;</span><span class="t-p">,</span> <span class="t-id">gus</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;Turbo likes:&quot;</span><span class="t-p">,</span> <span class="t-id">turbo</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;all three like:&quot;</span><span class="t-p">,</span> <span class="t-id">shelly</span> <span class="t-op">&amp;</span> <span class="t-id">gus</span> <span class="t-op">&amp;</span> <span class="t-id">turbo</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;someone likes:&quot;</span><span class="t-p">,</span> <span class="t-id">shelly</span> <span class="t-op">|</span> <span class="t-id">gus</span> <span class="t-op">|</span> <span class="t-id">turbo</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;nobody likes:&quot;</span><span class="t-p">,</span> <span class="t-Ty">Everything</span> <span class="t-op">&amp;</span> <span class="t-op">~</span><span class="t-p">(</span><span class="t-id">shelly</span> <span class="t-op">|</span> <span class="t-id">gus</span> <span class="t-op">|</span> <span class="t-id">turbo</span><span class="t-p">)</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;Shelly, but not Gus:&quot;</span><span class="t-p">,</span> <span class="t-id">shelly</span> <span class="t-op">&amp;</span> <span class="t-op">~</span><span class="t-id">gus</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;Gus and Shelly disagree:&quot;</span><span class="t-p">,</span> <span class="t-id">shelly</span> <span class="t-op">^</span> <span class="t-id">gus</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;Shelly likes </span><span class="t-interp">{</span><span class="t-id">shelly</span><span class="t-p">.</span><span class="t-mem">count</span><span class="t-interp">}</span><span class="t-str"> toppings; the first on the list is </span><span class="t-interp">{</span><span class="t-id">shelly</span><span class="t-p">.</span><span class="t-mem">first</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;does Gus like mint? </span><span class="t-interp">{</span><span class="t-Ty">Mint</span> <span class="t-kw">in</span> <span class="t-id">gus</span><span class="t-interp">}</span><span class="t-str">. Moss? </span><span class="t-interp">{</span><span class="t-Ty">Moss</span> <span class="t-kw">in</span> <span class="t-id">gus</span><span class="t-interp">}</span><span class="t-str">.&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln">    <span class="t-com"># A salad everyone can eat: the toppings all three like.</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">salad</span> <span class="t-op">=</span> <span class="t-id">shelly</span> <span class="t-op">&amp;</span> <span class="t-id">gus</span> <span class="t-op">&amp;</span> <span class="t-id">turbo</span>
+</span><span class="ln">    <span class="t-id">salad</span> <span class="t-op">|=</span> <span class="t-num">1</span> <span class="t-op">&lt;&lt;</span> <span class="t-Ty">Dandelion</span>             <span class="t-com"># the chef adds a surprise</span>
+</span><span class="ln">    <span class="t-call">show</span><span class="t-p">(</span><span class="t-str">&quot;the chef's salad:&quot;</span><span class="t-p">,</span> <span class="t-id">salad</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>Shelly likes:              Lettuce Clover Strawberry Mint
+Gus likes:                 Lettuce Mushroom Strawberry Moss
+Turbo likes:               Lettuce Clover Strawberry Cucumber
+
+all three like:            Lettuce Strawberry
+someone likes:             Lettuce Clover Mushroom Strawberry Moss Cucumber Mint
+nobody likes:              Dandelion
+Shelly, but not Gus:       Clover Mint
+Gus and Shelly disagree:   Clover Mushroom Moss Mint
+
+Shelly likes 4 toppings; the first on the list is Lettuce
+does Gus like mint? false. Moss? true.
+the chef&#39;s salad:          Lettuce Dandelion Strawberry</pre></div></figure></div>
+
+<section class="entry-more"><h2>More in Example programs</h2><ul class="link-list"><li><a href="/e/example-fizzbuzz" data-entry="example-fizzbuzz">FizzBuzz</a><span>The classic warm-up, solved two ways. Along the way it uses for ranges, if/elif, match as a value and assert.</span></li><li><a href="/e/example-two-sum" data-entry="example-two-sum">Two Sum</a><span>Two snacks that cost exactly your coins. Along the way it uses slices, returning two values and while.</span></li><li><a href="/e/example-palindromes" data-entry="example-palindromes">Palindromes</a><span>&quot;Step on no pets!&quot; reads the same backwards. Along the way it uses text, bytes, character literals and continue.</span></li><li><a href="/e/example-balanced-brackets" data-entry="example-balanced-brackets">Balanced brackets</a><span>Are the brackets properly matched?. Along the way it uses a list as a stack, match on characters and defer.</span></li><li><a href="/e/example-guess-the-number" data-entry="example-guess-the-number">Guess the number (binary search)</a><span>Binary search: 1000 numbers in 10 guesses. Along the way it uses loop, default and named arguments.</span></li><li><a href="/e/example-reverse-words" data-entry="example-reverse-words">Reverse the words</a><span>&quot;slow and steady&quot; into &quot;steady and slow&quot;. Along the way it uses slicing, lists of text and ref parameters.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=bit+sets+example" data-search="bit sets example">bit sets example</a>, <a href="/?q=bit+sets+example+program" data-search="bit sets example program">bit sets example program</a>, <a href="/?q=%40bits+sets+of+salad+toppings%3A+union%2C+intersection%2C+difference" data-search="@bits sets of salad toppings: union, intersection, difference">@bits sets of salad toppings: union, intersection, difference</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>461 answers. Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>
