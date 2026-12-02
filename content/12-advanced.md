@@ -933,3 +933,37 @@ fn main()
 
 > tip: For a whole function that rarely runs, such as error reporting, `@cold` says the same thing (see
 > [Control inlining and hot paths](#function-attributes)).
+
+## Find the frequencies in a signal with an FFT
+id: fft
+ask: fft | fast fourier transform | frequency analysis | spectrum | audio visualizer | find the frequency of a sound | fourier transform | dft
+tags: math, fft, FftPlan, forward, inverse, frequency, spectrum, audio, signal, f64
+see: math-functions, engine-sound, simd-vectors
+level: advanced
+
+`FftPlan` from lib/math transforms a power-of-two number of samples in place: `plan.init(n)` prepares it once, and `plan.forward(&re[0], &im[0])` turns samples into frequencies, the real parts in `re` and the imaginary ones in `im`. `inverse` turns them back.
+
+```snail lib=math
+use math
+
+const N = 16
+
+fn main()
+    var plan: FftPlan
+    plan.init(N)
+    defer plan.free_all()
+    var re: [N]f64
+    var im: [N]f64
+    let pi = acos(-1.0)
+    for i in 0..N
+        re[i] = sin(2.0 * pi * 3.0 * i as f64 / N as f64)       # 3 waves across the samples
+    let first = re[1]
+    plan.forward(&re[0], &im[0])
+    for k in 0..N / 2
+        let strength = sqrt(re[k] * re[k] + im[k] * im[k])
+        if strength > 0.001: print("frequency {k}: strength {strength:.1}")
+    plan.inverse(&re[0], &im[0])
+    print("back to the samples: sample 1 is {re[1]:.4}, as it was: {abs(re[1] - first) < 1e-9}")
+```
+
+The strength at frequency `k` is the length of `(re[k], im[k])`, here `N / 2` for a wave of height 1; for real samples the upper half mirrors the lower. `inverse` divides by `N` itself, so the samples come back as they were.

@@ -577,3 +577,43 @@ fn main()
 ```
 
 In a handler, answer a refused request with `c.set_header("Retry-After", ...)` and `c.error(429, "too many requests")`. The limiter's table has a fixed size however many keys it sees, so a flood of made-up addresses cannot grow its memory.
+
+## Handle every request yourself with WebServer
+id: web-server-raw
+ask: low level http server | handle raw requests | WebServer | custom routing | http server without the framework | WebRequest | WebResponse | minimal http server
+tags: web, WebServer, WebRequest, WebResponse, handler, status, body, http, server, drain, stop
+see: web-app, web-routes, tcp-server
+level: advanced
+
+`web_app` is built on `WebServer`, which a program can use by itself: give it a `handler: fn(*WebRequest, *WebResponse)` that every request reaches, fill in the response's `status`, `content_type` and `body`, and `start` it.
+
+```snail lib=web
+use web
+use net
+use base/text
+
+fn answer(req: *WebRequest, res: *WebResponse)
+    if req.path == "/hello"
+        res.content_type = "text/plain"
+        res.body += "hello from {req.method} {req.path}"
+    else
+        res.status = 404
+
+fn main()
+    var server = WebServer(port: 0, handler: answer)
+    if not server.start(): exit(1)
+    for path in ["/hello", "/elsewhere"]
+        var conn = net_connect("127.0.0.1", server.bound_port()) or panic("no server")
+        conn.send("GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n")
+        var reply: [..]u8
+        conn.read_all(&reply)
+        conn.close()
+        let text = str(reply)
+        let body_at = index_of_text(text, "\r\n\r\n") + 4
+        print("{path}: {text[9..12]} {text[body_at..text.len]}")
+        reply.free()
+    server.drain(1000)
+    server.stop()
+```
+
+`req.app` points at whatever the program set as `server.app`, the way `web_app` reaches its services. `WebFiles` serves files from memory and `WebLimiter` limits clients, for a server put together by hand.
