@@ -46,11 +46,11 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="group-by" tabindex="-1"><!--VIEW--><article class="entry" data-id="group-by">
-<div class="crumb"><a href="/t/collections" data-topic="collections">Arrays &amp; lists</a><span class="crumb-level">intermediate</span></div>
+<div class="crumb"><a href="/t/collections" data-topic="collections">Arrays &amp; lists</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Group items by a key</h1>
 <div class="entry-body"><p>Keep a <code>Map[K, [..]T]</code> from <code>base/maps</code>. <code>put(key)</code> gives a pointer to the key&#39;s list, a new empty one the first time, and you push the item onto it.</p>
 <figure class="code" data-lang="snail">
-<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" tabindex="0" data-tip="Compiled and run with snailc 0.1.6 (windows x86-64) when this page was built. The output below is what it printed."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln"><span class="t-kw">use</span> <span class="t-id">base</span><span class="t-op">/</span><span class="t-id">maps</span>
 </span><span class="ln">
 </span><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Plant</span>
@@ -71,7 +71,7 @@
 </span><span class="ln">    <span class="t-kw">for</span> <span class="t-p">(</span><span class="t-id">bed</span><span class="t-p">,</span> <span class="t-id">_</span><span class="t-p">)</span> <span class="t-kw">in</span> <span class="t-id">beds</span><span class="t-p">.</span><span class="t-call">items</span><span class="t-p">(</span><span class="t-p">)</span>
 </span><span class="ln">        <span class="t-id">beds</span><span class="t-p">.</span><span class="t-call">find</span><span class="t-p">(</span><span class="t-id">bed</span><span class="t-p">)</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>               <span class="t-com"># each list, then the map</span>
 </span><span class="ln">    <span class="t-id">beds</span><span class="t-p">.</span><span class="t-call">free</span><span class="t-p">(</span><span class="t-p">)</span>
-</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code>snailc run main.snail --lib base</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>north: lettuce kale
+</span></code></pre><div class="code-run"><span class="code-run-label">Run with</span><code tabindex="0" data-tip="--lib mounts a library for a lone file. In a project, name it in snail.toml instead: libs = [&quot;base&quot;]">snailc run main.snail --lib base</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>north: lettuce kale
 shade: moss fern
 south: mint</pre></div></figure>
 <p>Groups come out in the order their first item appeared, and each keeps its items in order. To only count each group, a <code>Map[K, int]</code> is enough (<a href="/e/count-occurrences" data-entry="count-occurrences">Count occurrences</a>).</p></div>

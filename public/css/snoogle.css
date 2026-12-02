@@ -527,6 +527,12 @@ mark {
   background: var(--moss-soft);
   text-decoration: none;
 }
+.home-topics-more {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 14.5px;
+  font-weight: 500;
+}
 .home-topics .n {
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
@@ -927,6 +933,17 @@ td {
   top: 104px;
   display: grid;
   gap: 16px;
+  /* A card with its example can outgrow the window; it scrolls on its own then. */
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-bottom: 4px;
+}
+.card-ex-note {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  color: var(--ink-2);
 }
 .card {
   border: 1px solid var(--line);
@@ -1089,6 +1106,334 @@ td {
   width: 100%;
 }
 
+/* ---- Sections within an entry ------------------------------------------------------------ */
+
+.entry-h {
+  position: relative;
+  margin: 40px 0 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font: 650 22px/1.3 var(--font-ui);
+  letter-spacing: -0.008em;
+  scroll-margin-top: 96px;
+}
+.entry-h code {
+  font-size: 0.86em;
+}
+.entry-h-link {
+  position: absolute;
+  left: -26px;
+  top: 18px;
+  width: 20px;
+  text-align: center;
+  color: var(--line-2);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.entry-h:hover .entry-h-link {
+  opacity: 1;
+}
+.entry-h-link:hover {
+  color: var(--moss);
+  text-decoration: none;
+}
+
+/* ---- Tooltips ---------------------------------------------------------------------------- */
+
+.has-tip {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, var(--moss) 60%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+a.has-tip {
+  cursor: pointer;
+}
+.has-tip:focus-visible,
+[data-tip]:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+[data-tip] {
+  cursor: help;
+}
+.tip-body {
+  display: none;
+}
+/* Without JavaScript a word's tooltip still opens, right under it. */
+html:not(.js) .has-tip {
+  position: relative;
+}
+html:not(.js) .has-tip:hover > .tip-body,
+html:not(.js) .has-tip:focus > .tip-body {
+  display: block;
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  top: calc(100% + 6px);
+  width: max-content;
+  max-width: 300px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.tipbox {
+  position: absolute;
+  z-index: 50;
+  max-width: min(340px, calc(100vw - 16px));
+  padding: 9px 12px 10px;
+  border-radius: 11px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 400 13.5px/1.45 var(--font-ui);
+  box-shadow: 0 10px 28px -10px rgba(10, 20, 14, 0.45), 0 2px 6px -2px rgba(10, 20, 14, 0.25);
+  pointer-events: none;
+  animation: tip-in 0.12s ease-out;
+}
+.tipbox[hidden] {
+  display: none;
+}
+.tipbox::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--arrow, 50%) - 6px);
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+.tipbox[data-side="above"]::after {
+  bottom: -5px;
+}
+.tipbox[data-side="below"]::after {
+  top: -5px;
+}
+.tipbox code {
+  font: 500 12.5px/1.4 var(--font-code);
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--bg) 18%, transparent);
+  color: inherit;
+}
+.tipbox a {
+  color: inherit;
+}
+.tipbox-code {
+  display: grid;
+  gap: 4px;
+}
+.tipbox-kind {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.tipbox .tipbox-sig {
+  justify-self: start;
+  padding: 3px 7px;
+}
+.tipbox-result {
+  opacity: 0.85;
+}
+.tipbox-more {
+  font-size: 12.5px;
+  opacity: 0.7;
+}
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+.code-body .t-bi {
+  cursor: pointer;
+}
+.code-body .t-bi:hover {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.code-body .t-kw:hover {
+  cursor: help;
+}
+.crumb-level[data-tip] {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+.crumb-next {
+  color: var(--shell);
+  background: color-mix(in srgb, var(--shell) 14%, transparent);
+}
+
+/* ---- Card examples and Builtins A to Z --------------------------------------------------- */
+
+.card-ex {
+  margin: 0 0 14px;
+}
+.card-ex-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 6px;
+}
+.card-ex .code {
+  border-radius: 10px;
+}
+.card-ex .code-body {
+  font-size: 12.5px;
+}
+.card-ex .ln {
+  padding: 0 12px;
+}
+.card-ex .code-bar {
+  padding-left: 12px;
+}
+.card-ex .out pre {
+  font-size: 12.5px;
+}
+.card-ex-wait {
+  height: 120px;
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--bg-sunk) 30%, var(--line) 50%, var(--bg-sunk) 70%) 0 0 / 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -150% 0;
+  }
+}
+.topic-feature {
+  display: grid;
+  gap: 2px;
+  margin: 0 0 30px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-left: 4px solid transparent;
+  border-image: var(--slime) 1;
+  border-radius: 0;
+  background: var(--bg-raise);
+  color: var(--ink);
+  max-width: 66ch;
+}
+.topic-feature:hover {
+  text-decoration: none;
+  background: var(--moss-soft);
+  color: var(--ink);
+}
+.topic-feature strong {
+  color: var(--moss);
+  font-size: 17px;
+}
+.topic-feature span {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.ref {
+  padding: 26px 24px 80px calc(24px + var(--left));
+  max-width: calc(var(--left) + var(--col) + 48px);
+}
+.ref-az {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+.ref-az a {
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--bg-sunk);
+  border: 1px solid var(--line);
+  font: 500 12.5px/1.4 var(--font-code);
+  color: var(--ink-2);
+}
+.ref-az a:hover {
+  border-color: var(--moss);
+  color: var(--moss);
+  text-decoration: none;
+}
+.ref-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.ref-area {
+  margin-top: 36px;
+}
+.ref-area-title {
+  position: sticky;
+  top: 82px;
+  z-index: 2;
+  margin: 0 0 6px;
+  padding: 10px 0 8px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  font: 650 21px/1.3 var(--font-ui);
+}
+.ref-item {
+  padding: 18px 0 20px;
+  border-bottom: 1px dashed var(--line);
+  scroll-margin-top: 130px;
+}
+.ref-item:target {
+  background: linear-gradient(90deg, var(--moss-soft), transparent 70%);
+  margin: 0 -14px;
+  padding-left: 14px;
+  padding-right: 14px;
+  border-radius: 12px;
+}
+.ref-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 0 8px;
+  font: 600 19px/1.3 var(--font-code);
+}
+.ref-name a {
+  color: var(--ink);
+}
+.ref-result {
+  font: 400 14px/1.4 var(--font-ui);
+  color: var(--ink-3);
+}
+.ref-desc {
+  margin: 0 0 10px;
+  max-width: 68ch;
+  color: var(--ink-2);
+  font-size: 15.5px;
+}
+.ref-item .code {
+  margin-bottom: 8px;
+}
+.ref-note {
+  margin: -2px 0 10px;
+  max-width: 68ch;
+  color: var(--ink-2);
+  font-size: 14.5px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line-2);
+}
+.ref-teach,
+.ref-again {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  color: var(--ink-3);
+}
+.ref-teach a {
+  font-weight: 500;
+}
+
 /* ---- Empty and footer -------------------------------------------------------------------- */
 
 .serp-empty {
@@ -1137,6 +1482,8 @@ td {
   .panel {
     position: static;
     order: -1;
+    max-height: none;
+    overflow: visible;
   }
   .panel:empty {
     display: none;
@@ -1147,6 +1494,7 @@ td {
   .serp,
   .entry,
   .topic,
+  .ref,
   .foot {
     padding-left: 24px;
   }
@@ -1181,9 +1529,16 @@ td {
   .serp,
   .entry,
   .topic,
+  .ref,
   .foot {
     padding-left: 16px;
     padding-right: 16px;
+  }
+  .entry-h-link {
+    display: none;
+  }
+  .ref-area-title {
+    top: 60px;
   }
   .result-title {
     font-size: 19px;

@@ -55,7 +55,7 @@ between files of one topic changes nothing on the site.
 | `tags` | no | Comma-separated words that should find this entry: builtin and keyword names, synonyms. |
 | `see` | no | Comma-separated ids of related entries, in any file. |
 | `level` | no | `basic` (default), `intermediate` or `advanced`. |
-| `since` | no | The first snailc version the code needs, such as `0.1.4`, when that is newer than the latest release. The site shows a "new in" badge. |
+| `since` | no | The first snailc version the code needs, such as `0.1.4`. The site shows "new in 0.1.4" while that is the release it was built with, "needs 0.1.7" for a version newer than it, and nothing once a newer release is out, so the badges stay true without edits. |
 
 After the metadata, the body is made of:
 
@@ -65,9 +65,18 @@ After the metadata, the body is made of:
 - **Callouts**: `> tip: ...`, `> gotcha: ...` (a pitfall) or `> note: ...`. Continue a callout on
   following lines that start with `> `.
 - **Lists**: lines starting with `- `.
+- **Sections**: `### Heading` splits a long entry into parts, each with its own anchor
+  (`/e/new-project#a-game-window`). Use them when an entry answers one question in a few distinct
+  cases, such as a plain program and a game window.
 
 Inline markup: `` `code` ``, `**bold**`, `*emphasis*`, `[text](#entry-id)` for a link to another
 entry, `[text](https://...)` for an outside link.
+
+**Tooltips.** `[text]{tooltip}` underlines `text` and shows the tooltip on hover, focus or a tap,
+for a short aside that would interrupt the sentence: what `libs = ["game"]` does, where a file
+goes. `[text](#entry-id "tooltip")` is a link with a tooltip. A tooltip may hold inline markup
+but no `}`; keep it to one or two sentences. The site also explains on its own every chip ("runs",
+"compiles", "new in"), a `--lib` in a "Run with" line, and every builtin and keyword in code.
 
 ## Code fences
 
@@ -132,6 +141,27 @@ Ask phrases drive the autocomplete and most of the ranking. Write 4 to 10 per en
 `node tools/test-search.mjs` searches for every ask phrase and warns when one does not find its
 own entry on the first page of results. That usually means another entry answers the same words:
 make the two entries' phrases say what tells them apart.
+
+## Builtin examples
+
+`content/reference/examples.md` holds one program per builtin, which its quick-reference card and
+the [Builtins A to Z](/builtins) page show:
+
+````
+## atomic_swap                     the builtin, or "## sin, cos, tan" for one program serving several
+One optional sentence saying what to notice.
+
+```snail                          one runnable block; args=, stdin=, lib=, panics, check, exit= work
+fn main()
+    var turn = 1
+    let before = atomic_swap(&turn, 2)
+    print("was {before}, now {turn}")
+```
+````
+
+The build runs them like every other program, warns about a builtin card without an example, and
+writes them to `public/data/builtins.json`, which the site loads the first time a card needs one.
+`node tools/build.mjs --only content/reference/examples.md` checks just these.
 
 ## Building
 

@@ -46,11 +46,11 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="empty-list-literal" tabindex="-1"><!--VIEW--><article class="entry" data-id="empty-list-literal">
-<div class="crumb"><a href="/t/collections" data-topic="collections">Arrays &amp; lists</a><span class="crumb-since" title="Needs snailc 0.1.4 or newer">new in 0.1.4</span></div>
+<div class="crumb"><a href="/t/collections" data-topic="collections">Arrays &amp; lists</a></div>
 <h1 class="entry-title">Write an empty list: []</h1>
 <div class="entry-body"><p><code>[]</code> is an empty list wherever a list or slice is wanted: as an argument, a return value, a field of a struct literal, or the fallback after <code>or</code>.</p>
 <figure class="code" data-lang="snail">
-<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" title="Compiled and run with snailc 0.1.6 (windows x86-64)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" tabindex="0" data-tip="Compiled and run with snailc 0.1.6 (windows x86-64) when this page was built. The output below is what it printed."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Basket</span>
 </span><span class="ln">    <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span>
 </span><span class="ln">    <span class="t-id">items</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-op">..</span><span class="t-p">]</span><span class="t-ty">str</span>

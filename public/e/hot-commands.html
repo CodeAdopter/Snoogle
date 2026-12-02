@@ -46,7 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="hot-commands" tabindex="-1"><!--VIEW--><article class="entry" data-id="hot-commands">
-<div class="crumb"><a href="/t/tools" data-topic="tools">Tools &amp; editor</a><span class="crumb-level">advanced</span></div>
+<div class="crumb"><a href="/t/tools" data-topic="tools">Tools &amp; editor</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Drive a hot session from another terminal</h1>
 <div class="entry-body"><p><code>snailc hot wait</code> waits until the running <code>snailc run --hot</code> session has taken every change saved so far and prints what came of the last one; it exits 1 after an error or a crash. <code>snailc hot reset</code> starts the program over in the same window, and <code>snailc hot save</code> and <code>snailc hot restore</code> keep and bring back its whole state.</p>
 <figure class="code" data-lang="shell">

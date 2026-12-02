@@ -87,7 +87,7 @@ snailc build -c release       # writes the executable named by `output`
 id: use-library
 ask: use a library | add a library | install a package | import a library | dependencies | libs in snail.toml | --lib | mount a library | package manager
 tags: libs, lib, library, snail.toml, use, package, dependency, mount, math
-see: base-library, use-whole-library, make-library, project-file, c-library, library-api
+see: toml-layout, base-library, use-whole-library, make-library, project-file, c-library, library-api
 
 List the library in `libs` in `snail.toml`, then `use` its files by the library's name: with `libs = ["base", "math"]`, `use base/text` reads `text.snail` from the `base` library, and `use math` reads all of `math`.
 
@@ -119,7 +119,7 @@ snailc run tool.snail --lib base --lib math     # a single file, no snail.toml
 id: use-whole-library
 ask: import a whole library | use math | use game | import everything | import * | one use line for a library | use a library by name | from module import *
 tags: use, library, math, game, engine, whole, import, libs
-see: use-library, import-files, make-library, vec2-math
+see: use-library, toml-layout, import-files, make-library, vec2-math
 
 A library's name alone in a `use` reads the library's file of the same name, which loads the files most programs need: `use math` reads `math/math.snail`, and `use game` brings in all of `lib/game`.
 

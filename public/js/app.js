@@ -2,7 +2,10 @@
 
 import * as lexicon from "./lexicon.js";
 import { createIndex, search, matcherFor } from "./search.js";
-import { resultHtml, entryHtml, topicHtml, cardsHtml, topicCardHtml, topicsHtml, footHtml, codeBlock, previewBlock, href, esc } from "./render.js";
+import { resultHtml, entryHtml, topicHtml, cardsHtml, topicCardHtml, topicsHtml, footHtml, builtinsHtml, codeBlock, previewBlock, href, esc } from "./render.js";
+import { installTips } from "./tips.js";
+
+document.documentElement.classList.add("js");
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const main = $("#main");
@@ -16,6 +19,7 @@ let index = null;
 let data = null;
 let current = null; // the last search: { query, res, shown, active }
 let urlTimer = 0;
+let tips = null;
 
 const lookup = (id) => (index ? index.entries[index.byId.get(id)] : null);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,12 +55,28 @@ function fetchBody(id) {
   return p;
 }
 
+// Every builtin's example program, for the quick-reference cards and the Builtins A to Z page.
+let examples = null;
+let examplesPending = null;
+function loadExamples() {
+  if (examples) return Promise.resolve(examples);
+  examplesPending ??= fetch(`/data/builtins.json${data?.built ? `?v=${data.built}` : ""}`)
+    .then((r) => {
+      if (!r.ok) throw new Error(`could not load the examples (${r.status})`);
+      return r.json();
+    })
+    .then((x) => (examples = x))
+    .finally(() => (examplesPending = null));
+  return examplesPending;
+}
+
 // ---- Routing ---------------------------------------------------------------------------------
 
 function route() {
   const url = new URL(location.href);
   const m = /^\/(e|t)\/([a-z0-9-]+)\/?$/.exec(url.pathname);
   if (m) return { view: m[1] === "e" ? "entry" : "topic", id: m[2] };
+  if (/^\/builtins\/?$/.test(url.pathname)) return { view: "builtins" };
   const q = url.searchParams.get("q");
   if (q && q.trim()) return { view: "search", q };
   return { view: "home" };
@@ -72,7 +92,7 @@ function flushUrl() {
 
 function go(url, { replace = false } = {}) {
   flushUrl();
-  if (url === location.pathname + location.search) replace = true;
+  if (url === location.pathname + location.search + location.hash) replace = true;
   history[replace ? "replaceState" : "pushState"](null, "", url);
   render(route());
 }
@@ -101,6 +121,7 @@ function render(r, { fromInput = false } = {}) {
   if (!fromInput) setInput("");
   current = null;
   if (r.view === "entry") showEntry(r.id);
+  else if (r.view === "builtins") showBuiltins();
   else showTopic(r.id);
 }
 
@@ -159,10 +180,21 @@ function renderResults() {
     : `<p class="serp-meta">${count} ${count === 1 ? "answer" : "answers"} in ${ms} ms. Quick, for a snail.</p>`;
   const shownIds = new Set(list.slice(0, 4).map((r) => r.entry.id));
   const topCat = data.categories.find((c) => c.id === list[0].entry.category);
-  const panel = res.cards ? cardsHtml(res.cards, { lookup }) : topCat ? topicCardHtml(topCat, data, shownIds) : "";
+  const panel = res.cards ? cardsHtml(res.cards, { lookup, examples, data }) : topCat ? topicCardHtml(topCat, data, shownIds) : "";
   const more = count > shown ? `<button type="button" class="btn btn-more" data-action="more">Show ${Math.min(PAGE_SIZE, count - shown)} more</button>` : "";
   main.innerHTML = `<div class="serp">${meta}<div class="serp-grid"><ol class="results" aria-label="Answers">${items}</ol><aside class="panel" aria-label="Quick reference">${panel}</aside></div>${more}</div>`;
   main.dataset.view = "search";
+  // A card's example arrives with the other examples, the first time a card needs one.
+  if (res.cards && !examples && res.cards.cards.some((c) => c.ex)) {
+    const shownCards = res.cards;
+    loadExamples().then(
+      () => {
+        const panelEl = main.querySelector(".panel");
+        if (panelEl && current?.res.cards === shownCards) panelEl.innerHTML = cardsHtml(shownCards, { lookup, examples, data });
+      },
+      () => main.querySelector(".card-ex.is-loading")?.remove(),
+    );
+  }
   for (const r of list) {
     const id = r.entry.id;
     if (!bodies.has(id) && r.entry.preview) fetchBody(id).then(() => fillPreview(id), () => failPreview(id));
@@ -278,6 +310,31 @@ function showTopic(id) {
   document.title = `${c.label} - Snoogle`;
 }
 
+// Builtins A to Z. The prerendered page is complete; arriving from another view renders it once
+// the examples are here.
+function showBuiltins() {
+  document.title = "Builtins A to Z - Snoogle";
+  const toHash = () => {
+    const el = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (el) el.scrollIntoView({ block: "start" });
+    else scrollTo(0, 0);
+  };
+  if (main.dataset.view === "builtins") return toHash();
+  main.innerHTML = `<div class="serp"><p class="serp-meta">Gathering every builtin…</p></div>`;
+  main.dataset.view = "builtins-loading";
+  loadExamples().then(
+    () => {
+      if (route().view !== "builtins") return;
+      main.innerHTML = builtinsHtml(data, examples, { lookup });
+      main.dataset.view = "builtins";
+      toHash();
+    },
+    (err) => {
+      if (route().view === "builtins") main.innerHTML = `<div class="serp serp-empty"><h2 class="empty-title">The builtins didn't load</h2><p>${esc(err.message)}. Reload the page to try again.</p></div>`;
+    },
+  );
+}
+
 function notFound() {
   main.innerHTML = `<div class="serp serp-empty"><h2 class="empty-title">That page isn't here</h2><p>It may have moved. Search for what you need above, or <a href="/" data-home>start from the home page</a>.</p></div>`;
   main.dataset.view = "missing";
@@ -373,8 +430,18 @@ document.addEventListener("click", async (ev) => {
     }
     return;
   }
+  // A builtin in code opens its example on the Builtins A to Z page.
+  const token = ev.target.closest(".code-body .t-bi");
+  if (token && index && !ev.metaKey && !ev.ctrlKey && !getSelection()?.toString()) {
+    const name = token.textContent.trim();
+    if (index.cards.get(name.toLowerCase())?.some((c) => c.kind === "builtin")) {
+      tips?.hide();
+      go(href.builtin(name));
+      return;
+    }
+  }
   // Links inside the app navigate without reloading; modified clicks keep their usual meaning.
-  const link = ev.target.closest("a[data-entry], a[data-topic], a[data-search], a[data-home], a.brand");
+  const link = ev.target.closest("a[data-entry], a[data-topic], a[data-search], a[data-home], a[data-builtins], a.brand");
   if (!link || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0 || !index) return;
   ev.preventDefault();
   if (link.dataset.search !== undefined) {
@@ -433,8 +500,8 @@ async function start() {
   }
   const r = route();
   if (r.view === "home") homeHtml = main.innerHTML;
-  // Prerendered entry and topic pages are already on screen; only the mode needs setting.
-  if (r.view === "entry" || r.view === "topic") setMode("page");
+  // Prerendered entry, topic and builtins pages are already on screen; only the mode needs setting.
+  if (r.view === "entry" || r.view === "topic" || r.view === "builtins") setMode("page");
   if (r.view === "search") {
     setMode("search");
     input.value = r.q;
@@ -450,6 +517,7 @@ async function start() {
   const foot = $(".foot");
   if (foot && !foot.textContent.trim()) foot.innerHTML = footHtml(data);
   render(r);
+  tips = installTips({ cardsFor: (name) => index.cards.get(name.toLowerCase()) });
   if (r.view === "home" && matchMedia("(min-width: 700px)").matches) input.focus();
   cyclePlaceholder();
 }

@@ -17,8 +17,8 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawn, execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { loadContent, loadContentPath, renderInline, inlineText, entryLinks, ContentError } from "./content.mjs";
-import { loadReference } from "./reference.mjs";
+import { loadContent, loadContentPath, renderInline, inlineText, entryLinks, ContentError, parseFenceInfo } from "./content.mjs";
+import { loadReference, loadExamples } from "./reference.mjs";
 import { writePages } from "./pages.mjs";
 import { previewBlock, previewShape } from "../public/js/render.js";
 
@@ -145,6 +145,21 @@ function collectJobs(entries) {
     }
   }
   return jobs;
+}
+
+// One job per builtin example (content/reference/examples.md).
+function exampleJobs(examples) {
+  return examples.map((x) => ({
+    entry: { id: `builtin ${x.names.join(", ")}`, file: x.file },
+    attach: x,
+    files: { "main.snail": x.code },
+    mode: x.mode,
+    args: x.args || [],
+    stdin: x.stdin,
+    lib: x.lib,
+    exit: x.exit,
+    where: `${x.file}:${x.codeLine}`,
+  }));
 }
 
 function jobKey(job, version) {
@@ -296,6 +311,7 @@ function codeIdentifiers(code) {
 function toPublicEntry(entry, categories) {
   const blocks = entry.blocks.map((b) => {
     if (b.type === "p") return { type: "p", html: renderInline(b.md) };
+    if (b.type === "h") return { type: "h", html: renderInline(b.md), id: b.id };
     if (b.type === "note") return { type: "note", kind: b.kind, html: renderInline(b.md) };
     if (b.type === "list") return { type: "list", items: b.items.map((m) => renderInline(m)) };
     if (b.type === "table") return { type: "table", head: b.head.map((m) => renderInline(m)), rows: b.rows.map((r) => r.map((m) => renderInline(m))) };
@@ -311,7 +327,7 @@ function toPublicEntry(entry, categories) {
     return out;
   });
   const prose = entry.blocks
-    .filter((b) => b.type === "p" || b.type === "note" || b.type === "list")
+    .filter((b) => b.type === "p" || b.type === "h" || b.type === "note" || b.type === "list")
     .map((b) => (b.type === "list" ? b.items.map(inlineText).join(" ") : inlineText(b.md)))
     .join(" ");
   const code = entry.blocks.filter((b) => b.type === "code").map((b) => b.code).join("\n");
@@ -376,11 +392,16 @@ async function main() {
   }
   const version = SNAILC_LABEL ?? found;
 
+  // --only content/reference/examples.md verifies the builtin examples alone.
+  const examplesFile = path.join(CONTENT, "reference", "examples.md");
+  const onlyExamples = only && path.resolve(only) === examplesFile;
   let parsed;
+  let examples;
   try {
-    parsed = only ? [loadContentPath(only)] : loadContent(CONTENT);
+    parsed = onlyExamples ? [] : only ? [loadContentPath(only)] : loadContent(CONTENT);
+    examples = only && !onlyExamples ? [] : loadExamples(examplesFile, parseFenceInfo);
   } catch (e) {
-    if (e instanceof ContentError) {
+    if (e instanceof ContentError || e.file) {
       console.error(red(e.message));
       process.exit(1);
     }
@@ -416,11 +437,29 @@ async function main() {
     }
     throw e;
   }
-  console.log(`${entries.length} entries in ${categories.size} categories, ${jobs.length} programs to verify (${version ?? "no snailc"})`);
+  jobs.push(...exampleJobs(examples));
+  console.log(`${entries.length} entries in ${categories.size} categories and ${examples.length} builtin examples, ${jobs.length} programs to verify (${version ?? "no snailc"})`);
   const { ran, cached, failures } = await verify(jobs, snailcIdentity(found));
   report(failures);
 
   const reference = only ? [] : loadReference(path.join(CONTENT, "reference"));
+  // Each builtin's example, by name; a card knows it has one, and the examples load on demand.
+  const exampleByName = new Map();
+  for (const x of examples) {
+    if (!x.result) continue;
+    const ex = { code: x.code, result: x.result, ...(x.lib ? { lib: x.lib } : {}), ...(x.args ? { args: x.args } : {}), ...(x.stdin !== undefined ? { stdin: x.stdin } : {}), ...(x.noteHtml ? { note: x.noteHtml } : {}) };
+    for (const n of x.names) {
+      if (exampleByName.has(n)) console.log(yellow(`! ${x.file}:${x.line}: a second example for ${n}`));
+      exampleByName.set(n, ex);
+    }
+  }
+  if (!only) {
+    for (const c of reference) if (exampleByName.has(c.name)) c.ex = 1;
+    const without = [...new Set(reference.filter((c) => c.kind === "builtin" && !c.ex).map((c) => c.name))];
+    if (without.length) console.log(yellow(`! ${without.length} builtins have no example in content/reference/examples.md: ${without.join(" ")}`));
+    const unknown = [...exampleByName.keys()].filter((n) => !reference.some((c) => c.name === n));
+    if (unknown.length) console.log(yellow(`! examples for names with no card: ${unknown.join(" ")}`));
+  }
   const linkProblems = only ? [] : validateLinks(entries, reference);
   for (const p of linkProblems) console.log(yellow(`! ${p}`));
   if (only) {
@@ -480,10 +519,12 @@ async function main() {
     fs.writeFileSync(path.join(dataDir, "e", `${p.record.id}.json`), p.bodyJson);
     bodyBytes += p.bodyJson.length;
   }
+  const exampleJson = JSON.stringify(Object.fromEntries(exampleByName));
+  fs.writeFileSync(path.join(dataDir, "builtins.json"), exampleJson);
   const bodies = new Map(published.map((p) => [p.record.id, p.body]));
-  const pages = writePages(PUBLIC, data, bodies);
+  const pages = writePages(PUBLIC, data, bodies, Object.fromEntries(exampleByName));
   const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
-  console.log(green(`wrote public/data/index.json (${kb(json.length)}), ${published.length} entry bodies (${kb(bodyBytes)}) and ${pages} pages`));
+  console.log(green(`wrote public/data/index.json (${kb(json.length)}), ${published.length} entry bodies (${kb(bodyBytes)}), ${exampleByName.size} builtin examples (${kb(exampleJson.length)}) and ${pages} pages`));
 }
 
 main().catch((e) => {

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pass values to functions - Snoogle</title>
+<meta name="description" content="A function lists its parameters with their types, and a call passes a value for each, in order: greet(&quot;Shelly&quot;, 3). Each parameter is the function&#39;s own copy, so changing it inside the function never changes the caller&#39;s variable; to do that, return the new value or pass it ref.">
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1612" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sniglet:wght@800&family=Victor+Mono:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap">
+<link rel="stylesheet" href="/css/snoogle.css">
+<link rel="preload" href="/data/index.json" as="fetch" crossorigin>
+<script>
+  try {
+    const t = localStorage.getItem("snoogle-theme");
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+  } catch {}
+</script>
+<script type="module" src="/js/app.js"></script>
+</head>
+<body class="mode-page">
+<a class="skip" href="#main">Skip to answers</a>
+<header class="top">
+  <a class="brand" href="/" aria-label="Snoogle home">
+    <span class="wordmark" aria-hidden="true"><span class="wm wm-s">S</span><span class="wm wm-n">n</span><span class="wm wm-o wm-o1"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-o wm-o2"><svg viewBox="0 0 32 32"><path pathLength="1" d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg></span><span class="wm wm-g">g</span><span class="wm wm-l">l</span><span class="wm wm-e">e</span></span>
+  </a>
+  <form class="search" role="search" action="/" method="get">
+    <label class="sr-only" for="q">Ask a question about Snail</label>
+    <div class="box">
+      <svg class="box-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 16.5c0-1.4 1.3-2.2 2.4-1.6 1.6.8 1.6 3.3 0 4.5-2.1 1.5-5.2.6-6.1-1.9-1.1-3.1 1.1-6.3 4.4-6.7 4.1-.5 7.4 2.9 7.2 6.9-.2 4.6-4.4 7.9-9 7.4C9.8 24.6 6 20.6 6 15.8 6 10.1 10.6 5.5 16.3 5.5c5.9 0 10.7 4.9 10.7 10.9"/></svg>
+      <div class="field">
+        <div class="ghost" aria-hidden="true"><span class="ghost-typed"></span><span class="ghost-rest"></span></div>
+        <input id="q" name="q" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="how do I reverse a string?" aria-describedby="search-hint" aria-controls="main">
+      </div>
+      <button type="button" class="clear" aria-label="Clear the search" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+      <kbd class="slash" title="Press / to search">/</kbd>
+    </div>
+    <p id="search-hint" class="sr-only">Answers appear as you type. Tab accepts the suggested completion; the up and down arrows move through answers; Enter opens one.</p>
+  </form>
+  <button type="button" class="theme" aria-label="Switch between light and dark">
+    <svg class="theme-sun" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </button>
+</header>
+<main id="main" data-view="entry" data-id="pass-to-functions" tabindex="-1"><!--VIEW--><article class="entry" data-id="pass-to-functions">
+<div class="crumb"><a href="/t/start" data-topic="start">Getting started</a></div>
+<h1 class="entry-title">Pass values to functions</h1>
+<div class="entry-body"><p>A function lists its parameters with their types, and a call passes a value for each, in order: <code>greet(&quot;Shelly&quot;, 3)</code>. Each parameter is the function&#39;s own copy, so changing it inside the function never changes the caller&#39;s variable; to do that, return the new value or pass it <code>ref</code>.</p>
+<h2 class="entry-h" id="values-go-in-results-come-out"><a class="entry-h-link" href="#values-go-in-results-come-out" aria-hidden="true" tabindex="-1">#</a>Values go in, results come out</h2>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" tabindex="0" data-tip="Compiled and run with snailc 0.1.6 (windows x86-64) when this page was built. The output below is what it printed."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">greet</span><span class="t-p">(</span><span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span><span class="t-p">,</span> <span class="t-id">shells</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;</span><span class="t-interp">{</span><span class="t-id">name</span><span class="t-interp">}</span><span class="t-str"> carries </span><span class="t-interp">{</span><span class="t-id">shells</span><span class="t-interp">}</span><span class="t-str"> shells&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">total_shells</span><span class="t-p">(</span><span class="t-id">snails</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">,</span> <span class="t-id">each</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">snails</span> <span class="t-op">*</span> <span class="t-id">each</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">let</span> <span class="t-id">who</span> <span class="t-op">=</span> <span class="t-str">&quot;Shelly&quot;</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">count</span> <span class="t-op">=</span> <span class="t-num">3</span>
+</span><span class="ln">    <span class="t-call">greet</span><span class="t-p">(</span><span class="t-id">who</span><span class="t-p">,</span> <span class="t-id">count</span><span class="t-p">)</span>                 <span class="t-com"># a variable</span>
+</span><span class="ln">    <span class="t-call">greet</span><span class="t-p">(</span><span class="t-str">&quot;Gus&quot;</span><span class="t-p">,</span> <span class="t-num">1</span><span class="t-p">)</span>                   <span class="t-com"># or a value written in place</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;all together: </span><span class="t-interp">{</span><span class="t-call">total_shells</span><span class="t-p">(</span><span class="t-num">2</span><span class="t-p">,</span> <span class="t-id">count</span><span class="t-p">)</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>Shelly carries 3 shells
+Gus carries 1 shells
+all together: 6</pre></div></figure>
+<p>The result&#39;s type follows <code>-&gt;</code>, and <code>return</code> gives it back; a function without <code>-&gt;</code> returns nothing. Arguments go in the order of the parameters, and each must have its parameter&#39;s type: <code>greet(3, &quot;Gus&quot;)</code> is an error, <code>expected str, found integer constant</code>.</p>
+<h2 class="entry-h" id="a-parameter-is-a-copy"><a class="entry-h-link" href="#a-parameter-is-a-copy" aria-hidden="true" tabindex="-1">#</a>A parameter is a copy</h2>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" tabindex="0" data-tip="Compiled and run with snailc 0.1.6 (windows x86-64) when this page was built. The output below is what it printed."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">grow</span><span class="t-p">(</span><span class="t-id">shells</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">shells</span> <span class="t-op">+=</span> <span class="t-num">1</span>                       <span class="t-com"># changes this function's copy only</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;inside: </span><span class="t-interp">{</span><span class="t-id">shells</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">count</span> <span class="t-op">=</span> <span class="t-num">3</span>
+</span><span class="ln">    <span class="t-call">grow</span><span class="t-p">(</span><span class="t-id">count</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;outside: </span><span class="t-interp">{</span><span class="t-id">count</span><span class="t-interp">}</span><span class="t-str">&quot;</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>inside: 4
+outside: 3</pre></div></figure>
+<p>To change the caller&#39;s variable, return the new value and assign it, or mark the parameter <code>ref</code>, and the call too, so both sides say that a change happens:</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" tabindex="0" data-tip="Compiled and run with snailc 0.1.6 (windows x86-64) when this page was built. The output below is what it printed."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">fn</span> <span class="t-def">grown</span><span class="t-p">(</span><span class="t-id">shells</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span> <span class="t-op">-&gt;</span> <span class="t-ty">int</span>
+</span><span class="ln">    <span class="t-kw">return</span> <span class="t-id">shells</span> <span class="t-op">+</span> <span class="t-num">1</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">grow</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">shells</span><span class="t-op">:</span> <span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">shells</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">count</span> <span class="t-op">=</span> <span class="t-num">3</span>
+</span><span class="ln">    <span class="t-id">count</span> <span class="t-op">=</span> <span class="t-call">grown</span><span class="t-p">(</span><span class="t-id">count</span><span class="t-p">)</span>              <span class="t-com"># returns the new value</span>
+</span><span class="ln">    <span class="t-call">grow</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">count</span><span class="t-p">)</span>                   <span class="t-com"># changes count itself</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">count</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>5</pre></div></figure>
+<h2 class="entry-h" id="lists-slices-and-structs"><a class="entry-h-link" href="#lists-slices-and-structs" aria-hidden="true" tabindex="-1">#</a>Lists, slices and structs</h2>
+<p>A <code>[]T</code> parameter takes an array or a list without copying it, and writes through: the items are the caller&#39;s. A struct is copied like an <code>int</code>, so pass it <code>ref</code> to change it.</p>
+<figure class="code" data-lang="snail">
+<figcaption class="code-bar"><span class="code-file">main.snail</span><span class="chip chip-output" tabindex="0" data-tip="Compiled and run with snailc 0.1.6 (windows x86-64) when this page was built. The output below is what it printed."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5 6.5 12 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>runs</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<pre class="code-body"><code><span class="ln"><span class="t-kw">struct</span> <span class="t-Ty">Snail</span>
+</span><span class="ln">    <span class="t-id">name</span><span class="t-op">:</span> <span class="t-ty">str</span>
+</span><span class="ln">    <span class="t-id">speed</span><span class="t-op">:</span> <span class="t-ty">int</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">double_all</span><span class="t-p">(</span><span class="t-id">xs</span><span class="t-op">:</span> <span class="t-p">[</span><span class="t-p">]</span><span class="t-ty">int</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">for</span> <span class="t-id">i</span> <span class="t-kw">in</span> <span class="t-num">0</span><span class="t-op">..</span><span class="t-id">xs</span><span class="t-p">.</span><span class="t-mem">len</span>
+</span><span class="ln">        <span class="t-id">xs</span><span class="t-p">[</span><span class="t-id">i</span><span class="t-p">]</span> <span class="t-op">*=</span> <span class="t-num">2</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">speed_up</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">s</span><span class="t-op">:</span> <span class="t-Ty">Snail</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-id">s</span><span class="t-p">.</span><span class="t-mem">speed</span> <span class="t-op">+=</span> <span class="t-num">1</span>
+</span><span class="ln">
+</span><span class="ln"><span class="t-kw">fn</span> <span class="t-def">main</span><span class="t-p">(</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">sizes</span> <span class="t-op">=</span> <span class="t-p">[</span><span class="t-num">1</span><span class="t-p">,</span> <span class="t-num">2</span><span class="t-p">,</span> <span class="t-num">3</span><span class="t-p">]</span>
+</span><span class="ln">    <span class="t-call">double_all</span><span class="t-p">(</span><span class="t-id">sizes</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-kw">var</span> <span class="t-id">gus</span> <span class="t-op">=</span> <span class="t-Ty">Snail</span><span class="t-p">(</span><span class="t-str">&quot;Gus&quot;</span><span class="t-p">,</span> <span class="t-num">4</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-call">speed_up</span><span class="t-p">(</span><span class="t-kw">ref</span> <span class="t-id">gus</span><span class="t-p">)</span>
+</span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-id">sizes</span><span class="t-p">[</span><span class="t-num">0</span><span class="t-p">]</span><span class="t-p">,</span> <span class="t-id">sizes</span><span class="t-p">[</span><span class="t-num">2</span><span class="t-p">]</span><span class="t-p">,</span> <span class="t-id">gus</span><span class="t-p">.</span><span class="t-mem">speed</span><span class="t-p">)</span>
+</span></code></pre><div class="out out-output"><div class="out-bar">Output</div><pre>2 6 5</pre></div></figure>
+<aside class="note note-tip"><span class="note-kind">Tip</span> Arguments can be named and parameters can have defaults: <code>fn race(laps: int = 3, name: str = &quot;Gus&quot;)</code> takes <code>race()</code>, <code>race(5)</code> or <code>race(name: &quot;Turbo&quot;)</code>. See <a href="/e/default-parameters" data-entry="default-parameters">Default parameter values</a>.</aside></div>
+<section class="entry-more"><h2>Related</h2><ul class="link-list"><li><a href="/e/define-function" data-entry="define-function">Define a function</a><span>fn name(param: type, ...) declares a function and its indented block is the body. Call it by name with the arguments in parentheses.</span></li><li><a href="/e/ref-parameters" data-entry="ref-parameters">Pass by reference</a><span>Mark the parameter ref and write ref again at the call. The function then changes the caller&#39;s variable, which must be a var.</span></li><li><a href="/e/default-parameters" data-entry="default-parameters">Default parameter values</a><span>Give a parameter a default with = value. A call may then leave it out.</span></li><li><a href="/e/multiple-return" data-entry="multiple-return">Return several values</a><span>Return a tuple: write the types in parentheses after -&gt; and the values after return, separated by commas. let (a, b) = f() unpacks it, and _ skips a value.</span></li><li><a href="/e/slice-array" data-entry="slice-array">Slice an array</a><span>xs[a..b] is a slice, []T, of items a up to but not including b. A slice is a window onto the same items, not a copy, so changing it changes the original.</span></li><li><a href="/e/check-errors" data-entry="check-errors">Check for errors without running</a><span>snailc check file.snail reports every error at its Snail line, including problems clang finds in the generated C, without building anything. It is the fastest command, so run it after every edit.</span></li></ul></section>
+<section class="entry-more"><h2>More in Getting started</h2><ul class="link-list"><li><a href="/e/install-snail" data-entry="install-snail">Install Snail</a><span>Download the archive for Windows or Linux from the releases page, extract it into a folder of its own, and run its snailc once with setup. Snail also needs LLVM&#39;s clang, version 19 or later. That is all: then write your first program.</span></li><li><a href="/e/snailc-setup" data-entry="snailc-setup">Set up snailc after unpacking</a><span>snailc setup readies the snailc it is run from: it adds its folder to your user PATH, reports the clang it will build with and the libraries that came with it, installs the VS Code extension, and installs the guides for AI agents as Claude Code skills. Open a new terminal afterward.</span></li><li><a href="/e/hello-world" data-entry="hello-world">Hello, world</a><span>A Snail program starts in fn main(). print writes a line of text to the console.</span></li><li><a href="/e/run-program" data-entry="run-program">Run a program</a><span>snailc run file.snail compiles the file and runs it straight away. Anything after the file name is passed to your program; inside a folder with a snail.toml, plain snailc run runs the project.</span></li><li><a href="/e/compile-error-messages" data-entry="compile-error-messages">Read a compile error</a><span>An error names the file, line and column, then the problem, then shows the line with carets under the spot. Most messages say what to write instead. Errors in different functions are reported together, one per function, followed by their count.</span></li><li><a href="/e/new-project" data-entry="new-project">Start a new project</a><span>snailc init hello makes a folder hello with a snail.toml and a main.snail that runs at once. snailc init --game garden starts a game with a window instead, and snailc init --example survivors copies a whole example game.</span></li></ul></section>
+<p class="entry-ask">People ask: <a href="/?q=pass+a+variable+to+a+function" data-search="pass a variable to a function">pass a variable to a function</a>, <a href="/?q=pass+values+to+a+function" data-search="pass values to a function">pass values to a function</a>, <a href="/?q=function+parameters" data-search="function parameters">function parameters</a>, <a href="/?q=function+arguments" data-search="function arguments">function arguments</a>, <a href="/?q=call+a+function+with+a+variable" data-search="call a function with a variable">call a function with a variable</a></p>
+</article><!--/VIEW--></main>
+<footer class="foot"><!--FOOT--><p>Every example was compiled and run with snailc 0.1.6 (windows x86-64) before it got here, and the output shown is what it printed. <a href="https://github.com/CodeAdopter/Snail" target="_blank" rel="noopener">Snail on GitHub</a></p><!--/FOOT--></footer>
+</body>
+</html>

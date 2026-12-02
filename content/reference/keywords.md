@@ -277,3 +277,15 @@ syntax: for f in fields(T)
 desc: Writes a loop's body out once per field of a struct at compile time: `f.name`, `x.(f)`, `f.tag("json")`.
 entry: fields-loop
 area: Generics
+
+## main
+area: Where a program starts
+syntax: fn main(args: []str) -> int
+desc: Every program starts in `fn main()`. It may take `args: []str`, the command-line arguments after the program's name, and may return the exit code with `-> int`.
+entry: main-function
+
+## args
+area: Where a program starts
+syntax: fn main(args: []str)
+desc: Declare `args` on `main` to get the command-line arguments after the program's name: `args[0]` is the first and `args.len` counts them. Prefer it to the builtins `arg(i)` and `arg_count()`, which count the program's own path as `arg(0)`.
+entry: command-line-args

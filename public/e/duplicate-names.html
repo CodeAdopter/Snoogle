@@ -46,7 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="duplicate-names" tabindex="-1"><!--VIEW--><article class="entry" data-id="duplicate-names">
-<div class="crumb"><a href="/t/tools" data-topic="tools">Tools &amp; editor</a><span class="crumb-level">advanced</span></div>
+<div class="crumb"><a href="/t/tools" data-topic="tools">Tools &amp; editor</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Find names declared twice</h1>
 <div class="entry-body"><p>Every public top-level name shares one namespace, so two files declaring the same name clash once a program loads both. <code>snailc names &lt;library folder&gt; [programs...]</code> finds such clashes before they happen: across every file of the library, and between each program and the library.</p>
 <figure class="code" data-lang="shell">

@@ -50,7 +50,7 @@ function namesInCell(cell) {
       continue;
     }
     const call = /^(?:[A-Za-z]\.)?([A-Za-z_][A-Za-z0-9_]*)\s*[([]/.exec(code);
-    const member = /^[a-z]+\.([a-z_]+)/.exec(code);
+    const member = /^[a-z][a-z0-9]*\.([a-z_]+)/.exec(code);
     const typed = /^T\.([a-z_]+)/.exec(code);
     if (typed) out.push({ name: typed[1], sig: code });
     else if (member) out.push({ name: member[1], sig: code });
@@ -58,6 +58,8 @@ function namesInCell(cell) {
     else if (/^new T$/.test(code)) out.push({ name: "new", sig: code });
     else if (/^\.[a-z]+$/.test(code)) out.push({ name: code.slice(1), sig: `x${code}` });
     else if (/^[a-z_]+\(\)$/.test(code)) out.push({ name: code.slice(0, -2), sig: code });
+    // A bare name in a list of several, as `atomic_add`, `atomic_or`, ... or "`fma`, three".
+    else if (/^[a-z_][a-z0-9_]*$/.test(code)) out.push({ name: code, sig: MATH_SIG[code] ?? `${code}(&x, v)` });
   }
   return out;
 }
@@ -187,6 +189,69 @@ function loadLinks(file) {
     if (m) map.set(m[1], m[2]);
   }
   return map;
+}
+
+// examples.md: one example program per builtin, so each card can show the builtin in use.
+//
+//   ## parse_int                  the names this example shows; "## min, max" serves both cards
+//   One optional sentence about it.
+//   ```snail                      one runnable block, with the fence attributes of AUTHORING.md
+//
+// The build runs every block like any other, so the example on a card has really run.
+export function loadExamples(file, parseFenceInfo) {
+  if (!fs.existsSync(file)) return [];
+  const rel = path.relative(process.cwd(), file).replaceAll("\\", "/");
+  const lines = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n");
+  const fail = (line, msg) => {
+    const e = new Error(`${rel}:${line}: ${msg}`);
+    e.file = rel;
+    throw e;
+  };
+  const out = [];
+  let cur = null;
+  const finish = () => {
+    if (cur && !cur.code) fail(cur.line, `the example for ${cur.names.join(", ")} has no snail block`);
+    if (cur) out.push(cur);
+    cur = null;
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const h = /^## (.+)$/.exec(line);
+    if (h) {
+      finish();
+      cur = { names: h[1].split(",").map((s) => s.trim()).filter(Boolean), line: i + 1, note: "", file: rel };
+      continue;
+    }
+    if (line.startsWith("# ") || !cur || !line.trim()) continue;
+    if (line.startsWith("```")) {
+      if (cur.code) fail(i + 1, `the example for ${cur.names.join(", ")} has a second block`);
+      const [lang, ...rest] = line.slice(3).trim().split(" ");
+      if (lang !== "snail") fail(i + 1, "an example is a ```snail block");
+      const start = i + 1;
+      const code = [];
+      i++;
+      while (i < lines.length && !lines[i].startsWith("```")) code.push(lines[i++]);
+      if (i >= lines.length) fail(start, "code fence is not closed");
+      cur.code = code.join("\n");
+      cur.codeLine = start;
+      cur.mode = "run";
+      for (const [key, value] of parseFenceInfo(rest.join(" "), (m) => fail(start, m))) {
+        if (["run", "panics", "check", "error"].includes(key) && value === true) cur.mode = key;
+        else if (key === "lib") cur.lib = value;
+        else if (key === "args") cur.args = value.split(" ").filter(Boolean);
+        else if (key === "stdin") cur.stdin = value;
+        else if (key === "exit") cur.exit = Number(value);
+        else fail(start, `unknown attribute '${key}' on an example`);
+      }
+      if (!/\bfn main\(/.test(cur.code)) fail(start, "an example is a whole program with fn main()");
+      if (cur.code.includes("\t")) fail(start, "code contains a tab; Snail indents with spaces only");
+      continue;
+    }
+    if (cur.code) fail(i + 1, "text after an example's block belongs before it");
+    cur.note += (cur.note ? " " : "") + line.trim();
+  }
+  finish();
+  return out.map((x) => ({ ...x, noteHtml: x.note ? renderInline(x.note) : "" }));
 }
 
 export function loadReference(dir) {

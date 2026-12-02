@@ -7,6 +7,7 @@ export const href = {
   entry: (id) => `/e/${id}`,
   topic: (id) => `/t/${id}`,
   search: (q) => `/?q=${encodeURIComponent(q).replace(/%20/g, "+")}`,
+  builtin: (name) => `/builtins#${name}`,
 };
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -55,12 +56,18 @@ function statusChip(block, data) {
   if (block.lang !== "snail" && !block.project) return "";
   const v = esc(data?.snailc ?? "snailc");
   const kind = block.result?.kind;
-  if (block.mode === "norun") return `<span class="chip chip-frag" title="A fragment, not a whole program">fragment</span>`;
+  if (block.mode === "norun") return `<span class="chip chip-frag" tabindex="0" data-tip="A fragment of a program, shown for its shape; it does not run by itself">fragment</span>`;
   if (!block.result) return "";
   const failing = kind === "test" && block.result.exit;
   const text = { output: "runs", panic: "panics on purpose", error: "fails on purpose", check: "compiles", test: failing ? "a test fails on purpose" : "tests pass" }[kind] ?? "verified";
-  const title = { output: `Compiled and run with ${v}`, panic: `Run with ${v}; it stops as shown`, error: `${v} rejects this, as shown`, check: `Checked with ${v}`, test: `Tested with ${v}` }[kind];
-  return `<span class="chip chip-${failing ? "error" : kind}" title="${title}">${icons.check}${text}</span>`;
+  const title = {
+    output: `Compiled and run with ${v} when this page was built. The output below is what it printed.`,
+    panic: `Run with ${v}: it stops on purpose, with the message shown, to teach what that mistake looks like.`,
+    error: `${v} rejects this on purpose: the message below is the compiler's own.`,
+    check: `Checked with ${v} (snailc check). It needs something the build machine lacks, such as a window or a GPU, so it was not run.`,
+    test: failing ? `Tested with ${v}: a test fails on purpose, to show what a failure looks like.` : `Tested with ${v} (snailc test): every test passed.`,
+  }[kind];
+  return `<span class="chip chip-${failing ? "error" : kind}" tabindex="0" data-tip="${title}">${icons.check}${text}</span>`;
 }
 
 // `loading` draws a block whose text has not arrived yet (see previewSkeleton); `fresh` fades in
@@ -72,7 +79,9 @@ export function codeBlock(block, { isHit, data, compact = false, loading = false
   const target = block.file && block.project?.includes("snail.toml") ? "." : "main.snail";
   const libs = block.lib && target !== "." ? block.lib.split(",").map((l) => ` --lib ${l.trim()}`).join("") : "";
   const command = block.mode === "test" ? `snailc test ${target}${libs}` : `snailc run ${target}${libs}${args ? " " + args : ""}`;
-  const runLine = args || libs || block.mode === "test" ? `<div class="code-run"><span class="code-run-label">Run with</span><code>${esc(command)}</code></div>` : "";
+  const libList = block.lib ? block.lib.split(",").map((l) => `"${l.trim()}"`).join(", ") : "";
+  const libTip = libs ? ` tabindex="0" data-tip="${esc(`--lib mounts a library for a lone file. In a project, name it in snail.toml instead: libs = [${libList}]`)}"` : "";
+  const runLine = args || libs || block.mode === "test" ? `<div class="code-run"><span class="code-run-label">Run with</span><code${libTip}>${esc(command)}</code></div>` : "";
   const stdin = block.stdin !== undefined ? `<div class="out out-in"><div class="out-bar">Typed in</div><pre>${esc(block.stdin.replace(/\n$/, ""))}</pre></div>` : "";
   let out = "";
   if (block.result && block.result.kind !== "check") {
@@ -92,6 +101,8 @@ function blockHtml(block, ctx) {
   switch (block.type) {
     case "p":
       return `<p>${markHtml(block.html, ctx.isHit)}</p>`;
+    case "h":
+      return `<h2 class="entry-h" id="${esc(block.id)}"><a class="entry-h-link" href="#${esc(block.id)}" aria-hidden="true" tabindex="-1">#</a>${block.html}</h2>`;
     case "note":
       return `<aside class="note note-${block.kind}"><span class="note-kind">${{ tip: "Tip", gotcha: "Watch out", note: "Note" }[block.kind]}</span> ${markHtml(block.html, ctx.isHit)}</aside>`;
     case "list":
@@ -107,9 +118,33 @@ function blockHtml(block, ctx) {
   }
 }
 
-export function crumb(entry) {
-  const since = entry.since ? `<span class="crumb-since" title="Needs snailc ${esc(entry.since)} or newer">new in ${esc(entry.since)}</span>` : "";
-  return `<div class="crumb"><a href="${href.topic(entry.category)}" data-topic="${esc(entry.category)}">${esc(entry.categoryLabel)}</a>${entry.level !== "basic" ? `<span class="crumb-level">${esc(entry.level)}</span>` : ""}${since}</div>`;
+// A version such as "0.1.6" as a number that orders correctly, or null.
+function versionNumber(text) {
+  const m = /(\d+)\.(\d+)\.(\d+)/.exec(text ?? "");
+  return m ? Number(m[1]) * 1e6 + Number(m[2]) * 1e3 + Number(m[3]) : null;
+}
+
+// "new in" marks what the release the site was checked with added; older features need no badge,
+// and a feature newer than that release says so.
+function sinceBadge(entry, data) {
+  if (!entry.since) return "";
+  const since = versionNumber(entry.since);
+  const built = versionNumber(data?.snailc);
+  const v = esc(entry.since);
+  if (built !== null && since < built) return "";
+  if (built !== null && since > built)
+    return `<span class="crumb-since crumb-next" tabindex="0" data-tip="Needs snailc ${v}, newer than the release this site was checked with">needs ${v}</span>`;
+  return `<span class="crumb-since" tabindex="0" data-tip="Added in snailc ${v}, the latest release. Older versions of snailc reject this code.">new in ${v}</span>`;
+}
+
+const LEVEL_TIPS = {
+  intermediate: "Builds on the basics: worth knowing once you write programs of a few files",
+  advanced: "For speed, threads, C or the compiler's corners: skip it until you need it",
+};
+
+export function crumb(entry, data = null) {
+  const level = entry.level !== "basic" ? `<span class="crumb-level" tabindex="0" data-tip="${LEVEL_TIPS[entry.level] ?? ""}">${esc(entry.level)}</span>` : "";
+  return `<div class="crumb"><a href="${href.topic(entry.category)}" data-topic="${esc(entry.category)}">${esc(entry.categoryLabel)}</a>${level}${sinceBadge(entry, data)}</div>`;
 }
 
 function seeAlso(entry, lookup, max = 4) {
@@ -187,7 +222,7 @@ export function resultHtml(result, { isHit, lookup, data, rank, active, body = n
   const main = body ? previewBlock(body.blocks) : e.preview ? previewSkeleton(e.preview) : null;
   const extra = e.more ?? 0;
   return `<li class="result${active ? " is-active" : ""}" data-id="${esc(e.id)}" id="r-${esc(e.id)}" ${rank === 0 ? 'data-top="1"' : ""}>
-${crumb(e)}
+${crumb(e, data)}
 <h2 class="result-title"><a href="${href.entry(e.id)}" data-entry="${esc(e.id)}">${markHtml(esc(e.title), isHit)}</a></h2>
 <p class="summary">${markHtml(e.summary, isHit)}</p>
 ${main ? codeBlock(main, { isHit: body ? isHit : null, data, compact: true, loading: !body }) : ""}
@@ -201,7 +236,7 @@ export function entryHtml(entry, body, { lookup, data, isHit = null }) {
   const ctx = { isHit, data };
   if (!body) {
     return `<article class="entry" data-id="${esc(entry.id)}" aria-busy="true">
-${crumb(entry)}
+${crumb(entry, data)}
 <h1 class="entry-title">${esc(entry.title)}</h1>
 <div class="entry-body"><p>${entry.summary}</p></div>
 </article>`;
@@ -212,7 +247,7 @@ ${crumb(entry)}
     .filter((e) => e.id !== entry.id && !entry.see.includes(e.id))
     .slice(0, 6);
   return `<article class="entry" data-id="${esc(entry.id)}">
-${crumb(entry)}
+${crumb(entry, data)}
 <h1 class="entry-title">${esc(entry.title)}</h1>
 <div class="entry-body">${blocks}</div>
 ${related.length ? `<section class="entry-more"><h2>Related</h2><ul class="link-list">${related.map((e) => `<li><a href="${href.entry(e.id)}" data-entry="${esc(e.id)}">${esc(e.title)}</a><span>${esc(e.summaryText)}</span></li>`).join("")}</ul></section>` : ""}
@@ -227,6 +262,7 @@ export function topicHtml(category, data) {
   return `<article class="topic">
 <h1 class="topic-title">${esc(category.label)}</h1>
 <p class="topic-blurb">${esc(category.blurb)} ${list.length} answers.</p>
+${category.id === "builtins" ? `<a class="topic-feature" href="/builtins" data-builtins><strong>Builtins A to Z</strong><span>Every builtin function with a program that uses it, and every keyword, on one page.</span></a>` : ""}
 <ol class="topic-list">${list
     .map((e) => `<li><a href="${href.entry(e.id)}" data-entry="${esc(e.id)}">${esc(e.title)}</a><p>${e.summary}</p></li>`)
     .join("")}</ol>
@@ -234,30 +270,103 @@ export function topicHtml(category, data) {
 </article>`;
 }
 
-// The quick-reference panel for a builtin or keyword.
-export function cardsHtml(found, { lookup }) {
+// A builtin example (data/builtins.json) as a code block.
+export function exampleBlock(ex) {
+  return { type: "code", lang: "snail", code: ex.code, result: ex.result, lib: ex.lib, args: ex.args, stdin: ex.stdin, ...(ex.result?.kind === "check" ? { mode: "check" } : {}) };
+}
+
+// A card's example: its program and output, a placeholder until the examples arrive, or nothing.
+function cardExample(c, examples, data) {
+  if (!c.ex) return "";
+  const ex = examples?.[c.name];
+  if (!ex) return `<div class="card-ex is-loading" aria-busy="true"><div class="card-ex-label">Example</div><div class="card-ex-wait"></div></div>`;
+  return `<div class="card-ex"><div class="card-ex-label">Example</div>${ex.note ? `<p class="card-ex-note">${ex.note}</p>` : ""}${codeBlock(exampleBlock(ex), { data, compact: true })}</div>`;
+}
+
+function cardKind(c) {
+  return c.kind === "keyword" ? (c.area && c.area !== "Keywords" ? esc(c.area) : "Keyword") : `Builtin, ${esc(c.area.toLowerCase())}`;
+}
+
+// The quick-reference panel for a builtin or keyword. `examples` is data/builtins.json once loaded.
+export function cardsHtml(found, { lookup, examples = null, data = null }) {
   if (!found) return "";
-  return found.cards
-    .slice(0, 3)
-    .map((c) => {
+  const list = found.cards.slice(0, 3);
+  return list
+    .map((c, i) => {
       const teach = c.entry ? lookup(c.entry) : null;
+      // Two cards of one name (a list's pop and an integer's) share one example: show it once.
+      const example = i === list.findIndex((x) => x.name === c.name && x.ex) ? cardExample(c, examples, data) : "";
       return `<section class="card">
-<div class="card-kind">${c.kind === "keyword" ? (c.area && c.area !== "Keywords" ? esc(c.area) : "Keyword") : `Builtin, ${esc(c.area.toLowerCase())}`}</div>
+<div class="card-kind">${cardKind(c)}</div>
 <h3 class="card-name">${esc(c.name)}</h3>
 ${c.sig ? `<pre class="card-sig"><code>${codeHtml(c.sig, "snail")}</code></pre>` : ""}
 ${c.result ? `<div class="card-result">gives <code>${esc(c.result)}</code></div>` : ""}
 <p class="card-desc">${c.more || c.desc}</p>
-<div class="card-links">${teach ? `<a href="${href.entry(teach.id)}" data-entry="${esc(teach.id)}">${esc(teach.title)}</a>` : ""}${c.doc ? `<a href="${esc(c.doc)}" target="_blank" rel="noopener">Snail docs</a>` : ""}</div>
+${example}
+<div class="card-links">${teach ? `<a href="${href.entry(teach.id)}" data-entry="${esc(teach.id)}">${esc(teach.title)}</a>` : ""}${c.kind === "builtin" ? `<a href="${href.builtin(c.name)}" data-builtins>All builtins</a>` : ""}${c.doc ? `<a href="${esc(c.doc)}" target="_blank" rel="noopener">Snail docs</a>` : ""}</div>
 </section>`;
     })
     .join("");
+}
+
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// The Builtins A to Z page: every builtin card by area, each with its example, then the keywords.
+export function builtinsHtml(data, examples, { lookup }) {
+  const builtins = data.reference.filter((c) => c.kind === "builtin");
+  const keywords = data.reference.filter((c) => c.kind === "keyword");
+  const areas = [];
+  for (const c of builtins) {
+    let a = areas.find((x) => x.name === c.area);
+    if (!a) areas.push((a = { name: c.area, cards: [] }));
+    a.cards.push(c);
+  }
+  const ids = new Set();
+  const idFor = (c) => {
+    let id = c.name;
+    if (ids.has(id)) id = `${c.name}-${slug(c.area)}`;
+    ids.add(id);
+    return id;
+  };
+  const shown = new Set();
+  const item = (c) => {
+    const id = idFor(c);
+    const teach = c.entry ? lookup(c.entry) : null;
+    const ex = c.ex && examples?.[c.name];
+    const again = ex && shown.has(c.name);
+    if (ex) shown.add(c.name);
+    return `<section class="ref-item" id="${esc(id)}">
+<h3 class="ref-name"><a href="#${esc(id)}">${esc(c.name)}</a>${c.result ? `<span class="ref-result">gives <code>${esc(c.result)}</code></span>` : ""}</h3>
+${c.sig ? `<pre class="card-sig"><code>${codeHtml(c.sig, "snail")}</code></pre>` : ""}
+<p class="ref-desc">${c.more || c.desc}</p>
+${ex && !again && ex.note ? `<p class="ref-note">${ex.note}</p>` : ""}${ex && !again ? codeBlock(exampleBlock(ex), { data, compact: true }) : again ? `<p class="ref-again">The example is under <a href="#${esc(c.name)}">${esc(c.name)}</a> above.</p>` : ""}
+${teach ? `<p class="ref-teach">Learn more: <a href="${href.entry(teach.id)}" data-entry="${esc(teach.id)}">${esc(teach.title)}</a></p>` : ""}
+</section>`;
+  };
+  const names = [...new Set(builtins.map((c) => c.name))].sort();
+  return `<article class="ref">
+<div class="crumb"><a href="${href.topic("builtins")}" data-topic="builtins">Builtins &amp; keywords</a></div>
+<h1 class="topic-title">Builtins A to Z</h1>
+<p class="topic-blurb">Every function Snail has without a <code>use</code> line, each with a program that uses it, and every keyword. ${names.length} builtins; every program was compiled and run with ${esc(data.snailc ?? "snailc")}.</p>
+<nav class="ref-az" aria-label="Builtins by name">${names.map((n) => `<a href="#${esc(n)}">${esc(n)}</a>`).join("")}</nav>
+<nav class="ref-areas" aria-label="Builtins by area">${areas.map((a) => `<a href="#area-${slug(a.name)}">${esc(a.name)}</a>`).join("")}<a href="#area-keywords">Keywords</a></nav>
+${areas.map((a) => `<section class="ref-area" id="area-${slug(a.name)}"><h2 class="ref-area-title">${esc(a.name)}</h2>${a.cards.map(item).join("")}</section>`).join("")}
+<section class="ref-area" id="area-keywords"><h2 class="ref-area-title">Keywords</h2>${keywords
+    .map((c) => {
+      const teach = c.entry ? lookup(c.entry) : null;
+      const id = ids.has(c.name) ? `kw-${slug(c.name)}` : c.name;
+      ids.add(id);
+      return `<section class="ref-item ref-kw" id="${esc(id)}"><h3 class="ref-name"><a href="#${esc(id)}">${esc(c.name)}</a></h3>${c.sig ? `<pre class="card-sig"><code>${codeHtml(c.sig, "snail")}</code></pre>` : ""}<p class="ref-desc">${c.desc}</p>${teach ? `<p class="ref-teach">Learn more: <a href="${href.entry(teach.id)}" data-entry="${esc(teach.id)}">${esc(teach.title)}</a></p>` : ""}</section>`;
+    })
+    .join("")}</section>
+</article>`;
 }
 
 // The topic list on the home page.
 export function topicsHtml(data) {
   return `<nav class="home-topics" aria-label="Topics"><p class="home-topics-intro">Or browse ${data.entries.length} answers by topic</p><ul>${data.categories
     .map((c) => `<li><a href="${href.topic(c.id)}" data-topic="${esc(c.id)}"><span>${esc(c.label)}</span><span class="n">${c.count}</span></a></li>`)
-    .join("")}</ul></nav>`;
+    .join("")}</ul><p class="home-topics-more"><a href="/builtins" data-builtins>Every builtin, A to Z, each with a program that uses it</a></p></nav>`;
 }
 
 // The footer is on every prerendered page, so it says nothing that changes when an answer is added:

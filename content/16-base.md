@@ -1211,11 +1211,11 @@ fn shout()
         print("{str(loud)}!")
         loud.free()
 
-fn main()
-    if arg_count() > 1 and arg(1) == "shout"
+fn main(args: []str)
+    if args.len > 0 and args[0] == "shout"
         shout()
         return
-    var p = start_piped(arg(0), ["shout"]) or panic("cannot start the helper")
+    var p = start_piped(arg(0), ["shout"]) or panic("cannot start the helper")   # arg(0): this program
     p.input.write("lettuce\nclover\n" as []u8)
     p.input.close()                         # the end of its input: read_line gives none
     var reply: [..]u8
@@ -1258,9 +1258,9 @@ fn count_primes(limit: int) -> int
         if d * d > n: count += 1
     return count
 
-fn main()
-    if arg_count() > 2 and arg(1) == "primes"
-        print(count_primes(parse_int(arg(2))))
+fn main(args: []str)
+    if args.len > 1 and args[0] == "primes"
+        print(count_primes(parse_int(args[1])))
         return
     var commands: [..]str
     defer commands.free()
@@ -1272,4 +1272,4 @@ fn main()
         print("job {i}: exit {r.code}, {trim(r.out)} primes")
 ```
 
-The program runs copies of itself here, `arg(0)` with other arguments, so the example needs no other tool. The results come back in order however the jobs finish. For a few jobs inside one program, [threads](#threads) cost less than processes.
+The program runs copies of itself here: `arg(0)` is the program's own path, which `args` leaves out, so the example needs no other tool. The results come back in order however the jobs finish. For a few jobs inside one program, [threads](#threads) cost less than processes.

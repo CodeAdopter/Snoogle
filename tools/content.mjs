@@ -239,7 +239,16 @@ export function parseContentFile(file, category = null) {
       entry.blocks.push({ type: "list", items });
       continue;
     }
-    if (line.startsWith("#")) fail(i + 1, `unexpected heading (entries use "## Title"): ${line}`);
+    // "### Heading" starts a section of a long entry; the page gives it an anchor of its own.
+    if (line.startsWith("### ")) {
+      const md = line.slice(4).trim();
+      const id = inlineText(md).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      if (!id) fail(i + 1, `a heading needs words: ${line}`);
+      entry.blocks.push({ type: "h", md, id });
+      i++;
+      continue;
+    }
+    if (line.startsWith("#")) fail(i + 1, `unexpected heading (entries use "## Title", sections "### Heading"): ${line}`);
     const para = [];
     while (i < lines.length && lines[i].trim() !== "" && !lines[i].startsWith("```") && !lines[i].startsWith("## ") && !lines[i].startsWith("|") && !/^>\s*[a-z]+:/.test(lines[i]) && !/^[-*] /.test(lines[i]))
       para.push(lines[i++].trim());
@@ -337,15 +346,16 @@ export function renderInline(md, { entryHref = (id) => `/e/${id}` } = {}) {
       }
     }
     if (c === "[") {
-      const close = md.indexOf("](", i);
-      const end = close > 0 ? md.indexOf(")", close) : -1;
-      if (close > 0 && end > 0) {
+      const link = parseLink(md, i);
+      if (link) {
         flush();
-        const label = renderInline(md.slice(i + 1, close), { entryHref });
-        const target = md.slice(close + 2, end);
-        if (target.startsWith("#")) out.push(`<a href="${entryHref(target.slice(1))}" data-entry="${escapeHtml(target.slice(1))}">${label}</a>`);
-        else out.push(`<a href="${escapeHtml(target)}" target="_blank" rel="noopener">${label}</a>`);
-        i = end + 1;
+        const label = renderInline(link.label, { entryHref });
+        const tip = link.tip ? tipHtml(link.tip, { entryHref }) : "";
+        const cls = tip ? ' class="has-tip"' : "";
+        if (link.target === null) out.push(`<span class="has-tip" tabindex="0">${label}${tip}</span>`);
+        else if (link.target.startsWith("#")) out.push(`<a${cls} href="${entryHref(link.target.slice(1))}" data-entry="${escapeHtml(link.target.slice(1))}">${label}${tip}</a>`);
+        else out.push(`<a${cls} href="${escapeHtml(link.target)}" target="_blank" rel="noopener">${label}${tip}</a>`);
+        i = link.end;
         continue;
       }
     }
@@ -354,6 +364,48 @@ export function renderInline(md, { entryHref = (id) => `/e/${id}` } = {}) {
   }
   flush();
   return out.join("");
+}
+
+// A tooltip's text, which may hold inline markdown itself. The page shows it on hover or focus.
+function tipHtml(md, opts) {
+  return `<span class="tip-body" role="tooltip">${renderInline(md, opts)}</span>`;
+}
+
+// Reads a link at md[i] === "[": [label](target), [label](target "tooltip") or [label]{tooltip},
+// a word with a tooltip and no link. Returns { label, target (null for none), tip, end } or null.
+function parseLink(md, i) {
+  // The label ends at the first "](" or "]{", skipping code spans, which may hold brackets.
+  let j = i + 1;
+  while (j < md.length) {
+    if (md[j] === "`") {
+      let n = 0;
+      while (md[j + n] === "`") n++;
+      const close = md.indexOf("`".repeat(n), j + n);
+      if (close < 0) return null;
+      j = close + n;
+      continue;
+    }
+    if (md[j] === "]" && (md[j + 1] === "(" || md[j + 1] === "{")) break;
+    if (md[j] === "[" || md[j] === "]") return null;
+    j++;
+  }
+  if (j >= md.length) return null;
+  const label = md.slice(i + 1, j);
+  if (md[j + 1] === "{") {
+    const end = md.indexOf("}", j + 2);
+    if (end < 0) return null;
+    return { label, target: null, tip: md.slice(j + 2, end).trim(), end: end + 1 };
+  }
+  let k = j + 2;
+  while (k < md.length && md[k] !== ")" && md[k] !== " ") k++;
+  const target = md.slice(j + 2, k);
+  if (md[k] === ")") return { label, target, tip: "", end: k + 1 };
+  if (md[k] === " " && md[k + 1] === '"') {
+    const close = md.indexOf('")', k + 2);
+    if (close < 0) return null;
+    return { label, target, tip: md.slice(k + 2, close), end: close + 2 };
+  }
+  return null;
 }
 
 // Plain text of inline markdown, for the search index.
@@ -367,11 +419,12 @@ export function inlineText(md) {
     })
     .replace(/\*\*([^*]*)\*\*/g, "$1")
     .replace(/\*([^*\s][^*]*)\*/g, "$1")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1");
+    .replace(/\[([^\]]*)\]\((?:[^)" ]*)(?: "[^"]*")?\)/g, "$1")
+    .replace(/\[([^\]]*)\]\{[^}]*\}/g, "$1");
   return text.replace(/\u0000(\d+)\u0000/g, (_, i) => spans[Number(i)]);
 }
 
 // Every inline link target that names an entry.
 export function entryLinks(md) {
-  return [...md.matchAll(/\]\(#([a-z0-9-]+)\)/g)].map((m) => m[1]);
+  return [...md.matchAll(/\]\(#([a-z0-9-]+)(?: "[^"]*")?\)/g)].map((m) => m[1]);
 }

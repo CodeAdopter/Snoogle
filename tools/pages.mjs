@@ -4,7 +4,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { entryHtml, topicHtml, topicsHtml, footHtml, esc } from "../public/js/render.js";
+import { entryHtml, topicHtml, topicsHtml, footHtml, builtinsHtml, esc } from "../public/js/render.js";
 
 function between(html, name, content) {
   const re = new RegExp(`<!--${name}-->[\\s\\S]*?<!--/${name}-->`);
@@ -21,8 +21,9 @@ function page(template, { title, description, view, id, html }) {
   return out;
 }
 
-// `bodies` maps each entry's id to its body (see toPublicEntry in build.mjs).
-export function writePages(publicDir, data, bodies) {
+// `bodies` maps each entry's id to its body (see toPublicEntry in build.mjs), and `examples` each
+// builtin's name to its example (data/builtins.json).
+export function writePages(publicDir, data, bodies, examples = {}) {
   const indexFile = path.join(publicDir, "index.html");
   let template = fs.readFileSync(indexFile, "utf8");
   template = between(template, "TOPICS", topicsHtml(data));
@@ -59,6 +60,18 @@ export function writePages(publicDir, data, bodies) {
     count++;
   }
 
+  fs.writeFileSync(
+    path.join(publicDir, "builtins.html"),
+    page(template, {
+      title: "Builtins A to Z - Snoogle",
+      description: "Every Snail builtin function, each with a program that uses it, and every keyword.",
+      view: "builtins",
+      id: "",
+      html: builtinsHtml(data, examples, { lookup }),
+    }),
+  );
+  count++;
+
   // Vercel serves 404.html for any address with no page.
   const missing = `<div class="serp serp-empty"><h2 class="empty-title">That page isn't here</h2><p>It may have moved. Ask your question in the box above, or <a href="/" data-home>start from the home page</a>.</p></div>`;
   fs.writeFileSync(
@@ -69,7 +82,7 @@ export function writePages(publicDir, data, bodies) {
   // A sitemap needs the site's address, so it is written only when one is given.
   const site = process.env.SNOOGLE_URL?.replace(/\/$/, "");
   if (site) {
-    const urls = ["/", ...data.categories.map((c) => `/t/${c.id}`), ...data.entries.map((e) => `/e/${e.id}`)];
+    const urls = ["/", "/builtins", ...data.categories.map((c) => `/t/${c.id}`), ...data.entries.map((e) => `/e/${e.id}`)];
     fs.writeFileSync(
       path.join(publicDir, "sitemap.xml"),
       `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${site}${u}</loc></url>`).join("\n")}\n</urlset>\n`,
