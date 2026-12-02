@@ -73,7 +73,7 @@ function statusChip(block, data) {
 // `loading` draws a block whose text has not arrived yet (see previewSkeleton); `fresh` fades in
 // the text that replaces it.
 export function codeBlock(block, { isHit, data, compact = false, loading = false, fresh = false } = {}) {
-  const file = block.file ?? (block.lang === "snail" ? "main.snail" : block.lang === "toml" ? "snail.toml" : block.lang === "shell" ? "terminal" : "text");
+  const file = block.file ?? (block.lang === "snail" ? "main.snail" : block.lang === "toml" ? "snail.toml" : block.lang === "shell" ? "terminal" : "output");
   const args = block.args?.length ? block.args.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" ") : "";
   // A project's snail.toml names its libraries; a lone file says them on the command line.
   const target = block.file && block.project?.includes("snail.toml") ? "." : "main.snail";
@@ -242,11 +242,18 @@ ${crumb(entry, data)}
 </article>`;
   }
   const blocks = body.blocks.map((b) => blockHtml(b, ctx)).join("\n");
+  // An entry in sections lists them beside itself on a wide screen.
+  const sections = body.blocks.filter((b) => b.type === "h");
+  const toc =
+    sections.length >= 2
+      ? `<nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol>${sections.map((h) => `<li><a href="#${esc(h.id)}" data-toc="${esc(h.id)}">${h.html.replace(/<span class="tip-body"[\s\S]*?<\/span>/g, "")}</a></li>`).join("")}</ol></nav>`
+      : "";
   const related = entry.see.map(lookup).filter(Boolean);
   const siblings = entriesOf(data, entry.category)
     .filter((e) => e.id !== entry.id && !entry.see.includes(e.id))
     .slice(0, 6);
-  return `<article class="entry" data-id="${esc(entry.id)}">
+  return `<article class="entry${toc ? " has-toc" : ""}" data-id="${esc(entry.id)}">
+${toc}
 ${crumb(entry, data)}
 <h1 class="entry-title">${esc(entry.title)}</h1>
 <div class="entry-body">${blocks}</div>

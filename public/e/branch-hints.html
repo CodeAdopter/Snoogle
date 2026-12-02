@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="branch-hints" tabindex="-1"><!--VIEW--><article class="entry" data-id="branch-hints">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Tell the compiler which branch is likely</h1>
 <div class="entry-body"><p>Wrap a condition in <code>likely(c)</code> or <code>unlikely(c)</code> to tell the optimizer which way it usually goes. The value is unchanged, so the program does the same thing, with its code laid out for the common case.</p>

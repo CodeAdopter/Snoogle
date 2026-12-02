@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="crash-report" tabindex="-1"><!--VIEW--><article class="entry" data-id="crash-report">
+
 <div class="crumb"><a href="/t/testing" data-topic="testing">Testing &amp; safety</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Read a crash report</h1>
 <div class="entry-body"><p>A Snail program that crashes (a null pointer, a stack overflow, an integer division by zero) prints what happened and its stack to standard error, and <code>snailc run</code> and <code>snailc test</code> place each frame at its Snail line. This program follows a null pointer in its list:</p>
@@ -71,7 +72,7 @@
 </span><span class="ln">    <span class="t-bi">print</span><span class="t-p">(</span><span class="t-str">&quot;done&quot;</span><span class="t-p">)</span>
 </span></code></pre></figure>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">crash: access violation reading address 0x10 (exception 0xC0000005)
 </span><span class="ln">    0x1ec9 ...\main.exe
 </span><span class="ln">    ...

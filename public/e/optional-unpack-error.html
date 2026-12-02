@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="optional-unpack-error" tabindex="-1"><!--VIEW--><article class="entry" data-id="optional-unpack-error">
+
 <div class="crumb"><a href="/t/errors" data-topic="errors">Errors &amp; debugging</a></div>
 <h1 class="entry-title">Why let (value, _) = f() is an error</h1>
 <div class="entry-body"><p>Unpacking a <code>T?</code> and dropping its flag is an error, since the value may not be real: <code>let (port, _) = port_of(text)</code> would quietly go on with 0. Take the value with <code>or</code> instead.</p>

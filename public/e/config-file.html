@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="config-file" tabindex="-1"><!--VIEW--><article class="entry" data-id="config-file">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a></div>
 <h1 class="entry-title">Read a config file into a struct</h1>
 <div class="entry-body"><p><code>read_config[Config](path)</code> from <code>base/config</code> reads a TOML file into a struct: each key fills the field of its name (<code>max-snails</code> or <code>max_snails</code> for <code>max_snails</code>), each <code>[table]</code> a struct field, and each <code>[[table]]</code> an item of a list of structs. A key the file leaves out keeps the field&#39;s default.</p>

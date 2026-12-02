@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="use-after-free" tabindex="-1"><!--VIEW--><article class="entry" data-id="use-after-free">
+
 <div class="crumb"><a href="/t/testing" data-topic="testing">Testing &amp; safety</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Find a use after free</h1>
 <div class="entry-body"><p>Run the program with <code>--check address</code>: a read or write of freed memory, or past the end of an <code>alloc</code> block, stops it with a report naming the Snail line. Without the check this program prints a stale value as if nothing were wrong.</p>
@@ -62,7 +63,7 @@
 <pre class="code-body"><code><span class="ln"><span class="t-call">snailc</span> run <span class="t-attr">--check</span> address main.snail
 </span></code></pre></figure>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">==27644==ERROR: AddressSanitizer: heap-use-after-free on address 0x11d820ca0480 ...
 </span><span class="ln">READ of size 4 at 0x11d820ca0480 thread T0
 </span><span class="ln">    #0 0x7ff618142b85 in sn_user_main C:\garden\main.snail:5

@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="fuzz-test" tabindex="-1"><!--VIEW--><article class="entry" data-id="fuzz-test">
+
 <div class="crumb"><a href="/t/testing" data-topic="testing">Testing &amp; safety</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Fuzz a parser with random input</h1>
 <div class="entry-body"><p>A <code>fuzz &quot;what it reads&quot;</code> block is a test given <code>data: []u8</code> that must survive any bytes. <code>snailc fuzz</code> runs it under libFuzzer on made-up inputs until one crashes it, panics or fails an <code>assert</code>, and saves that input; <code>snailc test</code> replays it from then on.</p>
@@ -72,13 +73,13 @@
 </span><span class="ln"><span class="t-call">snailc</span> fuzz main.snail speed <span class="t-attr">--seconds</span> 60  <span class="t-com"> # the block with &quot;speed&quot; in its title, for a minute</span>
 </span></code></pre></figure>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">    Fuzzing  parse_speed takes any bytes (fuzz\main-parse-speed-takes-any-bytes); stop it with Ctrl+C
 </span><span class="ln">panic: main.snail:9:11: assertion failed: -1742411741 &gt;= 0
 </span><span class="ln">    Crashed  the input is saved as fuzz\main-parse-speed-takes-any-bytes\crash-f06efcb9...; snailc test replays it
 </span></code></pre></figure>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">     FAIL  main.snail:7: parse_speed takes any bytes
 </span><span class="ln">           input fuzz\main-parse-speed-takes-any-bytes\crash-f06efcb9...
 </span><span class="ln">           panic: main.snail:9:11: assertion failed: -1742411741 &gt;= 0

@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="release-tuning" tabindex="-1"><!--VIEW--><article class="entry" data-id="release-tuning">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Tune a release build</h1>
 <div class="entry-body"><p>A release build uses clang <code>-O2</code> for the CPU it is built on. <code>--opt 3</code> raises the level, <code>--march</code> picks another target CPU, <code>--pgo &quot;args&quot;</code> makes a profile-guided build, and <code>--universal</code> packs copies for several CPU generations into one executable.</p>

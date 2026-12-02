@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="list-chunks" tabindex="-1"><!--VIEW--><article class="entry" data-id="list-chunks">
+
 <div class="crumb"><a href="/t/collections" data-topic="collections">Arrays &amp; lists</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Split a list into chunks</h1>
 <div class="entry-body"><p>Step through the positions <code>n</code> at a time and slice each piece: <code>for at in 0..xs.len step n</code> with <code>xs[at..min(at + n, xs.len)]</code>. The pieces are views of the list, not copies.</p>

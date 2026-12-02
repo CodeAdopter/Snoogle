@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="read-file" tabindex="-1"><!--VIEW--><article class="entry" data-id="read-file">
+
 <div class="crumb"><a href="/t/io" data-topic="io">Input, output &amp; the system</a></div>
 <h1 class="entry-title">Read a file</h1>
 <div class="entry-body"><p><code>read_file(path)</code> from <code>base/sys</code> reads a whole file and gives its bytes as a <code>[]u8?</code>, none when the file cannot be read. Take the bytes with <code>or</code>: <code>or panic(...)</code> stops, <code>or return</code> leaves, and <code>or []</code> goes on with no bytes. <code>str(data)</code> reads them as text.</p>

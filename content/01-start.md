@@ -377,37 +377,37 @@ see: project-file, new-project, use-library, make-library, c-library, release-tu
 A project's `snail.toml` is a TOML file beside its sources. Only `main` is required; every other key has a default. This is every key, each with what it does:
 
 ```toml
-# --- The program ---------------------------------------------------------------
-main = "src/main.snail"          # required: the file that holds fn main()
-version = "1.2.0"                # what version() gives the program
-output = "build/app.exe"         # where `snailc build` writes it (build/app on Linux)
+# The program
+main = "src/main.snail"           # required: the file with fn main()
+version = "1.2.0"                 # what version() gives the program
+output = "build/app.exe"          # where snailc build writes it
 
-# --- Libraries -----------------------------------------------------------------
-libs = ["game", "base", "../shared"]   # by name: those that came with snailc; by path: your own
+# Libraries: by name those that came with snailc, by path your own
+libs = ["game", "base", "../shared"]
 
-# --- Release builds (snailc build -c release) ---------------------------------
-opt = 2                          # clang's optimization level, 2 or 3
-march = "native"                 # the CPU to tune for
-universal = false                # one copy per CPU level, picked when the program starts
-pgo = "bench 1"                  # a profile-guided build, trained with these arguments
-pgo_input = ["bench", "quit"]    # and/or these lines on its standard input
-debug_info = false               # keep Snail line tables, so a crash report names lines
-tune = false                     # @tune constants become per-thread variables
+# Release builds (snailc build -c release)
+opt = 2                           # clang's optimization level, 2 or 3
+march = "native"                  # the CPU to tune for
+universal = false                 # one copy per CPU level, picked at start
+pgo = "bench 1"                   # profile-guided: train with these arguments
+pgo_input = ["bench", "quit"]     # and/or these lines on standard input
+debug_info = false                # line tables, so crash reports name lines
+tune = false                      # @tune constants become variables
 
-# --- C libraries, shaders and GPU code -----------------------------------------
-include = ["vendor/include"]     # folders for headers named by `extern include`
-libpath = ["vendor/lib"]         # folders for C libraries
-link = ["SDL3"]                  # C libraries to link
-copy = ["vendor/lib/SDL3.dll"]   # files copied next to the executable
-dxc = "vendor/dxc/dxc.exe"       # the HLSL compiler shader() runs
-gpu_arch = "sm_75,sm_80"         # NVIDIA architectures for @kernel code
+# C libraries, shaders and GPU code
+include = ["vendor/include"]      # folders for extern include headers
+libpath = ["vendor/lib"]          # folders for C libraries
+link = ["SDL3"]                   # C libraries to link
+copy = ["vendor/lib/SDL3.dll"]    # files copied next to the executable
+dxc = "vendor/dxc/dxc.exe"        # the HLSL compiler shader() runs
+gpu_arch = "sm_75,sm_80"          # NVIDIA architectures for @kernel code
 
-# --- Per platform, at the end of the file --------------------------------------
+# Per platform, at the end of the file
 [windows]
-link = ["advapi32"]              # lists add to the lists above
+link = ["advapi32"]               # lists add to the lists above
 
 [linux]
-link = ["m"]                     # other values replace theirs
+link = ["m"]                      # other values replace theirs
 ```
 
 ### Use a library: libs and use

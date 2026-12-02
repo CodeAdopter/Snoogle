@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="align-data" tabindex="-1"><!--VIEW--><article class="entry" data-id="align-data">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Align data in memory</h1>
 <div class="entry-body"><p><code>@align(n)</code> on a field or a global aligns it to <code>n</code> bytes, and <code>alignof(T)</code> reports a type&#39;s alignment. Counters that different threads update are faster on separate 64-byte cache lines, and SIMD code can use aligned loads.</p>

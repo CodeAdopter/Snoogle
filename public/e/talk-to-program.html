@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="talk-to-program" tabindex="-1"><!--VIEW--><article class="entry" data-id="talk-to-program">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Run a program alongside and talk to it</h1>
 <div class="entry-body"><p><code>start_piped(program, args)</code> from <code>base/stream</code> starts a program and returns at once with a <code>Process</code>: what you write to <code>p.input</code> reaches its standard input, and its output comes back through <code>p.output</code>. Here the program starts a copy of itself, <code>arg(0)</code>, as the helper.</p>

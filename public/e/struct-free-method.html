@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="struct-free-method" tabindex="-1"><!--VIEW--><article class="entry" data-id="struct-free-method">
+
 <div class="crumb"><a href="/t/memory" data-topic="memory">Pointers &amp; memory</a></div>
 <h1 class="entry-title">Free a struct that owns lists</h1>
 <div class="entry-body"><p>Give the struct a <code>free()</code> method that frees each list it owns, and call it with <code>defer</code> right after making the value. Hold the value in a <code>var</code>: freeing changes its lists, so <code>free()</code> on a <code>let</code> is an error.</p>

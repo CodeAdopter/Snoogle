@@ -45,7 +45,8 @@
     <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
   </button>
 </header>
-<main id="main" data-view="entry" data-id="new-project" tabindex="-1"><!--VIEW--><article class="entry" data-id="new-project">
+<main id="main" data-view="entry" data-id="new-project" tabindex="-1"><!--VIEW--><article class="entry has-toc" data-id="new-project">
+<nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li><a href="#a-program-that-prints" data-toc="a-program-that-prints">A program that prints</a></li><li><a href="#a-game-window" data-toc="a-game-window">A game window</a></li><li><a href="#an-example-game-or-a-web-app" data-toc="an-example-game-or-a-web-app">An example game or a web app</a></li></ol></nav>
 <div class="crumb"><a href="/t/start" data-topic="start">Getting started</a></div>
 <h1 class="entry-title">Start a new project</h1>
 <div class="entry-body"><p><code>snailc init hello</code> makes a folder <code>hello</code> with a <code>snail.toml</code> and a <code>main.snail</code> that runs at once. <code>snailc init --game garden</code> starts a game with a window instead, and <code>snailc init --example survivors</code> copies a whole example game.</p>
@@ -57,7 +58,7 @@
 </span><span class="ln"><span class="t-call">snailc</span> run
 </span></code></pre></figure>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">created hello: snail.toml and main.snail
 </span><span class="ln">run it with: cd hello &amp;&amp; snailc run
 </span></code></pre></figure>
@@ -114,7 +115,7 @@
 </span><span class="ln"><span class="t-call">snailc</span> init <span class="t-attr">--web</span> site               <span class="t-com"> # snail.toml with libs = [&quot;web&quot;], main.snail and app.toml</span>
 </span></code></pre></figure>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">examples: survivors
 </span><span class="ln">start one with: snailc init --example &lt;name&gt; [folder]
 </span></code></pre></figure></div>

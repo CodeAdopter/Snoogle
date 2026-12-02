@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="arg-parser" tabindex="-1"><!--VIEW--><article class="entry" data-id="arg-parser">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Parse arguments without exiting</h1>
 <div class="entry-body"><p>An <code>ArgParser</code> parses any list of arguments into a struct and gives <code>false</code> on a problem, leaving the program running: <code>p.error</code> says what was wrong, and <code>p.help_asked</code> is set for <code>-h</code>. <code>p.usage[T]()</code> makes the usage text.</p>

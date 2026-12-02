@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="toml-read" tabindex="-1"><!--VIEW--><article class="entry" data-id="toml-read">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Read any TOML file</h1>
 <div class="entry-body"><p>A <code>TomlReader</code> from <code>base/toml</code> reads TOML of any shape into a tree of <code>*TomlValue</code>: <code>get(key)</code> gives a table&#39;s value or <code>null</code>, <code>item(i)</code> and <code>len()</code> walk an array, and <code>text</code>, <code>integer</code>, <code>float</code> and <code>line</code> hold what was read. <code>read()</code> gives <code>null</code> on an error, with <code>error</code> and <code>error_line</code>.</p>

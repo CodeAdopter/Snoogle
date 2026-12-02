@@ -45,43 +45,44 @@
     <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
   </button>
 </header>
-<main id="main" data-view="entry" data-id="toml-layout" tabindex="-1"><!--VIEW--><article class="entry" data-id="toml-layout">
+<main id="main" data-view="entry" data-id="toml-layout" tabindex="-1"><!--VIEW--><article class="entry has-toc" data-id="toml-layout">
+<nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li><a href="#use-a-library-libs-and-use" data-toc="use-a-library-libs-and-use">Use a library: libs and use</a></li><li><a href="#rules-of-the-format" data-toc="rules-of-the-format">Rules of the format</a></li></ol></nav>
 <div class="crumb"><a href="/t/start" data-topic="start">Getting started</a></div>
 <h1 class="entry-title">The snail.toml layout</h1>
 <div class="entry-body"><p>A project&#39;s <code>snail.toml</code> is a TOML file beside its sources. Only <code>main</code> is required; every other key has a default. This is every key, each with what it does:</p>
 <figure class="code" data-lang="toml">
 <figcaption class="code-bar"><span class="code-file">snail.toml</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
-<pre class="code-body"><code><span class="ln"><span class="t-com"># --- The program ---------------------------------------------------------------</span>
-</span><span class="ln"><span class="t-def">main</span><span class="t-op"> = </span><span class="t-str">&quot;src/main.snail&quot;</span>          <span class="t-com"># required: the file that holds fn main()</span>
-</span><span class="ln"><span class="t-def">version</span><span class="t-op"> = </span><span class="t-str">&quot;1.2.0&quot;</span>                <span class="t-com"># what version() gives the program</span>
-</span><span class="ln"><span class="t-def">output</span><span class="t-op"> = </span><span class="t-str">&quot;build/app.exe&quot;</span>         <span class="t-com"># where `snailc build` writes it (build/app on Linux)</span>
+<pre class="code-body"><code><span class="ln"><span class="t-com"># The program</span>
+</span><span class="ln"><span class="t-def">main</span><span class="t-op"> = </span><span class="t-str">&quot;src/main.snail&quot;</span>           <span class="t-com"># required: the file with fn main()</span>
+</span><span class="ln"><span class="t-def">version</span><span class="t-op"> = </span><span class="t-str">&quot;1.2.0&quot;</span>                 <span class="t-com"># what version() gives the program</span>
+</span><span class="ln"><span class="t-def">output</span><span class="t-op"> = </span><span class="t-str">&quot;build/app.exe&quot;</span>          <span class="t-com"># where snailc build writes it</span>
 </span><span class="ln">
-</span><span class="ln"><span class="t-com"># --- Libraries -----------------------------------------------------------------</span>
-</span><span class="ln"><span class="t-def">libs</span><span class="t-op"> = </span>[<span class="t-str">&quot;game&quot;</span>, <span class="t-str">&quot;base&quot;</span>, <span class="t-str">&quot;../shared&quot;</span>]   <span class="t-com"># by name: those that came with snailc; by path: your own</span>
+</span><span class="ln"><span class="t-com"># Libraries: by name those that came with snailc, by path your own</span>
+</span><span class="ln"><span class="t-def">libs</span><span class="t-op"> = </span>[<span class="t-str">&quot;game&quot;</span>, <span class="t-str">&quot;base&quot;</span>, <span class="t-str">&quot;../shared&quot;</span>]
 </span><span class="ln">
-</span><span class="ln"><span class="t-com"># --- Release builds (snailc build -c release) ---------------------------------</span>
-</span><span class="ln"><span class="t-def">opt</span><span class="t-op"> = </span><span class="t-num">2</span>                          <span class="t-com"># clang's optimization level, 2 or 3</span>
-</span><span class="ln"><span class="t-def">march</span><span class="t-op"> = </span><span class="t-str">&quot;native&quot;</span>                 <span class="t-com"># the CPU to tune for</span>
-</span><span class="ln"><span class="t-def">universal</span><span class="t-op"> = </span><span class="t-const">false</span>                <span class="t-com"># one copy per CPU level, picked when the program starts</span>
-</span><span class="ln"><span class="t-def">pgo</span><span class="t-op"> = </span><span class="t-str">&quot;bench 1&quot;</span>                  <span class="t-com"># a profile-guided build, trained with these arguments</span>
-</span><span class="ln"><span class="t-def">pgo_input</span><span class="t-op"> = </span>[<span class="t-str">&quot;bench&quot;</span>, <span class="t-str">&quot;quit&quot;</span>]    <span class="t-com"># and/or these lines on its standard input</span>
-</span><span class="ln"><span class="t-def">debug_info</span><span class="t-op"> = </span><span class="t-const">false</span>               <span class="t-com"># keep Snail line tables, so a crash report names lines</span>
-</span><span class="ln"><span class="t-def">tune</span><span class="t-op"> = </span><span class="t-const">false</span>                     <span class="t-com"># @tune constants become per-thread variables</span>
+</span><span class="ln"><span class="t-com"># Release builds (snailc build -c release)</span>
+</span><span class="ln"><span class="t-def">opt</span><span class="t-op"> = </span><span class="t-num">2</span>                           <span class="t-com"># clang's optimization level, 2 or 3</span>
+</span><span class="ln"><span class="t-def">march</span><span class="t-op"> = </span><span class="t-str">&quot;native&quot;</span>                  <span class="t-com"># the CPU to tune for</span>
+</span><span class="ln"><span class="t-def">universal</span><span class="t-op"> = </span><span class="t-const">false</span>                 <span class="t-com"># one copy per CPU level, picked at start</span>
+</span><span class="ln"><span class="t-def">pgo</span><span class="t-op"> = </span><span class="t-str">&quot;bench 1&quot;</span>                   <span class="t-com"># profile-guided: train with these arguments</span>
+</span><span class="ln"><span class="t-def">pgo_input</span><span class="t-op"> = </span>[<span class="t-str">&quot;bench&quot;</span>, <span class="t-str">&quot;quit&quot;</span>]     <span class="t-com"># and/or these lines on standard input</span>
+</span><span class="ln"><span class="t-def">debug_info</span><span class="t-op"> = </span><span class="t-const">false</span>                <span class="t-com"># line tables, so crash reports name lines</span>
+</span><span class="ln"><span class="t-def">tune</span><span class="t-op"> = </span><span class="t-const">false</span>                      <span class="t-com"># @tune constants become variables</span>
 </span><span class="ln">
-</span><span class="ln"><span class="t-com"># --- C libraries, shaders and GPU code -----------------------------------------</span>
-</span><span class="ln"><span class="t-def">include</span><span class="t-op"> = </span>[<span class="t-str">&quot;vendor/include&quot;</span>]     <span class="t-com"># folders for headers named by `extern include`</span>
-</span><span class="ln"><span class="t-def">libpath</span><span class="t-op"> = </span>[<span class="t-str">&quot;vendor/lib&quot;</span>]         <span class="t-com"># folders for C libraries</span>
-</span><span class="ln"><span class="t-def">link</span><span class="t-op"> = </span>[<span class="t-str">&quot;SDL3&quot;</span>]                  <span class="t-com"># C libraries to link</span>
-</span><span class="ln"><span class="t-def">copy</span><span class="t-op"> = </span>[<span class="t-str">&quot;vendor/lib/SDL3.dll&quot;</span>]   <span class="t-com"># files copied next to the executable</span>
-</span><span class="ln"><span class="t-def">dxc</span><span class="t-op"> = </span><span class="t-str">&quot;vendor/dxc/dxc.exe&quot;</span>       <span class="t-com"># the HLSL compiler shader() runs</span>
-</span><span class="ln"><span class="t-def">gpu_arch</span><span class="t-op"> = </span><span class="t-str">&quot;sm_75,sm_80&quot;</span>         <span class="t-com"># NVIDIA architectures for @kernel code</span>
+</span><span class="ln"><span class="t-com"># C libraries, shaders and GPU code</span>
+</span><span class="ln"><span class="t-def">include</span><span class="t-op"> = </span>[<span class="t-str">&quot;vendor/include&quot;</span>]      <span class="t-com"># folders for extern include headers</span>
+</span><span class="ln"><span class="t-def">libpath</span><span class="t-op"> = </span>[<span class="t-str">&quot;vendor/lib&quot;</span>]          <span class="t-com"># folders for C libraries</span>
+</span><span class="ln"><span class="t-def">link</span><span class="t-op"> = </span>[<span class="t-str">&quot;SDL3&quot;</span>]                   <span class="t-com"># C libraries to link</span>
+</span><span class="ln"><span class="t-def">copy</span><span class="t-op"> = </span>[<span class="t-str">&quot;vendor/lib/SDL3.dll&quot;</span>]    <span class="t-com"># files copied next to the executable</span>
+</span><span class="ln"><span class="t-def">dxc</span><span class="t-op"> = </span><span class="t-str">&quot;vendor/dxc/dxc.exe&quot;</span>        <span class="t-com"># the HLSL compiler shader() runs</span>
+</span><span class="ln"><span class="t-def">gpu_arch</span><span class="t-op"> = </span><span class="t-str">&quot;sm_75,sm_80&quot;</span>          <span class="t-com"># NVIDIA architectures for @kernel code</span>
 </span><span class="ln">
-</span><span class="ln"><span class="t-com"># --- Per platform, at the end of the file --------------------------------------</span>
+</span><span class="ln"><span class="t-com"># Per platform, at the end of the file</span>
 </span><span class="ln"><span class="t-kw">[windows]</span>
-</span><span class="ln"><span class="t-def">link</span><span class="t-op"> = </span>[<span class="t-str">&quot;advapi32&quot;</span>]              <span class="t-com"># lists add to the lists above</span>
+</span><span class="ln"><span class="t-def">link</span><span class="t-op"> = </span>[<span class="t-str">&quot;advapi32&quot;</span>]               <span class="t-com"># lists add to the lists above</span>
 </span><span class="ln">
 </span><span class="ln"><span class="t-kw">[linux]</span>
-</span><span class="ln"><span class="t-def">link</span><span class="t-op"> = </span>[<span class="t-str">&quot;m&quot;</span>]                     <span class="t-com"># other values replace theirs</span>
+</span><span class="ln"><span class="t-def">link</span><span class="t-op"> = </span>[<span class="t-str">&quot;m&quot;</span>]                      <span class="t-com"># other values replace theirs</span>
 </span></code></pre></figure>
 <h2 class="entry-h" id="use-a-library-libs-and-use"><a class="entry-h-link" href="#use-a-library-libs-and-use" aria-hidden="true" tabindex="-1">#</a>Use a library: libs and use</h2>
 <p>A library is mounted by listing it in <code>libs</code>, and then each file says which parts it reads with <code>use</code>. The libraries that come with snailc go by name: <code>base</code>, <code>math</code>, <code>game</code>, <code>engine</code>, <code>sdl3</code>, <code>cuda</code>, <code>web</code>, <code>app</code> and <code>net</code>. A folder of your own goes by its path, and is known by the folder&#39;s name.</p>

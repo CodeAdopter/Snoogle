@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="read-file-lines" tabindex="-1"><!--VIEW--><article class="entry" data-id="read-file-lines">
+
 <div class="crumb"><a href="/t/io" data-topic="io">Input, output &amp; the system</a></div>
 <h1 class="entry-title">Read a file line by line</h1>
 <div class="entry-body"><p>Read the whole file with <code>read_file</code>, then loop over <code>str(data).split(&#39;\n&#39;)</code>. Each line is a view into the file&#39;s bytes, found as the loop runs, so nothing is copied or allocated.</p>

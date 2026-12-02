@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="generators" tabindex="-1"><!--VIEW--><article class="entry" data-id="generators">
+
 <div class="crumb"><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a></div>
 <h1 class="entry-title">Write a generator with yield</h1>
 <div class="entry-body"><p>A function returning <code>seq[T]</code> is a generator: each <code>yield</code> hands the next item to the <code>for</code> loop over it, and the end of the body or a plain <code>return</code> ends the sequence. Nothing is allocated: the generator&#39;s body is written out in place where it is looped over.</p>

@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="remove-while-looping" tabindex="-1"><!--VIEW--><article class="entry" data-id="remove-while-looping">
+
 <div class="crumb"><a href="/t/collections" data-topic="collections">Arrays &amp; lists</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Remove items while looping</h1>
 <div class="entry-body"><p>To drop every item that fails a test, <code>xs.retain(test)</code> does it in one pass (<a href="/e/list-retain" data-entry="list-retain">Keep only the items that pass a test</a>). When the loop must also do something with each removed item, walk the positions backwards with <code>reverse</code>: a removal then moves only items already visited.</p>

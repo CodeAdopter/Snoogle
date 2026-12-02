@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="check-errors" tabindex="-1"><!--VIEW--><article class="entry" data-id="check-errors">
+
 <div class="crumb"><a href="/t/start" data-topic="start">Getting started</a></div>
 <h1 class="entry-title">Check for errors without running</h1>
 <div class="entry-body"><p><code>snailc check file.snail</code> reports every error at its Snail line, including problems clang finds in the generated C, without building anything. It is the fastest command, so run it after every edit.</p>
@@ -66,7 +67,7 @@
    = fix: write &#39;var&#39; for &#39;let&#39; at 2:5 (snailc check --fix)</pre></div></figure>
 <p>It also warns about each function of your own files that nothing calls, which is often a sign of a missing call:</p>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">main.snail:4:1: warning: 'weed' is never called
 </span><span class="ln">ok
 </span></code></pre></figure>

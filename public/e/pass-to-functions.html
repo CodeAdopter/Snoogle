@@ -45,7 +45,8 @@
     <svg class="theme-moon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.6 12.6A6.6 6.6 0 0 1 7.4 4.4a6.6 6.6 0 1 0 8.2 8.2Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
   </button>
 </header>
-<main id="main" data-view="entry" data-id="pass-to-functions" tabindex="-1"><!--VIEW--><article class="entry" data-id="pass-to-functions">
+<main id="main" data-view="entry" data-id="pass-to-functions" tabindex="-1"><!--VIEW--><article class="entry has-toc" data-id="pass-to-functions">
+<nav class="toc" aria-label="On this page"><div class="toc-title">On this page</div><ol><li><a href="#values-go-in-results-come-out" data-toc="values-go-in-results-come-out">Values go in, results come out</a></li><li><a href="#a-parameter-is-a-copy" data-toc="a-parameter-is-a-copy">A parameter is a copy</a></li><li><a href="#lists-slices-and-structs" data-toc="lists-slices-and-structs">Lists, slices and structs</a></li></ol></nav>
 <div class="crumb"><a href="/t/start" data-topic="start">Getting started</a></div>
 <h1 class="entry-title">Pass values to functions</h1>
 <div class="entry-body"><p>A function lists its parameters with their types, and a call passes a value for each, in order: <code>greet(&quot;Shelly&quot;, 3)</code>. Each parameter is the function&#39;s own copy, so changing it inside the function never changes the caller&#39;s variable; to do that, return the new value or pass it <code>ref</code>.</p>

@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="top-k" tabindex="-1"><!--VIEW--><article class="entry" data-id="top-k">
+
 <div class="crumb"><a href="/t/collections" data-topic="collections">Arrays &amp; lists</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Find the k largest or smallest items</h1>
 <div class="entry-body"><p>For a list you have, sort it largest first and take the first <code>k</code>. For many items, or ones that arrive one by one, keep a <code>Heap[T]</code> from <code>base/queue</code> of at most <code>k</code>: push each item and pop when it holds more, which drops the smallest, so the <code>k</code> largest stay.</p>

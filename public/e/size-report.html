@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="size-report" tabindex="-1"><!--VIEW--><article class="entry" data-id="size-report">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">See what makes my program big</h1>
 <div class="entry-body"><p><code>snailc size file.snail</code> compiles the program as a release build and charges every byte of machine code to the Snail function, compile-time copy, inlined call and source line it came from.</p>
@@ -59,7 +60,7 @@
 </span></code></pre></figure>
 <p>The report opens like this, for the program in <a href="/e/cpu-count" data-entry="cpu-count">Find the number of CPU cores</a>:</p>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">snailc size: garden.snail, compiled with clang -O2 -march=native (no PGO, before linking)
 </span><span class="ln">
 </span><span class="ln">  code        3,408 B   Snail 519 + runtime helpers 2,624 + C library 265

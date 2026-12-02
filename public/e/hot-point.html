@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="hot-point" tabindex="-1"><!--VIEW--><article class="entry" data-id="hot-point">
+
 <div class="crumb"><a href="/t/tools" data-topic="tools">Tools &amp; editor</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Make your own loop hot</h1>
 <div class="entry-body"><p><code>hot_point()</code> is where a hot build takes the changes saved while it runs; call it once per pass of your own loop. In any other build it does nothing. <code>lib/game</code>&#39;s <code>win.frame()</code> and <code>lib/engine</code>&#39;s <code>app.frame()</code> call it for you.</p>

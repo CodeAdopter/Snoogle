@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="defer-free" tabindex="-1"><!--VIEW--><article class="entry" data-id="defer-free">
+
 <div class="crumb"><a href="/t/memory" data-topic="memory">Pointers &amp; memory</a></div>
 <h1 class="entry-title">Free memory automatically with defer</h1>
 <div class="entry-body"><p>Write <code>defer free(p)</code> right after allocating. The deferred call runs however the block is left, early <code>return</code>s included, so the memory is always given back.</p>

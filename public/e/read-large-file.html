@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="read-large-file" tabindex="-1"><!--VIEW--><article class="entry" data-id="read-large-file">
+
 <div class="crumb"><a href="/t/io" data-topic="io">Input, output &amp; the system</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Read a large file in pieces</h1>
 <div class="entry-body"><p><code>open_file(path)</code> from <code>base/stream</code> gives a <code>File?</code> to read from, and <code>f.read(buffer)</code> fills a byte buffer and returns how many bytes it read: 0 at the end, -1 on an error.</p>

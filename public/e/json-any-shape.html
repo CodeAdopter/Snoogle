@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="json-any-shape" tabindex="-1"><!--VIEW--><article class="entry" data-id="json-any-shape">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Read JSON of unknown shape</h1>
 <div class="entry-body"><p>When no struct fits, <code>JsonTreeReader</code> from <code>base/json_tree</code> reads JSON into a tree of <code>*Json</code> nodes: each has a <code>kind</code> (<code>JObject</code>, <code>JArray</code>, <code>JString</code>, <code>JNumber</code>, <code>JBool</code> or <code>JNull</code>), <code>get(key)</code> and <code>item(i)</code> to step inside, <code>count</code>, and <code>text</code>, which holds a string&#39;s contents or a number as written.</p>

@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="check-use-lines" tabindex="-1"><!--VIEW--><article class="entry" data-id="check-use-lines">
+
 <div class="crumb"><a href="/t/modules" data-topic="modules">Files, modules &amp; libraries</a></div>
 <h1 class="entry-title">Find unneeded use lines</h1>
 <div class="entry-body"><p><code>snailc uses</code> lists the <code>use</code> lines each file should add or remove, judged by what the file refers to, and exits with 1 when one should change.</p>
@@ -55,7 +56,7 @@
 </span><span class="ln"><span class="t-call">snailc</span> uses lib/garden      <span class="t-com"> # every file of a library, named by its folder</span>
 </span></code></pre></figure>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">snailc uses: 3 files, checked against what each one refers to
 </span><span class="ln">
 </span><span class="ln">  main.snail

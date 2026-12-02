@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="extend-items" tabindex="-1"><!--VIEW--><article class="entry" data-id="extend-items">
+
 <div class="crumb"><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a></div>
 <h1 class="entry-title">Add methods to every array and list</h1>
 <div class="entry-body"><p><code>extend []T</code> adds methods to every array, slice and list, with <code>self</code> their items as a <code>[]T</code>, so a method can index them, slice them and point into them. One that yields is written out where it is called; any other is compiled once per item type, like a generic function.</p>

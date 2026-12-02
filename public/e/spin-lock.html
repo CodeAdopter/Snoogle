@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="spin-lock" tabindex="-1"><!--VIEW--><article class="entry" data-id="spin-lock">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Lock shared data</h1>
 <div class="entry-body"><p><code>lock(&amp;flag)</code> and <code>unlock(&amp;flag)</code> turn any <code>int</code> into a spin lock: only one thread at a time gets past <code>lock</code>, and what it wrote before <code>unlock</code> is visible to the next thread that locks.</p>

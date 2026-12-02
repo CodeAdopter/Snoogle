@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="write-file-lines" tabindex="-1"><!--VIEW--><article class="entry" data-id="write-file-lines">
+
 <div class="crumb"><a href="/t/io" data-topic="io">Input, output &amp; the system</a></div>
 <h1 class="entry-title">Write a file line by line</h1>
 <div class="entry-body"><p><code>create_file(path)</code> from <code>base/stream</code> gives a <code>File?</code> to write piece by piece, and <code>f.write</code> writes bytes, so text goes in as <code>&quot;...&quot; as []u8</code>. Hold the file in a <code>var</code> (closing it changes it) and close it with <code>defer f.close()</code>.</p>

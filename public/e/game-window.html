@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="game-window" tabindex="-1"><!--VIEW--><article class="entry" data-id="game-window">
+
 <div class="crumb"><a href="/t/games" data-topic="games">Games &amp; graphics</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Open a window and draw every frame</h1>
 <div class="entry-body"><p>Mount <code>lib/game</code> (<code>libs = [&quot;game&quot;]</code>), then <code>use game</code>: <code>window(title, width, height)</code> opens a window and <code>while win.frame()</code> runs once a frame. Each pass shows what the one before drew, clears the window and reads the input; it returns false once the window closes.</p>

@@ -278,24 +278,45 @@ function showEntry(id) {
   const e = lookup(id);
   if (!e) return notFound();
   document.title = `${e.title} - Snoogle`;
-  if (main.dataset.view === "entry" && main.dataset.id === id && !main.querySelector(".entry[aria-busy]")) return;
+  if (main.dataset.view === "entry" && main.dataset.id === id && !main.querySelector(".entry[aria-busy]")) return watchSections();
   const body = bodies.get(id);
   main.innerHTML = entryHtml(e, body ?? null, { lookup, data });
   main.dataset.view = "entry";
   main.dataset.id = id;
   scrollTo(0, 0);
-  if (body) return;
+  if (body) return watchSections();
   // The title and summary show at once; the rest follows when the body arrives.
   const stillHere = () => main.dataset.view === "entry" && main.dataset.id === id;
   fetchBody(id).then(
     (b) => {
-      if (stillHere()) main.innerHTML = entryHtml(e, b, { lookup, data });
+      if (!stillHere()) return;
+      main.innerHTML = entryHtml(e, b, { lookup, data });
+      watchSections();
     },
     (err) => {
       if (stillHere())
         main.querySelector(".entry-body")?.insertAdjacentHTML("beforeend", `<p class="result-error">The rest of this answer didn't load (${esc(err.message)}). <a href="${href.entry(id)}">Reload it</a>.</p>`);
     },
   );
+}
+
+// Marks the section being read in an entry's "On this page" list.
+let sectionWatch = null;
+function watchSections() {
+  sectionWatch?.disconnect();
+  sectionWatch = null;
+  const links = [...main.querySelectorAll(".toc a[data-toc]")];
+  if (!links.length || !("IntersectionObserver" in window)) return;
+  const heads = links.map((a) => document.getElementById(a.dataset.toc)).filter(Boolean);
+  const mark = () => {
+    // The last section whose heading has scrolled above the middle of the window.
+    let current = heads[0];
+    for (const h of heads) if (h.getBoundingClientRect().top < innerHeight * 0.4) current = h;
+    for (const a of links) a.classList.toggle("is-current", a.dataset.toc === current?.id);
+  };
+  sectionWatch = new IntersectionObserver(mark, { rootMargin: "0px 0px -50% 0px", threshold: [0, 1] });
+  for (const h of heads) sectionWatch.observe(h);
+  mark();
 }
 
 function showTopic(id) {

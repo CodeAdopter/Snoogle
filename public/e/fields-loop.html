@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="fields-loop" tabindex="-1"><!--VIEW--><article class="entry" data-id="fields-loop">
+
 <div class="crumb"><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a></div>
 <h1 class="entry-title">Loop over a struct&#39;s fields</h1>
 <div class="entry-body"><p><code>for f in fields(T)</code> writes its body out once per field of the struct <code>T</code>, at compile time. In each copy <code>f.name</code> is the field&#39;s name, <code>f.index</code> its place, <code>x.(f)</code> the field itself with its own type, and <code>f.has(&quot;skip&quot;)</code> and <code>f.tag(&quot;json&quot;)</code> read tags written after the field.</p>

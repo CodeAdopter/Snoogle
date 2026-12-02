@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="c-callback" tabindex="-1"><!--VIEW--><article class="entry" data-id="c-callback">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Pass a Snail function to C as a callback</h1>
 <div class="entry-body"><p><code>extern fn(A, B) -&gt; R</code> is the type of a plain C function pointer. Declare a C function&#39;s callback parameter with it, and pass a named Snail function: C&#39;s <code>atexit</code> here calls <code>goodbye</code> when the program ends.</p>

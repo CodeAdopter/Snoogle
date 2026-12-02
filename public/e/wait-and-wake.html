@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="wait-and-wake" tabindex="-1"><!--VIEW--><article class="entry" data-id="wait-and-wake">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Sleep until another thread signals</h1>
 <div class="entry-body"><p>The base library&#39;s <code>wait_change(&amp;x, seen, ms)</code> puts a thread to sleep until <code>x</code> no longer holds <code>seen</code>, another thread calls <code>wake_all(&amp;x)</code>, or <code>ms</code> milliseconds pass.</p>

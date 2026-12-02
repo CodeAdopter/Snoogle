@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="simd-vectors" tabindex="-1"><!--VIEW--><article class="entry" data-id="simd-vectors">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Use SIMD vectors</h1>
 <div class="entry-body"><p>Vector types such as <code>f32x8</code> (8 floats) and <code>u16x16</code> (16 <code>u16</code> values) hold a row of numbers that one instruction works on. <code>T.splat(x)</code> fills every lane, <code>T.load(p)</code> and <code>v.store(p)</code> move lanes to and from memory, and operators work lane by lane.</p>

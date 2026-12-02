@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="arena-text" tabindex="-1"><!--VIEW--><article class="entry" data-id="arena-text">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Make text that lasts the whole run: keep and cat</h1>
 <div class="entry-body"><p><code>keep(s)</code> from <code>base/mem</code> copies text into an arena that is never freed, so the copy lasts the whole run with nothing to free. <code>cat3(a, b, c)</code> (and <code>cat2</code> to <code>cat12</code>, or <code>cat</code> of a slice) joins pieces into one such text, and <code>join_texts(sep, parts)</code> puts a separator between them.</p>

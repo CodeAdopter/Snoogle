@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="threads" tabindex="-1"><!--VIEW--><article class="entry" data-id="threads">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Run code on several threads</h1>
 <div class="entry-body"><p><code>spawn(work, &amp;data)</code> runs <code>fn work(data: *T)</code> on a new thread and returns a handle at once; <code>join(handle)</code> waits for that thread to finish. Give each thread its own data through the pointer.</p>

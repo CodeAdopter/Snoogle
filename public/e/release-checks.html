@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="release-checks" tabindex="-1"><!--VIEW--><article class="entry" data-id="release-checks">
+
 <div class="crumb"><a href="/t/errors" data-topic="errors">Errors &amp; debugging</a></div>
 <h1 class="entry-title">What release builds still check</h1>
 <div class="entry-body"><p><code>assert</code>, <code>panic</code>, and the checks in <code>list.remove</code> and <code>list.pop</code> work in every build, and name their Snail line in both. Release builds (<code>-c release</code>) drop the index checks, and reaching <code>unreachable()</code> there is undefined behavior.</p>

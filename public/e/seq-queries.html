@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="seq-queries" tabindex="-1"><!--VIEW--><article class="entry" data-id="seq-queries">
+
 <div class="crumb"><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a></div>
 <h1 class="entry-title">Query a list, LINQ style</h1>
 <div class="entry-body"><p><code>use base/seq</code> gives every array, slice, list, <code>str</code> and seq query methods that chain: <code>where</code>, <code>select</code>, <code>take</code>, <code>count_where</code>, <code>any</code>, <code>sum</code>, <code>min_by</code>, <code>join</code>, <code>to_list</code> and more. A chain compiles to one plain loop with the lambdas in place, and only the collecting methods, <code>to_list</code>, <code>join</code> and <code>sorted</code>, allocate.</p>

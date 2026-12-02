@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="type-vs-value-params" tabindex="-1"><!--VIEW--><article class="entry" data-id="type-vs-value-params">
+
 <div class="crumb"><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a></div>
 <h1 class="entry-title">Type parameters or compile-time values</h1>
 <div class="entry-body"><p>Brackets after a function&#39;s name take both kinds: a bare name is a type parameter (<code>[T]</code>), and <code>name: type</code> is a compile-time value (<code>[times: int]</code>, <code>[shape: Shape]</code>), an integer, bool or enum. Each type or value used gets its own copy of the function, and types come first: <code>fn scaled[T, k: int]</code>.</p>

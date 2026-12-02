@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="constant-folding" tabindex="-1"><!--VIEW--><article class="entry" data-id="constant-folding">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Compute values at compile time</h1>
 <div class="entry-body"><p>A <code>const</code> can use math and built-ins, and a function whose body is a single <code>return</code> runs at compile time when its arguments are constants, even recursively. The results can size arrays and be checked with <code>static_assert</code>.</p>

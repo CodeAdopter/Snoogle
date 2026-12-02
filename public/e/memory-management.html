@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="memory-management" tabindex="-1"><!--VIEW--><article class="entry" data-id="memory-management">
+
 <div class="crumb"><a href="/t/memory" data-topic="memory">Pointers &amp; memory</a></div>
 <h1 class="entry-title">Memory management without a garbage collector</h1>
 <div class="entry-body"><p>Snail has no garbage collector and no reference counting. Variables, structs, arrays and tuples live in their function or inside their owner and need no cleanup; only memory from <code>new</code> and <code>alloc</code>, and the buffers of lists, must be freed.</p>

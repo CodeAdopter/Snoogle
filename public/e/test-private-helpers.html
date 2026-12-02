@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="test-private-helpers" tabindex="-1"><!--VIEW--><article class="entry" data-id="test-private-helpers">
+
 <div class="crumb"><a href="/t/testing" data-topic="testing">Testing &amp; safety</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Share helpers between tests</h1>
 <div class="entry-body"><p>Tests share the program&#39;s one namespace, so a helper used by the tests of one file should be <code>private</code>: two files may then each have their own <code>sample()</code> without a clash. A test sees its own file&#39;s private names.</p>

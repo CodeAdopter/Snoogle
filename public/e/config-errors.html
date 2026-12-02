@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="config-errors" tabindex="-1"><!--VIEW--><article class="entry" data-id="config-errors">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a></div>
 <h1 class="entry-title">Catch mistakes in a config file</h1>
 <div class="entry-body"><p><code>read_config</code> refuses a key no field has, since that is most often a typo, and a value of the wrong kind or size. It writes <code>file:line: what is wrong</code> to standard error and gives none, so <code>or exit(2)</code> ends the program.</p>

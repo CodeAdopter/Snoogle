@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="parse-int-checked" tabindex="-1"><!--VIEW--><article class="entry" data-id="parse-int-checked">
+
 <div class="crumb"><a href="/t/text" data-topic="text">Strings &amp; printing</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Parse a number safely</h1>
 <div class="entry-body"><p><code>parse_int</code> gives 0 for text that is not a number, so write a parser that returns an <code>i64?</code>: the value, or <code>null</code> when the text is not a whole number. The caller picks a fallback with <code>or</code>.</p>

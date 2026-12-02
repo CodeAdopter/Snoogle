@@ -163,6 +163,9 @@ code {
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 0.05em 0.3em;
+  /* Code that wraps keeps its box on both lines. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .code :not(pre) > code,
 .card-result code {
@@ -1136,6 +1139,68 @@ td {
 .entry-h-link:hover {
   color: var(--moss);
   text-decoration: none;
+}
+
+.toc {
+  display: none;
+}
+@media (min-width: 1240px) {
+  .entry.has-toc {
+    display: grid;
+    grid-template-columns: minmax(0, var(--col)) 210px;
+    column-gap: 48px;
+    max-width: calc(var(--left) + var(--col) + 48px + 210px + 48px);
+  }
+  .entry.has-toc > * {
+    grid-column: 1;
+  }
+  .entry.has-toc > .toc {
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 8;
+    align-self: start;
+    position: sticky;
+    top: 112px;
+    margin-top: 30px;
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+    font-size: 14px;
+  }
+}
+.toc-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 8px;
+}
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.toc a {
+  display: block;
+  padding: 3px 0 3px 10px;
+  margin-left: -17px;
+  border-left: 2px solid transparent;
+  color: var(--ink-2);
+  line-height: 1.35;
+}
+.toc a:hover {
+  color: var(--moss);
+  text-decoration: none;
+}
+.toc a.is-current {
+  color: var(--moss);
+  font-weight: 600;
+  border-left-color: var(--moss);
+}
+.toc code {
+  font-size: 0.86em;
 }
 
 /* ---- Tooltips ---------------------------------------------------------------------------- */

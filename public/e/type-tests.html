@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="type-tests" tabindex="-1"><!--VIEW--><article class="entry" data-id="type-tests">
+
 <div class="crumb"><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a></div>
 <h1 class="entry-title">Branch on the type: T is int</h1>
 <div class="entry-body"><p><code>if T is int</code> tests a type parameter at compile time. Each instance keeps only the branch that applies, and the other branches are not even checked, so one generic function can hold code for numbers, text and structs side by side. <code>T is struct</code> matches any struct.</p>

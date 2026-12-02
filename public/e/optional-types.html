@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="optional-types" tabindex="-1"><!--VIEW--><article class="entry" data-id="optional-types">
+
 <div class="crumb"><a href="/t/errors" data-topic="errors">Errors &amp; debugging</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Optional fields, lists and where the ? goes</h1>
 <div class="entry-body"><p><code>?</code> applies to the whole type before it: <code>[]u8?</code> is an optional slice, while a list whose items may each be missing is <code>[..](int?)</code>. A struct field can be a <code>T?</code>, and it starts as none.</p>

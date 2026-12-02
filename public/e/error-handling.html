@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="error-handling" tabindex="-1"><!--VIEW--><article class="entry" data-id="error-handling">
+
 <div class="crumb"><a href="/t/errors" data-topic="errors">Errors &amp; debugging</a></div>
 <h1 class="entry-title">Handle errors</h1>
 <div class="entry-body"><p>Snail has no exceptions, <code>try</code> or <code>catch</code>. A function that can fail says so in its return type: <code>T?</code> when &quot;no result&quot; is all the caller needs, and the caller decides on the spot with <code>or</code>. <code>or return null</code> passes the failure up, as <code>?</code> does in Rust.</p>

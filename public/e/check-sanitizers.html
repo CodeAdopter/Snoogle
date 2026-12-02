@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="check-sanitizers" tabindex="-1"><!--VIEW--><article class="entry" data-id="check-sanitizers">
+
 <div class="crumb"><a href="/t/testing" data-topic="testing">Testing &amp; safety</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Find memory and overflow bugs</h1>
 <div class="entry-body"><p><code>--check address,undefined</code> builds clang&#39;s sanitizers in, which stop the program at the first bug they find and name its Snail line: memory read after it is freed or past the end of an <code>alloc</code> block, and signed integer overflow. <code>snailc test</code> turns both on by default, so this test fails on an overflow its <code>assert</code> would never see:</p>

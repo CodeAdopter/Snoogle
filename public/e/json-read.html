@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="json-read" tabindex="-1"><!--VIEW--><article class="entry" data-id="json-read">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a></div>
 <h1 class="entry-title">Read JSON into a struct</h1>
 <div class="entry-body"><p><code>from_json[T](text)</code> from <code>base/json</code> reads JSON into a <code>T</code> and gives a <code>T?</code>, which is none when the text is not JSON of that shape. Keys the struct has no field for are passed over, and fields the text leaves out keep their defaults.</p>

@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="query-refs" tabindex="-1"><!--VIEW--><article class="entry" data-id="query-refs">
+
 <div class="crumb"><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a></div>
 <h1 class="entry-title">Change items with a query: refs()</h1>
 <div class="entry-body"><p><code>items.refs()</code> gives a pointer to each stored item, so the rest of the chain selects items and the loop changes them in place: <code>for s in racers.refs().where(|s| s.speed &lt; 3): s.speed += 10</code>. <code>refs().find_or(test, null)</code> finds one item to change.</p>

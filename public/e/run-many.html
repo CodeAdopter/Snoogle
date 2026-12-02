@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="run-many" tabindex="-1"><!--VIEW--><article class="entry" data-id="run-many">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Run several programs at once</h1>
 <div class="entry-body"><p><code>run_all(commands)</code> from <code>base/process</code> runs command lines at the same time, up to one per CPU core, waits for them all, and gives a <code>RunResult</code> for each in the order of the commands: its exit <code>code</code> and what it printed, <code>out</code> and <code>err</code>. <code>command_line(program, args)</code> makes a command line, quoting each argument as needed.</p>

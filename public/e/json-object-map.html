@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="json-object-map" tabindex="-1"><!--VIEW--><article class="entry" data-id="json-object-map">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a></div>
 <h1 class="entry-title">Write a dictionary as a JSON object</h1>
 <div class="entry-body"><p><code>to_json</code> writes structs, whose keys are known when the program compiles. For keys known only at run time, such as a <code>Map</code>&#39;s, write the braces yourself: <code>write_json_string(&amp;out, key)</code> writes a key quoted and escaped, and <code>write_json(&amp;out, value)</code> writes any value after it.</p>

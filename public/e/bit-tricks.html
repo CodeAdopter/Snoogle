@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="bit-tricks" tabindex="-1"><!--VIEW--><article class="entry" data-id="bit-tricks">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Count and find set bits</h1>
 <div class="entry-body"><p>Unsigned integers have bit members: <code>x.count</code> counts the set bits, <code>x.first</code> and <code>x.last</code> give the lowest and highest set bit, and <code>x.pop()</code> clears the lowest one and returns its position, a fast way to visit every set bit.</p>

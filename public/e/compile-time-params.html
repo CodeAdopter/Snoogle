@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="compile-time-params" tabindex="-1"><!--VIEW--><article class="entry" data-id="compile-time-params">
+
 <div class="crumb"><a href="/t/advanced" data-topic="advanced">Threads, SIMD, C &amp; compile time</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Specialize a function at compile time</h1>
 <div class="entry-body"><p>Parameters in brackets, as in <code>fn minutes[pace: Pace](cm: int)</code>, are compile-time parameters: enums, bools or integers. Each value used gets its own copy of the function with that parameter as a constant, so branches on it disappear.</p>

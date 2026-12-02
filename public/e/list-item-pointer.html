@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="list-item-pointer" tabindex="-1"><!--VIEW--><article class="entry" data-id="list-item-pointer">
+
 <div class="crumb"><a href="/t/memory" data-topic="memory">Pointers &amp; memory</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Point at a list item</h1>
 <div class="entry-body"><p><code>list.add()</code> appends a zeroed item (with field defaults) and returns a pointer to it for filling in. That pointer, like <code>&amp;list[i]</code>, is valid only until the list next grows, so fill the item right away and keep positions, not pointers, for later. To change every item, <code>for ref</code> names each one where it is stored.</p>

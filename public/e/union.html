@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="union" tabindex="-1"><!--VIEW--><article class="entry" data-id="union">
+
 <div class="crumb"><a href="/t/types" data-topic="types">Custom types &amp; data structures</a></div>
 <h1 class="entry-title">Make a tagged union</h1>
 <div class="entry-body"><p>A <code>union</code> holds one of its fields at a time, in space as big as its largest. Pair it with an enum in a struct that records which field is live, and <code>match</code> on that enum to read the right one.</p>

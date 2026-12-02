@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="spatial-grid" tabindex="-1"><!--VIEW--><article class="entry" data-id="spatial-grid">
+
 <div class="crumb"><a href="/t/games" data-topic="games">Games &amp; graphics</a><span class="crumb-level" tabindex="0" data-tip="For speed, threads, C or the compiler's corners: skip it until you need it">advanced</span></div>
 <h1 class="entry-title">Find nearby things fast with a spatial grid</h1>
 <div class="entry-body"><p>A <code>SpatialGrid</code> sorts things into cells by position, so a query looks only at the cells near a point. Rebuild it each frame with <code>clear</code> and <code>add(id, pos)</code>, then <code>query(center, radius, &amp;found)</code> lists the ids within the radius and <code>nearest(center, radius)</code> gives the closest one.</p>

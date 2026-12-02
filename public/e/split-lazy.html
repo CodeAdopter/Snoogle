@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="split-lazy" tabindex="-1"><!--VIEW--><article class="entry" data-id="split-lazy">
+
 <div class="crumb"><a href="/t/text" data-topic="text">Strings &amp; printing</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Split text in a for loop without allocating</h1>
 <div class="entry-body"><p><code>text.split(sep)</code> finds its pieces as the <code>for</code> loop runs, so nothing is allocated: each piece is a <code>str</code> viewing the original text. The separator is a byte such as <code>&#39;,&#39;</code> or a <code>str</code> such as <code>&quot;::&quot;</code>.</p>

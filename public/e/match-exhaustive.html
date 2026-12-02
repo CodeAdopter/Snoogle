@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="match-exhaustive" tabindex="-1"><!--VIEW--><article class="entry" data-id="match-exhaustive">
+
 <div class="crumb"><a href="/t/flow" data-topic="flow">Control flow</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Make match cover every enum member</h1>
 <div class="entry-body"><p>A <code>match</code> expression on an enum without <code>else</code> must name every member, so adding a member to the enum makes each such match an error until it handles the new one. A match statement that names every member and returns from every arm may end a function without a last <code>return</code>.</p>

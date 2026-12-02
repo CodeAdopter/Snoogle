@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="hmac-sign" tabindex="-1"><!--VIEW--><article class="entry" data-id="hmac-sign">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a></div>
 <h1 class="entry-title">Sign a message with HMAC</h1>
 <div class="entry-body"><p><code>hmac_sha256(key, message)</code> from <code>base/crypto</code> gives a 32-byte tag that only a holder of the key can make. To check a tag that comes back, make it again and compare with <code>fixed_time_equals</code>, which takes the same time wherever the bytes differ.</p>

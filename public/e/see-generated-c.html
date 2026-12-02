@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="see-generated-c" tabindex="-1"><!--VIEW--><article class="entry" data-id="see-generated-c">
+
 <div class="crumb"><a href="/t/start" data-topic="start">Getting started</a></div>
 <h1 class="entry-title">See the generated C</h1>
 <div class="entry-body"><p><code>snailc emit file.snail -o out.c</code> writes the C that Snail generates, so you can see exactly what your code becomes. <code>--keep-c</code> keeps it next to an executable you build.</p>
@@ -56,7 +57,7 @@
 </span></code></pre></figure>
 <p>For <code>print(&quot;hello, world&quot;)</code> in <code>main</code>, <code>hello.c</code> holds this, after the runtime it includes:</p>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">static void sn_user_main(void)
 </span><span class="ln">{
 </span><span class="ln">    sn_print(&quot;hello, world\n&quot;);

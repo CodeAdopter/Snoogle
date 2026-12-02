@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="json-errors" tabindex="-1"><!--VIEW--><article class="entry" data-id="json-errors">
+
 <div class="crumb"><a href="/t/library" data-topic="library">The base library</a></div>
 <h1 class="entry-title">Say what is wrong with JSON</h1>
 <div class="entry-body"><p>A <code>JsonReader</code> reads like <code>from_json</code>, and after a read that gives none it says why in <code>json.error</code> and at which byte in <code>json.error_at</code>. <code>json.free()</code> frees the text it decoded, which suits a server reading request after request.</p>

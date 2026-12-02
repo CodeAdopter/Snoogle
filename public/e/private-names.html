@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="private-names" tabindex="-1"><!--VIEW--><article class="entry" data-id="private-names">
+
 <div class="crumb"><a href="/t/modules" data-topic="modules">Files, modules &amp; libraries</a></div>
 <h1 class="entry-title">Keep a name private to its file</h1>
 <div class="entry-body"><p><code>private</code> before a top-level <code>fn</code>, <code>struct</code>, <code>enum</code>, <code>type</code>, <code>const</code> or <code>var</code> keeps it to its own file: no other file sees it, so two files may each have a private helper of the same name.</p>
@@ -77,7 +78,7 @@
 </span></code></pre><div class="code-project">Built from <code>main.snail</code> <code>garden.snail</code> <code>kitchen.snail</code></div><div class="out out-output"><div class="out-bar">Output</div><pre>garden 40, kitchen 12</pre></div></figure>
 <p>A file that reaches for another file&#39;s private name gets an error saying whose it is:</p>
 <figure class="code" data-lang="text">
-<figcaption class="code-bar"><span class="code-file">text</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
+<figcaption class="code-bar"><span class="code-file">output</span><button class="copy" type="button" aria-label="Copy code"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 3.5V3a1.5 1.5 0 0 0-1.5-1.5H3A1.5 1.5 0 0 0 1.5 3v6.5A1.5 1.5 0 0 0 3 11h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Copy</span></button></figcaption>
 <pre class="code-body"><code><span class="ln">main.snail:4:11: error: unknown name 'size' (it is private to garden.snail)
 </span></code></pre></figure>
 <ul><li>Everything without <code>private</code> stays public, so a library marks its helpers <code>private</code> and keeps only its real interface in the shared namespace.</li><li>Inside its file, a private name comes before a public one of the same spelling.</li><li>A file&#39;s <code>test</code> blocks see its private names, so tests can call the helpers directly (<a href="/e/test-blocks" data-entry="test-blocks">Test blocks</a>).</li></ul></div>

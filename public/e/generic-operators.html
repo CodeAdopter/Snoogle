@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="generic-operators" tabindex="-1"><!--VIEW--><article class="entry" data-id="generic-operators">
+
 <div class="crumb"><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a></div>
 <h1 class="entry-title">Operators on generic structs</h1>
 <div class="entry-body"><p>An operator function cannot take type parameters, so write one per instance you use: <code>fn +(a: Vec2[int], b: Vec2[int]) -&gt; Vec2[int]</code>. Put the shared code in a method of the generic struct, and each operator is one line.</p>

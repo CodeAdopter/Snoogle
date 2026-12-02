@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="yield-pointers" tabindex="-1"><!--VIEW--><article class="entry" data-id="yield-pointers">
+
 <div class="crumb"><a href="/t/generic-code" data-topic="generic-code">Generics &amp; sequences</a></div>
 <h1 class="entry-title">Change items through a generator</h1>
 <div class="entry-body"><p>A loop over a generator gets copies of the items, so to change them, yield pointers: <code>-&gt; seq[*Snail]</code>, with <code>yield &amp;s</code> from a <code>for ref</code> loop. Each item reached through a pointer is the stored one.</p>

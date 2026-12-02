@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="save-input-lines" tabindex="-1"><!--VIEW--><article class="entry" data-id="save-input-lines">
+
 <div class="crumb"><a href="/t/io" data-topic="io">Input, output &amp; the system</a></div>
 <h1 class="entry-title">Keep every line you read</h1>
 <div class="entry-body"><p><code>read_line</code> reuses one buffer, so a line must be copied before the next call if you want to keep it. Push <code>&quot;{line}&quot;</code> onto a <code>[..][..]u8</code>: text wanted as a <code>[..]u8</code> becomes a new list holding its own copy.</p>

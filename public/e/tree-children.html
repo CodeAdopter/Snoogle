@@ -46,6 +46,7 @@
   </button>
 </header>
 <main id="main" data-view="entry" data-id="tree-children" tabindex="-1"><!--VIEW--><article class="entry" data-id="tree-children">
+
 <div class="crumb"><a href="/t/types" data-topic="types">Custom types &amp; data structures</a><span class="crumb-level" tabindex="0" data-tip="Builds on the basics: worth knowing once you write programs of a few files">intermediate</span></div>
 <h1 class="entry-title">Build a tree with any number of children</h1>
 <div class="entry-body"><p>A struct may hold a list of its own type: <code>kids: [..]Tree</code>. Each node keeps its children in its own list, so the tree needs no <code>new</code> and no pointers, and a recursive function walks it.</p>
