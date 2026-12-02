@@ -142,7 +142,7 @@ main.snail:4:1: warning: 'weed' is never called
 ok
 ```
 
-A library's unused functions are left out of the warnings, and a warning never stops a build.
+A library's unused functions are left out of the warnings, and a warning never stops a build. When an error says exactly what to write, `snailc check --fix` makes the edit for you (see [Fix errors automatically](#check-fix)).
 
 ## Pass values to functions
 id: pass-to-functions

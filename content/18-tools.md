@@ -319,3 +319,32 @@ Hello from hello!
 - **Fresh** means nothing changed, so the program starts at once. A release build whose C is unchanged says `nothing changed in the C` and is done in milliseconds.
 - **Built** names the executable a `build` wrote; **Running** and **Serving** start the program.
 - On a terminal the step names are colored; `NO_COLOR` turns colors off.
+
+## Fix errors automatically
+id: check-fix
+ask: fix errors automatically | auto fix | snailc check --fix | quick fix | apply suggested fixes | fix let to var | fix a typo in a name | autocorrect code
+tags: snailc, check, --fix, fix, quick fix, typo, var, ref, editor
+see: check-errors, compile-error-messages, language-server
+level: basic
+
+When an error says exactly what to write, it carries that edit as a fix, shown on a `= fix:` line. `snailc check --fix` applies the first error's fix, checks again, and repeats until the program checks or an error has no fix. The editor offers the same fixes as quick fixes (Ctrl+.).
+
+```snail error
+fn main()
+    let count = 3
+    count += 1
+    let shells = 2
+    print(shels + count)
+```
+
+```shell
+snailc check --fix main.snail
+```
+
+```text
+      Fixed  main.snail: write 'var' for 'let' at 2:5
+      Fixed  main.snail: write 'shells' for 'shels' at 5:11
+ok
+```
+
+The fixes are the edits a person would make without thinking: `var` for a `let` that is changed, `ref` before a loop item or an argument that is changed, `let _ = ` before a call whose `T?` is dropped, and the name meant for a misspelled one. Anything that needs a decision stays an error for you to read.

@@ -1033,3 +1033,171 @@ fn main()
 
 - lib/engine's renderer and `game/scene3d` take these types: a `Mat4.look_at(eye, target, up)` view and a `Mat4.perspective(fov, aspect, near, far)` projection make a camera.
 - `Vec2d` and friends hold `f64` for worlds too large for `f32` precision; `single()` turns one into a `Vec2`.
+
+## Shake the screen
+id: screen-shake
+ask: screen shake | camera shake | shake effect | hit effect | juice | impact shake | shake the camera when hit
+tags: game, camera, shake, Rng, trauma, damp, effect, juice
+see: game-camera, seeded-random, smooth-motion
+level: intermediate
+
+Keep a `shake` amount that a hit sets and that fades every frame, and move the camera by a random offset that size: `win.camera` is the world point at the top-left of the screen, so adding to it moves everything drawn in the world, while `win.text` stays put.
+
+```snail lib=game
+use game
+
+fn main()
+    var win = window("Bonk", 640, 360)
+    var rng = Rng.seeded(7)
+    var shake: f32 = 0.0
+    var biggest: f32 = 0.0
+    let home = Vec2(0.0, 0.0)
+    while win.frame()
+        if win.pressed(Space) or win.frames == 3: shake = 1.0     # frame 3: a stand-in hit
+        shake = max(shake - 2.0 * win.dt, 0.0)                    # gone in half a second
+        let strength = shake * shake * 12.0                       # squared: a sharp start, a soft end
+        let offset = Vec2(rng.range(-1.0, 1.0), rng.range(-1.0, 1.0)) * strength
+        win.camera = home + offset
+        biggest = max(biggest, strength)
+        win.square(Vec2(320.0, 180.0), 60.0, rgb(250, 200, 60))
+        win.text(16.0, 16.0, "Space to bonk")                    # on the screen: does not shake
+    print("shook {biggest > 0.0 ? "yes" : "no"}, settled: {shake == 0.0 or shake < 1.0}")
+```
+
+A camera that also follows the player sets `win.look_at(player)` first, then adds the offset. Squaring the amount makes small bumps barely move the screen and big hits jolt it.
+
+## Read a gamepad's triggers and check it is plugged in
+id: gamepad-triggers
+ask: gamepad triggers | controller triggers | analog trigger | is a controller connected | gamepad plugged in | xbox controller | playstation controller | right trigger | rumble | pad axis
+tags: game, gamepad, pad, controller, trigger, axis, connected, PadAxis, LeftTrigger, RightTrigger, pad_axis, stick
+see: game-input, key-modifiers
+level: intermediate
+
+`win.input.pad_axis(RightTrigger)` gives how far the right trigger is pulled, from 0 to 1, and `pad_axis(LeftX)` a stick from -1 to 1. `win.input.pad.connected()` says whether a gamepad is plugged in at all.
+
+```snail lib=game
+use game
+
+fn main()
+    var win = window("Throttle", 640, 360)
+    var speed: f32 = 0.0
+    var had_pad = false
+    while win.frame()
+        if win.input.pad.connected(): had_pad = true
+        let gas = win.input.pad_axis(RightTrigger)            # 0 when nothing is pulled
+        let brake = win.input.pad_axis(LeftTrigger)
+        speed = clamp(speed + (gas - brake) * 300.0 * win.dt, 0.0, 400.0)
+        win.text(16.0, 16.0, had_pad ? "speed {speed:.0}" : "plug in a gamepad, or use the keys")
+    print("a gamepad was {had_pad ? "" : "not "}connected; speed {speed:.0}")
+```
+
+The axes are `LeftX`, `LeftY`, `RightX`, `RightY`, `LeftTrigger` and `RightTrigger`. A game that also takes the keyboard reads `win.move`, which already combines the keys, the d-pad and the left stick (see [Read the keyboard, mouse and gamepad](#game-input)).
+
+## Pick things in 3D with a ray from the mouse
+id: mouse-ray
+ask: mouse picking 3d | ray from the mouse | click on a 3d object | screen to world 3d | raycast | ray plane intersection | ray sphere | where did the mouse click on the ground
+tags: math, Ray, from_screen, ray_plane, ray_sphere, ray_aabb, Plane, Mat4, picking, raycast, 3d
+see: vec3-quat-mat4, engine-3d, collision-tests
+level: advanced
+
+`Ray.from_screen(view_projection, mouse, screen_size)` from lib/math turns a point on the screen into a ray into the world. `ray_plane(ray, plane)` and `ray_sphere(ray, center, radius)` give how far along the ray it hits, or -1 for a miss, and `ray.at(t)` is the point there.
+
+```snail lib=math
+use math
+
+fn main()
+    let size = Vec2(1280.0, 720.0)
+    let view = Mat4.look_at(Vec3(0.0, 10.0, 10.0), Vec3(0.0, 0.0, 0.0), Vec3(0.0, 1.0, 0.0))
+    let projection = Mat4.perspective(radians(60.0), size.x / size.y, 0.1, 100.0)
+    let mouse = size / 2.0                                  # the middle of the screen
+    let ray = Ray.from_screen(projection * view, mouse, size)
+
+    let ground = Plane.through(Vec3(0.0, 0.0, 0.0), Vec3(0.0, 1.0, 0.0))
+    let t = ray_plane(ray, ground)
+    let hit = ray.at(t)
+    print("the click lands on the ground at ({hit.x:.2}, {hit.y:.2}, {hit.z:.2})")
+    print("hits a ball at the origin: {ray_sphere(ray, Vec3(0.0, 0.0, 0.0), 1.0) >= 0.0}")
+    print("hits a ball off to the side: {ray_sphere(ray, Vec3(8.0, 0.0, 0.0), 1.0) >= 0.0}")
+```
+
+lib/engine's `Camera.ray_through(x, y, width, height)` gives the same ray from its own camera, and `ray_aabb` and `ray_triangle` test boxes and triangles.
+
+## Synthesize tones and noise with lib/engine
+id: engine-sound
+ask: synthesize a sound | sound without a wav file | generate a tone | synth | play a tone | noise burst | procedural audio | retro beeps | 3d positional audio | engine audio | Sound.tone
+tags: engine, audio, Sound, tone, noise, fm, mixer, play, start_audio, App, 3d sound, place
+see: play-sound, engine-3d, engine-text
+level: advanced
+
+lib/engine's mixer makes sounds from nothing: `Sound.tone(seconds, hertz)` is a pure note, `Sound.noise(seconds)` a burst for hits and wind, and `Sound.fm(seconds, hertz)` a brighter, bell-like note. `app.start_audio(seed)` starts the mixer and `app.mixer.play(sound)` plays one.
+
+```snail lib=engine args="--frames 30 --hidden"
+use engine
+
+fn main()
+    var app: App
+    app.open("Snail sounds", 640, 360)
+    app.start_audio(1)
+    var played = 0
+    var frames = 0
+    while app.frame()
+        frames += 1
+        if app.input.pressed(Space) or frames == 5                   # frame 5: a stand-in key
+            app.mixer.play(Sound.tone(0.3, 440.0))                   # an A, for 0.3 s
+            played += 1
+        if app.input.pressed(B) or frames == 10
+            var bonk = Sound.noise(0.15)
+            bonk.gain = 0.5
+            bonk.lowpass = 800.0                                     # duller, like a thud
+            app.mixer.play(bonk)
+            played += 1
+    app.close()
+    print("{played} sounds played")
+```
+
+- A `Sound` is a struct: set `gain`, `pan`, `lowpass`, `attack` and `release` before playing it. `s.place(where)` puts it in the 3D world, heard from the listener.
+- `Sound.clip(&buffer)` plays a decoded WAV, Ogg or MP3 file, and music decks stream long Ogg or MP3 tracks with loops and crossfades.
+- `--frames 30 --hidden` runs an `App` for 30 frames in a hidden window, as here; lib/game's own window plays WAV files with [`win.sound`](#play-sound).
+
+## Draw TrueType text with lib/engine
+id: engine-text
+ask: truetype font | custom font | load a ttf font | unicode text in a game | accented letters in a game | nicer text | font size | ui text | game ui | hud text
+tags: engine, ui, UiCanvas, open_font, text, UiTextStyle, font, ttf, truetype, unicode, embed, hud
+see: draw-text, engine-sound, engine-3d, embed-file
+level: advanced
+
+lib/game's built-in font is 8 by 8 pixels and ASCII only. lib/engine's `UiCanvas` draws TrueType fonts at any size, with any letters the font has: `ui.open_font(embed("font.ttf"))` loads one built into the program, and `ui.text(x, y, text, UiTextStyle(...))` draws it.
+
+```snail lib=engine args="--frames 30 --hidden"
+use engine
+
+fn main()
+    var app: App
+    app.open("Garden sign", 960, 540)
+    var renderer: Renderer
+    renderer.init(&app.gpu)
+    var ui: UiCanvas
+    ui.init()
+    var ui_gpu: UiRenderer
+    ui_gpu.init(&app.gpu, &ui, CaptureFormat)
+    renderer.ui = &ui_gpu
+    let face = ui.open_font(embed("engine/assets/fonts/ZenKakuGothicNew-Latin.ttf"))
+    var camera: Camera
+    camera.init()
+    var frames = 0
+    while app.frame()
+        frames += 1
+        ui_begin(&ui, &app, &app.input)
+        let style = UiTextStyle(face: face, size: 32.0, color: rgb(240, 240, 240))
+        ui.text(24.0, 24.0, "Café des escargots: crêpes, naïve snails", style)
+        ui_end(&ui, &app)
+        var frame = app.gpu.begin_frame()
+        renderer.finish(&frame, &camera)
+    app.gpu.wait()
+    ui_gpu.release()
+    renderer.release()
+    app.close()
+    print("drew the sign for {frames} frames")
+```
+
+The font here is one that comes with lib/engine; `embed("assets/font.ttf")` loads one of your own from beside the program. The UI also lays boxes out in rows and columns, and draws rounded boxes, shadows, gradients and health bars.

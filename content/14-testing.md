@@ -399,3 +399,21 @@ snailc crash build\crash-20261201-051140-15912.txt
 ```
 
 Debug builds always keep the line tables; a release build keeps them with `--debug-info` (or `debug_info = true` in `snail.toml`), and without it the report shows only offsets. The program holds no symbols, so the report costs nothing until a crash. To save the game first, see [Run code when the program panics](#on-panic).
+
+## Find memory leaks
+id: memory-leaks
+ask: memory leak | find memory leaks | leak detection | memory not freed | leaksanitizer | detect_leaks | check for leaks | does my program leak memory
+tags: memory, leak, free, check, address, asan, lsan, detect_leaks, linux, sanitizer, arena
+see: check-sanitizers, free-memory, list-clear-free, arena-text
+level: advanced
+
+On Linux, run with the address checks and ask them for a leak report: `ASAN_OPTIONS=detect_leaks=1 snailc run --check address`. When the program ends it lists every block still allocated, with the Snail line that allocated it.
+
+```shell
+ASAN_OPTIONS=detect_leaks=1 snailc run --check address main.snail     # Linux
+ASAN_OPTIONS=detect_leaks=1 snailc test                                # tests have the address checks on already
+```
+
+- The report is off unless asked for, because some memory is meant to stay: [`keep`'s arena](#arena-text) and globals live until the program ends by design.
+- Windows' address checks find use after free and overflows but report no leaks. There, count what you allocate and free in a test, or free in a `defer` right after each allocation so a leak cannot hide.
+- A list that is never freed is a leak only if the program runs long: a tool that ends after its work loses nothing by leaving its last lists to the system.
