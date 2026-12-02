@@ -995,6 +995,18 @@ td {
   scrollbar-width: thin;
   padding-bottom: 4px;
 }
+.card-ex-link {
+  display: none;
+}
+/* Above the results on a narrow screen, a card stays short: its example is a link away. */
+@media (max-width: 1020px) {
+  .card .card-ex {
+    display: none;
+  }
+  .card-ex-link {
+    display: inline;
+  }
+}
 .card-ex-note {
   margin: 0 0 8px;
   font-size: 13.5px;

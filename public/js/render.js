@@ -311,7 +311,7 @@ ${c.sig ? `<pre class="card-sig"><code>${codeHtml(c.sig, "snail")}</code></pre>`
 ${c.result ? `<div class="card-result">gives <code>${esc(c.result)}</code></div>` : ""}
 <p class="card-desc">${c.more || c.desc}</p>
 ${example}
-<div class="card-links">${teach ? `<a href="${href.entry(teach.id)}" data-entry="${esc(teach.id)}">${esc(teach.title)}</a>` : ""}${c.kind === "builtin" ? `<a href="${href.builtin(c.name)}" data-builtins>All builtins</a>` : ""}${c.doc ? `<a href="${esc(c.doc)}" target="_blank" rel="noopener">Snail docs</a>` : ""}</div>
+<div class="card-links">${example ? `<a class="card-ex-link" href="${href.builtin(c.name)}" data-builtins>See an example</a>` : ""}${teach ? `<a href="${href.entry(teach.id)}" data-entry="${esc(teach.id)}">${esc(teach.title)}</a>` : ""}${c.kind === "builtin" ? `<a href="${href.builtin(c.name)}" data-builtins>All builtins</a>` : ""}${c.doc ? `<a href="${esc(c.doc)}" target="_blank" rel="noopener">Snail docs</a>` : ""}</div>
 </section>`;
     })
     .join("");
