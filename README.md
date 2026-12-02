@@ -12,20 +12,26 @@ shown under it is what it printed.
 ## How it works
 
 - **Content** lives in `content/`, one file per topic, or a folder per topic once a file gets long,
-  in a small markdown format described in [AUTHORING.md](AUTHORING.md). 461 answers in 19 topics,
-  with 526 programs.
+  in a small markdown format described in [AUTHORING.md](AUTHORING.md). 472 answers in 20 topics,
+  with 557 programs, and an example program for every builtin in
+  `content/reference/examples.md`.
 - **The build** (`tools/build.mjs`) parses the content, compiles and runs every Snail block with
   `snailc`, and writes:
   - `public/data/index.json`, the search index: each answer's title, summary, ask phrases, tags
     and words, and the size of the program its search result shows;
   - `public/data/e/<id>.json`, each answer's body: its prose, programs and their output;
+  - `public/data/builtins.json`, every builtin's example and its output, which the
+    quick-reference cards load the first time one is shown;
   - a prerendered page for every answer (`public/e/<id>.html`) and topic (`public/t/<id>.html`),
-    so each has its own address that works without JavaScript.
+    and Builtins A to Z (`public/builtins.html`), so each has its own address that works without
+    JavaScript.
 - **The site** is static: `public/index.html`, `public/css/snoogle.css` and the modules in
   `public/js/`. Search runs in the browser (`search.js`) over an inverted index, with Snail's
   vocabulary in `lexicon.js` (synonyms such as dictionary to map, class to struct, and the
   question openers it strips). The page loads the index once; an answer's body is fetched when a
   result or the answer is shown, with a placeholder of the program's exact size until it arrives.
+  `tips.js` shows tooltips: for chips and badges, for words an answer explains in place, and for
+  every builtin and keyword in code, whose example opens on a click.
 
 ## How far it scales
 
