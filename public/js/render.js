@@ -156,10 +156,11 @@ function seeAlso(entry, lookup, max = 4) {
 
 // ---- Entries in two parts --------------------------------------------------------------------
 //
-// The search index holds what searching and listing need: titles, summaries, ask phrases. An
-// entry's body (its blocks: prose, programs, outputs) is a file of its own, data/e/<id>.json,
-// fetched when a result or the entry is shown. The index keeps the shape of each result's program
-// so a placeholder of exactly its size holds the place until the program arrives.
+// The search index holds what searching and listing need: titles, summaries, ask phrases. The
+// program each result shows is in data/previews.json, loaded beside the index. An entry's body (its
+// blocks: prose, programs, outputs) is a file of its own, data/e/<id>.json, fetched when the entry
+// is about to be shown. The index keeps the shape of each result's program so a placeholder of
+// exactly its size holds the place if a result draws before its program is here.
 
 // The program a search result shows: the entry's first single-file snail program, or for a program
 // in several files, its main.snail with the output the whole program printed.
@@ -216,17 +217,18 @@ export function entriesOf(data, category) {
   return m.get(category) ?? [];
 }
 
-// One search result: the summary and the entry's first program, with matches marked. Until the
-// entry's body has arrived the program is a placeholder of the same size.
-export function resultHtml(result, { isHit, lookup, data, rank, active, body = null }) {
+// One search result: the summary and the entry's first program (`preview`, from data/previews.json
+// or the entry's body), with matches marked. Until the program has arrived it is a placeholder of
+// the same size.
+export function resultHtml(result, { isHit, lookup, data, rank, active, preview = null }) {
   const e = result.entry;
-  const main = body ? previewBlock(body.blocks) : e.preview ? previewSkeleton(e.preview) : null;
+  const main = preview ?? (e.preview ? previewSkeleton(e.preview) : null);
   const extra = e.more ?? 0;
   return `<li class="result${active ? " is-active" : ""}" data-id="${esc(e.id)}" id="r-${esc(e.id)}" ${rank === 0 ? 'data-top="1"' : ""}>
 ${crumb(e, data)}
 <h2 class="result-title"><a href="${href.entry(e.id)}" data-entry="${esc(e.id)}">${markHtml(esc(e.title), isHit)}</a></h2>
 <p class="summary">${markHtml(e.summary, isHit)}</p>
-${main ? codeBlock(main, { isHit: body ? isHit : null, data, compact: true, loading: !body }) : ""}
+${main ? codeBlock(main, { isHit: preview ? isHit : null, data, compact: true, loading: !preview }) : ""}
 ${e.gotcha && rank < 3 ? `<aside class="note note-gotcha note-compact"><span class="note-kind">Watch out</span> ${markHtml(e.gotcha, isHit)}</aside>` : ""}
 <div class="result-foot">${extra > 0 ? `<a class="more" href="${href.entry(e.id)}" data-entry="${esc(e.id)}">${extra === 1 ? "1 more example" : `${extra} more examples`}</a>` : ""}${seeAlso(e, lookup, 3)}</div>
 </li>`;

@@ -160,7 +160,7 @@ fn main()
 ````
 
 The build runs them like every other program, warns about a builtin card without an example, and
-writes them to `public/data/builtins.json`, which the site loads the first time a card needs one.
+writes them to `public/data/builtins.json`, which the site loads once the page is idle.
 `node tools/build.mjs --only content/reference/examples.md` checks just these.
 
 ## Building

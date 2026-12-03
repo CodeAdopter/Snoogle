@@ -771,6 +771,11 @@ main {
   opacity: 0.4;
   border-color: transparent;
 }
+/* An answer that was clicked, waiting a moment for its body so it draws whole. */
+body.is-navigating,
+body.is-navigating a {
+  cursor: progress;
+}
 /* A result's program before it arrives: a block of blank lines exactly its size, softly lit. */
 .code.is-loading .code-body,
 .code.is-loading .out pre {

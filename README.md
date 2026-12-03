@@ -19,9 +19,13 @@ shown under it is what it printed.
   `snailc`, and writes:
   - `public/data/index.json`, the search index: each answer's title, summary, ask phrases, tags
     and words, and the size of the program its search result shows;
-  - `public/data/e/<id>.json`, each answer's body: its prose, programs and their output;
-  - `public/data/builtins.json`, every builtin's example and its output, which the
-    quick-reference cards load the first time one is shown;
+  - `public/data/previews.json`, the program each search result shows, loaded just after the
+    index so results draw whole as you type;
+  - `public/data/e/<id>.json`, each answer's body: its prose, programs and their output, fetched
+    when an answer is about to open (pointed at, picked with the arrow keys, on screen when typing
+    pauses, or the next "I'm feeling sluggish" pick);
+  - `public/data/builtins.json`, every builtin's example and its output, for the quick-reference
+    cards, loaded once the page is idle;
   - a prerendered page for every answer (`public/e/<id>.html`) and topic (`public/t/<id>.html`),
     and Builtins A to Z (`public/builtins.html`), so each has its own address that works without
     JavaScript.

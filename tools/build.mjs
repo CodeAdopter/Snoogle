@@ -357,7 +357,7 @@ function toPublicEntry(entry, categories) {
     // The body's version, so a browser never pairs a new index with an old body from its cache.
     v: crypto.createHash("sha256").update(bodyJson).digest("hex").slice(0, 10),
   };
-  return { record, body, bodyJson };
+  return { record, body, bodyJson, preview };
 }
 
 function validateLinks(entries, reference) {
@@ -519,12 +519,19 @@ async function main() {
     fs.writeFileSync(path.join(dataDir, "e", `${p.record.id}.json`), p.bodyJson);
     bodyBytes += p.bodyJson.length;
   }
+  // The program every search result shows, in one file the site loads beside the index, so results
+  // draw whole as you type instead of waiting on one body per result. Each carries its body's
+  // version: the two files are fetched together, and a browser holding an older copy of this one
+  // must not pair it with a newer index.
+  const previews = Object.fromEntries(published.filter((p) => p.preview).map((p) => [p.record.id, { v: p.record.v, block: p.preview }]));
+  const previewJson = JSON.stringify(previews);
+  fs.writeFileSync(path.join(dataDir, "previews.json"), previewJson);
   const exampleJson = JSON.stringify(Object.fromEntries(exampleByName));
   fs.writeFileSync(path.join(dataDir, "builtins.json"), exampleJson);
   const bodies = new Map(published.map((p) => [p.record.id, p.body]));
   const pages = writePages(PUBLIC, data, bodies, Object.fromEntries(exampleByName));
   const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
-  console.log(green(`wrote public/data/index.json (${kb(json.length)}), ${published.length} entry bodies (${kb(bodyBytes)}), ${exampleByName.size} builtin examples (${kb(exampleJson.length)}) and ${pages} pages`));
+  console.log(green(`wrote public/data/index.json (${kb(json.length)}), previews.json (${kb(previewJson.length)}), ${published.length} entry bodies (${kb(bodyBytes)}), ${exampleByName.size} builtin examples (${kb(exampleJson.length)}) and ${pages} pages`));
 }
 
 main().catch((e) => {

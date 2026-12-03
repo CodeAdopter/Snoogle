@@ -26,11 +26,47 @@ const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---- Data ------------------------------------------------------------------------------------
 
+const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200));
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// The index comes first: searching waits on it. The previews follow it.
 async function load() {
   const r = await fetch("/data/index.json");
   if (!r.ok) throw new Error(`could not load answers (${r.status})`);
   data = await r.json();
   index = createIndex(data, lexicon);
+  loadPreviews();
+}
+
+// The program every result shows, in one file fetched just after the index, so results draw whole
+// as you type. A preview cut from an older body than the index names (a cached copy from the last
+// build) is not used; that result fetches its body instead.
+let previews = null;
+let previewsPending = null;
+function loadPreviews() {
+  previewsPending ??= fetch("/data/previews.json")
+    .then((r) => {
+      if (!r.ok) throw new Error(`could not load the previews (${r.status})`);
+      return r.json();
+    })
+    .then(
+      (x) => {
+        previews = x;
+        settlePreviews();
+      },
+      () => {
+        previews = {};
+        settlePreviews();
+      },
+    );
+  return previewsPending;
+}
+
+function previewOf(id) {
+  const body = bodies.get(id);
+  if (body) return previewBlock(body.blocks);
+  const p = previews?.[id];
+  return p && index && p.v === lookup(id)?.v ? p.block : null;
 }
 
 // Entry bodies (prose, programs, outputs) arrive one entry at a time, when a result or an entry
@@ -102,7 +138,28 @@ function setMode(mode) {
   document.body.classList.add(`mode-${mode}`);
 }
 
-function render(r, { fromInput = false } = {}) {
+// An entry whose body is on its way gets a moment to arrive, so the page draws once, whole, rather
+// than its title first and the rest after. A body fetched on hover is usually here already.
+const HOLD_MS = 220;
+let navSeq = 0;
+
+function render(r, opts = {}) {
+  const seq = ++navSeq;
+  document.body.classList.remove("is-navigating");
+  const showing = main.dataset.view === "entry" && main.dataset.id === r.id;
+  if (r.view === "entry" && index && lookup(r.id) && !bodies.has(r.id) && !showing) {
+    document.body.classList.add("is-navigating");
+    Promise.race([fetchBody(r.id).catch(() => {}), wait(HOLD_MS)]).then(() => {
+      if (seq !== navSeq) return;
+      document.body.classList.remove("is-navigating");
+      paint(r, opts);
+    });
+    return;
+  }
+  paint(r, opts);
+}
+
+function paint(r, { fromInput = false } = {}) {
   if (r.view === "home") {
     current = null;
     setMode("home");
@@ -154,6 +211,9 @@ function updateChrome(ghost) {
 
 function runSearch(query) {
   if (!index) return;
+  // Typing wins over a page still waiting to draw.
+  navSeq++;
+  document.body.classList.remove("is-navigating");
   const res = search(index, query);
   current = { query, res, shown: PAGE_SIZE, active: -1 };
   renderResults();
@@ -171,7 +231,7 @@ function renderResults() {
   }
   const list = res.results.slice(0, shown);
   const items = list
-    .map((r, i) => resultHtml(r, { isHit: matcherFor(index, r, words), lookup, data, rank: i, active: i === active, body: bodies.get(r.entry.id) }))
+    .map((r, i) => resultHtml(r, { isHit: matcherFor(index, r, words), lookup, data, rank: i, active: i === active, preview: previewOf(r.entry.id) }))
     .join("");
   const ms = res.ms < 1 ? res.ms.toFixed(2) : res.ms.toFixed(1);
   const count = res.results.length;
@@ -195,9 +255,32 @@ function renderResults() {
       () => main.querySelector(".card-ex.is-loading")?.remove(),
     );
   }
-  for (const r of list) {
+  settlePreviews();
+  clearTimeout(warmTimer);
+  warmTimer = setTimeout(warmResults, 300);
+}
+
+// The results on screen once typing pauses are the ones that get opened: fetch their bodies, so a
+// tap draws the whole answer at once. Their programs fill any placeholder on the way.
+let warmTimer = 0;
+function warmResults() {
+  clearTimeout(warmTimer);
+  if (!current || main.dataset.view !== "search") return;
+  for (const r of current.res.results.slice(0, current.shown)) {
     const id = r.entry.id;
-    if (!bodies.has(id) && r.entry.preview) fetchBody(id).then(() => fillPreview(id), () => failPreview(id));
+    // A failure here is settlePreviews' to report, if the previews can't fill in for it.
+    if (!bodies.has(id)) fetchBody(id).then(() => fillPreview(id), () => {});
+  }
+}
+
+// Fills the placeholders of results drawn before their programs were here: from the previews once
+// they arrive, or, for a result the previews can't serve, from its body.
+function settlePreviews() {
+  if (!current || main.dataset.view !== "search" || !previews) return;
+  for (const fig of main.querySelectorAll(".result .code.is-loading")) {
+    const id = fig.closest(".result").dataset.id;
+    if (previewOf(id)) fillPreview(id);
+    else fetchBody(id).then(() => fillPreview(id), () => failPreview(id));
   }
 }
 
@@ -206,8 +289,8 @@ function fillPreview(id) {
   if (!current || main.dataset.view !== "search") return;
   const fig = main.querySelector(`.result[data-id="${id}"] .code.is-loading`);
   const r = current.res.results.find((x) => x.entry.id === id);
-  if (!fig || !r) return;
-  const block = previewBlock(bodies.get(id).blocks);
+  const block = previewOf(id);
+  if (!fig || !r || !block) return;
   fig.outerHTML = codeBlock(block, { isHit: matcherFor(index, r, current.res.words), data, compact: true, fresh: !reduceMotion });
 }
 
@@ -234,6 +317,8 @@ function setActive(i) {
   if (current.active >= 0) {
     const li = main.querySelectorAll(".result")[current.active];
     li?.classList.add("is-active");
+    // Enter opens it next: start fetching it.
+    if (li) fetchBody(li.dataset.id).catch(() => {});
     li?.scrollIntoView({ block: current.active === 0 ? "end" : "nearest", behavior: reduceMotion ? "auto" : "smooth" });
     input.setAttribute("aria-activedescendant", li?.id ?? "");
   } else input.removeAttribute("aria-activedescendant");
@@ -439,8 +524,10 @@ document.addEventListener("click", async (ev) => {
       current.shown += PAGE_SIZE;
       renderResults();
     } else if (a === "sluggish" && index) {
-      const e = index.entries[Math.floor(Math.random() * index.entries.length)];
-      go(href.entry(e.id));
+      const id = nextSluggish ?? pickSluggish();
+      nextSluggish = null;
+      go(href.entry(id));
+      idle(warmSluggish);
     } else if (a === "search") {
       if (input.value.trim()) onInput();
       else {
@@ -479,7 +566,24 @@ for (const type of ["pointerover", "focusin"]) {
   document.addEventListener(type, (ev) => {
     const link = ev.target.closest?.("a[data-entry]");
     if (link && index && lookup(link.dataset.entry)) fetchBody(link.dataset.entry).catch(() => {});
+    else if (ev.target.closest?.('[data-action="sluggish"]')) warmSluggish();
   });
+}
+
+// "I'm feeling sluggish" picks its answer ahead of time and fetches it, so the click opens it at
+// once.
+let nextSluggish = null;
+function pickSluggish() {
+  const here = main.dataset.view === "entry" ? main.dataset.id : null;
+  let e;
+  do e = index.entries[Math.floor(Math.random() * index.entries.length)];
+  while (e.id === here && index.entries.length > 1);
+  return e.id;
+}
+function warmSluggish() {
+  if (!index) return;
+  nextSluggish ??= pickSluggish();
+  fetchBody(nextSluggish).catch(() => {});
 }
 
 window.addEventListener("popstate", () => {
@@ -538,9 +642,16 @@ async function start() {
   const foot = $(".foot");
   if (foot && !foot.textContent.trim()) foot.innerHTML = footHtml(data);
   render(r);
+  // A search opened from its address: its few bodies arrive sooner than every preview does.
+  if (r.view === "search") warmResults();
   tips = installTips({ cardsFor: (name) => index.cards.get(name.toLowerCase()) });
   if (r.view === "home" && matchMedia("(min-width: 700px)").matches) input.focus();
   cyclePlaceholder();
+  // Small, and soon wanted: the cards' examples, and the answer "I'm feeling sluggish" opens next.
+  idle(() => {
+    loadExamples().catch(() => {});
+    warmSluggish();
+  });
 }
 
 function homeFromData() {
